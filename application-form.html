@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apply — Atelier Onyx Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7F3EE;
+    --warm-white: #FDFAF7;
+    --sand: #E8DDD2;
+    --taupe: #C4B5A5;
+    --mocha: #8B7163;
+    --espresso: #3D2B1F;
+    --onyx: #1A1410;
+    --gold: #C9A96E;
+    --gold-light: #E8D5B0;
+    --accent-rose: #D4A5A0;
+    --error: #C0392B;
+    --success: #6EAD7A;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { font-size: 16px; }
+  body {
+    background: var(--onyx);
+    color: var(--espresso);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── LAYOUT ── */
+  .app-shell {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--onyx);
+    position: fixed; top: 0; left: 0; bottom: 0; width: 420px;
+    display: flex; flex-direction: column;
+    padding: 3rem;
+    border-right: 1px solid rgba(201,169,110,0.15);
+    overflow-y: auto;
+  }
+  .sidebar-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--cream); text-decoration: none; display: block; margin-bottom: 4rem;
+  }
+  .sidebar-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 3vw, 2.8rem);
+    color: var(--cream); line-height: 1.05; margin-bottom: 1.25rem;
+  }
+  .sidebar-heading em { color: var(--gold); }
+  .sidebar-sub {
+    font-size: 0.85rem; line-height: 1.75;
+    color: rgba(247,243,238,0.5); margin-bottom: 3rem;
+  }
+
+  /* ── STEP TRACKER ── */
+  .step-tracker { display: flex; flex-direction: column; gap: 0; margin-bottom: 3rem; }
+  .step-item {
+    display: flex; align-items: flex-start; gap: 1rem;
+    padding: 1rem 0; position: relative; cursor: default;
+  }
+  .step-item:not(:last-child)::after {
+    content: ''; position: absolute;
+    left: 15px; top: 44px; bottom: -8px; width: 1px;
+    background: rgba(201,169,110,0.15);
+  }
+  .step-item.active::after { background: rgba(201,169,110,0.3); }
+  .step-circle {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    border: 1px solid rgba(201,169,110,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; letter-spacing: 0.1em; color: rgba(247,243,238,0.25);
+    transition: all 0.4s ease; background: transparent;
+  }
+  .step-item.active .step-circle {
+    border-color: var(--gold); color: var(--gold);
+    background: rgba(201,169,110,0.08);
+  }
+  .step-item.done .step-circle {
+    border-color: var(--success); background: rgba(110,173,122,0.12);
+    color: var(--success);
+  }
+  .step-info { padding-top: 0.35rem; }
+  .step-label {
+    font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: rgba(247,243,238,0.2); transition: color 0.3s;
+  }
+  .step-item.active .step-label { color: var(--gold); }
+  .step-item.done .step-label { color: rgba(110,173,122,0.7); }
+  .step-title {
+    font-family: 'Cormorant Garamond', serif; font-size: 1rem;
+    color: rgba(247,243,238,0.25); margin-top: 0.2rem; transition: color 0.3s;
+  }
+  .step-item.active .step-title { color: var(--cream); }
+  .step-item.done .step-title { color: rgba(247,243,238,0.5); }
+
+  .sidebar-note {
+    margin-top: auto; padding: 1.5rem;
+    border: 1px solid rgba(201,169,110,0.15);
+    background: rgba(201,169,110,0.04);
+  }
+  .sidebar-note .note-label {
+    font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 0.5rem;
+  }
+  .sidebar-note p { font-size: 0.8rem; color: rgba(247,243,238,0.4); line-height: 1.6; }
+
+  /* ── MAIN FORM AREA ── */
+  .form-main {
+    margin-left: 420px;
+    background: var(--cream);
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  .form-topbar {
+    padding: 1.5rem 3rem;
+    border-bottom: 1px solid var(--sand);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .progress-bar-wrap { flex: 1; max-width: 300px; }
+  .progress-bar-label {
+    font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--mocha); margin-bottom: 0.5rem; display: block;
+  }
+  .progress-bar-track {
+    height: 2px; background: var(--sand); border-radius: 2px; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; background: var(--gold);
+    border-radius: 2px; transition: width 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    width: 20%;
+  }
+  .save-note { font-size: 0.7rem; color: var(--taupe); display: flex; align-items: center; gap: 0.4rem; }
+  .save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+
+  /* ── FORM PANELS ── */
+  .form-panels { flex: 1; position: relative; }
+  .form-panel {
+    display: none;
+    padding: 4rem 3rem 2rem;
+  }
+  .form-panel.active {
+    display: block;
+    animation: panelIn 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  }
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .panel-header { margin-bottom: 3rem; }
+  .panel-step-label {
+    font-size: 0.58rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--mocha); display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;
+  }
+  .panel-step-label::before { content: ''; display: block; width: 24px; height: 1px; background: var(--gold); }
+  .panel-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 3vw, 2.8rem); line-height: 1.05;
+    color: var(--onyx);
+  }
+  .panel-title em { color: var(--mocha); font-style: italic; }
+  .panel-desc { font-size: 0.88rem; color: var(--mocha); margin-top: 0.75rem; line-height: 1.7; }
+
+  /* ── FORM FIELDS ── */
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; margin-bottom: 1.5rem; }
+  .field-grid.single { grid-template-columns: 1fr; }
+  .field-grid.triple { grid-template-columns: 1fr 1fr 1fr; }
+  .field { display: flex; flex-direction: column; gap: 0.5rem; }
+  .field.full { grid-column: 1 / -1; }
+  label {
+    font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--mocha); font-weight: 400;
+  }
+  label .req { color: var(--gold); margin-left: 2px; }
+  input[type="text"], input[type="email"], input[type="tel"],
+  input[type="date"], select, textarea {
+    background: var(--warm-white);
+    border: 1px solid var(--sand);
+    color: var(--espresso);
+    font-family: 'Jost', sans-serif; font-size: 0.9rem; font-weight: 300;
+    padding: 0.85rem 1rem;
+    outline: none;
+    transition: border-color 0.25s, background 0.25s;
+    width: 100%; appearance: none;
+    border-radius: 0;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--mocha);
+    background: white;
+  }
+  input.error, select.error, textarea.error { border-color: var(--error); }
+  .field-error { font-size: 0.7rem; color: var(--error); display: none; }
+  .field.has-error .field-error { display: block; }
+  .field.has-error input, .field.has-error select, .field.has-error textarea {
+    border-color: var(--error);
+  }
+  textarea { resize: vertical; min-height: 120px; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238B7163'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; cursor: pointer; }
+  .char-count { font-size: 0.65rem; color: var(--taupe); text-align: right; margin-top: 0.25rem; }
+
+  /* ── CHOICE CARDS ── */
+  .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+  .choice-card {
+    padding: 1.25rem 1.5rem; border: 1px solid var(--sand);
+    cursor: pointer; transition: all 0.25s; position: relative;
+    background: var(--warm-white);
+    display: flex; align-items: flex-start; gap: 1rem;
+  }
+  .choice-card:hover { border-color: var(--taupe); }
+  .choice-card.selected { border-color: var(--onyx); background: var(--cream); }
+  .choice-card.selected::after {
+    content: '✓'; position: absolute; top: 0.75rem; right: 0.75rem;
+    font-size: 0.7rem; color: var(--gold);
+  }
+  .choice-card input[type="radio"], .choice-card input[type="checkbox"] { display: none; }
+  .choice-title { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--onyx); margin-bottom: 0.2rem; }
+  .choice-desc { font-size: 0.75rem; color: var(--mocha); line-height: 1.5; }
+
+  /* ── RANGE SLIDER ── */
+  .slider-wrap { margin-bottom: 1.5rem; }
+  .slider-labels { display: flex; justify-content: space-between; margin-top: 0.5rem; }
+  .slider-labels span { font-size: 0.65rem; color: var(--mocha); }
+  input[type="range"] {
+    width: 100%; height: 2px; appearance: none;
+    background: var(--sand); border: none; outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--onyx); border: 2px solid var(--cream);
+    box-shadow: 0 0 0 1px var(--onyx);
+  }
+  .slider-value {
+    display: inline-block; padding: 0.3rem 0.75rem;
+    background: var(--onyx); color: var(--cream);
+    font-size: 0.75rem; letter-spacing: 0.1em; margin-bottom: 0.75rem;
+  }
+
+  /* ── REVIEW PANEL ── */
+  .review-section { margin-bottom: 2.5rem; }
+  .review-section-title {
+    font-size: 0.58rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); padding-bottom: 0.75rem; border-bottom: 1px solid var(--sand); margin-bottom: 1.25rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .review-edit { font-size: 0.65rem; color: var(--mocha); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; letter-spacing: 0.05em; text-transform: none; }
+  .review-edit:hover { color: var(--onyx); }
+  .review-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .review-field .review-label { font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--taupe); margin-bottom: 0.2rem; }
+  .review-field .review-value { font-size: 0.9rem; color: var(--espresso); }
+  .review-field.full { grid-column: 1 / -1; }
+  .terms-box {
+    padding: 1.5rem; border: 1px solid var(--sand); background: var(--warm-white); margin-bottom: 2rem;
+  }
+  .terms-box p { font-size: 0.8rem; line-height: 1.75; color: var(--mocha); }
+  .terms-check { display: flex; gap: 1rem; align-items: flex-start; margin-top: 1rem; cursor: pointer; }
+  .terms-check input { display: none; }
+  .check-box {
+    width: 20px; height: 20px; border: 1px solid var(--taupe); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; margin-top: 1px;
+    transition: all 0.2s; cursor: pointer;
+  }
+  .check-box.checked { background: var(--onyx); border-color: var(--onyx); color: var(--cream); font-size: 0.7rem; }
+  .terms-text { font-size: 0.8rem; color: var(--mocha); line-height: 1.6; }
+
+  /* ── SUCCESS PANEL ── */
+  .success-panel {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: var(--onyx); align-items: center; justify-content: center;
+    flex-direction: column; text-align: center; padding: 3rem;
+  }
+  .success-panel.show { display: flex; }
+  .success-icon { font-size: 3rem; margin-bottom: 2rem; }
+  .success-panel h2 { font-family: 'Cormorant Garamond', serif; font-size: 3rem; color: var(--cream); margin-bottom: 1rem; }
+  .success-panel h2 em { color: var(--gold); }
+  .success-panel p { color: rgba(247,243,238,0.5); max-width: 440px; line-height: 1.8; margin-bottom: 2.5rem; font-size: 0.9rem; }
+  .app-id { font-size: 0.65rem; letter-spacing: 0.3em; color: var(--gold); margin-bottom: 2.5rem; text-transform: uppercase; }
+
+  /* ── LOADING OVERLAY ── */
+  .loading-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(26,20,16,0.8); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; flex-direction: column; gap: 1.5rem;
+  }
+  .loading-overlay.show { display: flex; }
+  .spinner {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid rgba(201,169,110,0.2);
+    border-top-color: var(--gold);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(247,243,238,0.4); }
+
+  /* ── NAVIGATION BUTTONS ── */
+  .form-nav {
+    padding: 2rem 3rem; border-top: 1px solid var(--sand);
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--cream); position: sticky; bottom: 0;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.75rem;
+    font-family: 'Jost', sans-serif; font-size: 0.65rem;
+    letter-spacing: 0.2em; text-transform: uppercase; font-weight: 400;
+    cursor: pointer; border: none; padding: 1rem 2rem; transition: all 0.3s;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--onyx); color: var(--cream); }
+  .btn-primary:hover { background: var(--espresso); transform: translateY(-1px); }
+  .btn-primary:disabled { background: var(--sand); color: var(--taupe); cursor: not-allowed; transform: none; }
+  .btn-ghost { background: transparent; color: var(--mocha); border: 1px solid var(--sand); }
+  .btn-ghost:hover { border-color: var(--mocha); color: var(--espresso); }
+  .btn-gold { background: var(--gold); color: var(--onyx); }
+  .btn-gold:hover { background: var(--espresso); color: var(--cream); transform: translateY(-1px); }
+  .btn-gold:disabled { background: var(--sand); color: var(--taupe); cursor: not-allowed; transform: none; }
+
+  /* ── FIREBASE CONFIG BANNER ── */
+  .config-banner {
+    background: rgba(201,169,110,0.1); border: 1px solid rgba(201,169,110,0.3);
+    padding: 1rem 1.5rem; margin-bottom: 2rem;
+    display: flex; gap: 1rem; align-items: flex-start;
+  }
+  .config-banner-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+  .config-banner p { font-size: 0.78rem; color: var(--mocha); line-height: 1.6; }
+  .config-banner code { background: rgba(201,169,110,0.15); padding: 0.1em 0.4em; font-size: 0.85em; color: var(--espresso); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .app-shell { grid-template-columns: 1fr; }
+    .sidebar { position: static; width: 100%; padding: 2rem; border-right: none; border-bottom: 1px solid rgba(201,169,110,0.15); }
+    .step-tracker { flex-direction: row; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+    .step-item { flex-direction: column; align-items: center; text-align: center; padding: 0; }
+    .step-item:not(:last-child)::after { display: none; }
+    .form-main { margin-left: 0; }
+    .form-panel { padding: 2.5rem 1.5rem; }
+    .form-nav { padding: 1.5rem; }
+  }
+  @media (max-width: 640px) {
+    .field-grid, .choice-grid { grid-template-columns: 1fr; }
+    .field-grid.triple { grid-template-columns: 1fr; }
+    .review-grid { grid-template-columns: 1fr; }
+    .sidebar-heading { font-size: 1.8rem; }
+    .step-tracker { display: none; }
+  }
+</style>
+</head>
+<body>
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#1A1410;padding:0.6rem 1.5rem;display:flex;align-items:center;gap:1rem;font-family:sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;">
+  <a href="index.html" style="color:#C9A96E;text-decoration:none;">&#8592; Back to Hub</a>
+  <span style="color:#3D2B1F;">|</span>
+  <span style="color:#8B7163;">Atelier Onyx</span>
+</div>
+
+<div class="app-shell">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <a href="index.html" class="sidebar-logo">Atelier Onyx</a>
+
+    <h2 class="sidebar-heading">Begin Your<br><em>Application.</em></h2>
+    <p class="sidebar-sub">This application takes approximately 8 minutes. Be honest and specific—we read every response. There are no wrong answers, only incomplete ones.</p>
+
+    <div class="step-tracker" id="stepTracker">
+      <div class="step-item active" data-step="1">
+        <div class="step-circle">01</div>
+        <div class="step-info">
+          <div class="step-label">Step 1</div>
+          <div class="step-title">Personal Info</div>
+        </div>
+      </div>
+      <div class="step-item" data-step="2">
+        <div class="step-circle">02</div>
+        <div class="step-info">
+          <div class="step-label">Step 2</div>
+          <div class="step-title">Background</div>
+        </div>
+      </div>
+      <div class="step-item" data-step="3">
+        <div class="step-circle">03</div>
+        <div class="step-info">
+          <div class="step-label">Step 3</div>
+          <div class="step-title">Your Goals</div>
+        </div>
+      </div>
+      <div class="step-item" data-step="4">
+        <div class="step-circle">04</div>
+        <div class="step-info">
+          <div class="step-label">Step 4</div>
+          <div class="step-title">Program Fit</div>
+        </div>
+      </div>
+      <div class="step-item" data-step="5">
+        <div class="step-circle">05</div>
+        <div class="step-info">
+          <div class="step-label">Step 5</div>
+          <div class="step-title">Review & Submit</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-note">
+      <div class="note-label">Cohort Size</div>
+      <p>Each cohort is limited to 12 students. Applications are reviewed on a rolling basis. Early applicants receive priority consideration.</p>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <main class="form-main">
+
+    <!-- Top bar -->
+    <div class="form-topbar">
+      <div class="progress-bar-wrap">
+        <span class="progress-bar-label" id="progressLabel">Step 1 of 5</span>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <div class="save-note">
+        <div class="save-dot"></div>
+        Responses auto-saved
+      </div>
+    </div>
+
+    <!-- Panels container -->
+    <div class="form-panels">
+
+      <!-- ── STEP 1: Personal Info ── -->
+      <div class="form-panel active" id="panel-1">
+        <div class="panel-header">
+          <div class="panel-step-label">Step 1 of 5</div>
+          <h2 class="panel-title">Let's start with<br><em>the basics.</em></h2>
+          <p class="panel-desc">We keep this on file for your enrollment record. All information is confidential.</p>
+        </div>
+
+        <div class="config-banner">
+          <span class="config-banner-icon">🔧</span>
+          <p><strong>Developer note:</strong> Replace the Firebase config in the <code>&lt;script&gt;</code> section at the bottom with your project credentials from the <a href="https://console.firebase.google.com" style="color:var(--mocha)">Firebase Console</a>. Set <code>FIREBASE_ENABLED = true</code> to activate Firestore submission.</p>
+        </div>
+
+        <div class="field-grid">
+          <div class="field" id="f-firstName">
+            <label>First Name <span class="req">*</span></label>
+            <input type="text" id="firstName" placeholder="Maya" autocomplete="given-name">
+            <span class="field-error">Please enter your first name</span>
+          </div>
+          <div class="field" id="f-lastName">
+            <label>Last Name <span class="req">*</span></label>
+            <input type="text" id="lastName" placeholder="Okonkwo" autocomplete="family-name">
+            <span class="field-error">Please enter your last name</span>
+          </div>
+          <div class="field" id="f-email">
+            <label>Email Address <span class="req">*</span></label>
+            <input type="email" id="email" placeholder="maya@email.com" autocomplete="email">
+            <span class="field-error">Please enter a valid email address</span>
+          </div>
+          <div class="field" id="f-phone">
+            <label>Phone Number <span class="req">*</span></label>
+            <input type="tel" id="phone" placeholder="(212) 555-0100" autocomplete="tel">
+            <span class="field-error">Please enter your phone number</span>
+          </div>
+          <div class="field" id="f-dob">
+            <label>Date of Birth <span class="req">*</span></label>
+            <input type="date" id="dob">
+            <span class="field-error">Please enter your date of birth</span>
+          </div>
+          <div class="field" id="f-city">
+            <label>City / State <span class="req">*</span></label>
+            <input type="text" id="city" placeholder="New York, NY">
+            <span class="field-error">Please enter your city and state</span>
+          </div>
+          <div class="field full" id="f-pronouns">
+            <label>Preferred Pronouns <span style="color:var(--taupe);font-size:0.55rem;letter-spacing:0.1em">(Optional)</span></label>
+            <select id="pronouns">
+              <option value="">Prefer not to say</option>
+              <option>She / Her</option>
+              <option>He / Him</option>
+              <option>They / Them</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" id="f-howHeard">
+          <label>How did you hear about Atelier Onyx? <span class="req">*</span></label>
+          <select id="howHeard">
+            <option value="">Select one</option>
+            <option>Instagram</option>
+            <option>TikTok</option>
+            <option>Google Search</option>
+            <option>Friend or Family Referral</option>
+            <option>Current or Former Student</option>
+            <option>Salon / Industry Professional</option>
+            <option>Event or Pop-Up</option>
+            <option>Other</option>
+          </select>
+          <span class="field-error">Please let us know how you found us</span>
+        </div>
+      </div>
+
+      <!-- ── STEP 2: Background ── -->
+      <div class="form-panel" id="panel-2">
+        <div class="panel-header">
+          <div class="panel-step-label">Step 2 of 5</div>
+          <h2 class="panel-title">Your background<br><em>&amp; experience.</em></h2>
+          <p class="panel-desc">No experience is required. We want to understand where you're starting from.</p>
+        </div>
+
+        <div class="field" style="margin-bottom:1.5rem" id="f-currentOccupation">
+          <label>Current Occupation <span class="req">*</span></label>
+          <input type="text" id="currentOccupation" placeholder="e.g. Retail Associate, Nurse, Student, Stay-at-home parent...">
+          <span class="field-error">Please tell us your current occupation</span>
+        </div>
+
+        <div class="field" style="margin-bottom:2rem" id="f-education">
+          <label>Highest Education Level <span class="req">*</span></label>
+          <select id="education">
+            <option value="">Select one</option>
+            <option>High School Diploma / GED</option>
+            <option>Some College</option>
+            <option>Associate Degree</option>
+            <option>Bachelor's Degree</option>
+            <option>Graduate Degree</option>
+            <option>Cosmetology / Beauty School</option>
+            <option>Other Trade / Vocational Program</option>
+          </select>
+          <span class="field-error">Please select your education level</span>
+        </div>
+
+        <div style="margin-bottom:2rem">
+          <label style="display:block;margin-bottom:1rem">Nail / Beauty Experience Level <span class="req">*</span></label>
+          <div class="choice-grid" id="experienceGrid">
+            <div class="choice-card" onclick="selectChoice(this, 'experience', 'none')">
+              <input type="radio" name="experience" value="none">
+              <div>
+                <div class="choice-title">Complete Beginner</div>
+                <div class="choice-desc">No formal training or professional experience</div>
+              </div>
+            </div>
+            <div class="choice-card" onclick="selectChoice(this, 'experience', 'hobbyist')">
+              <input type="radio" name="experience" value="hobbyist">
+              <div>
+                <div class="choice-title">Hobbyist</div>
+                <div class="choice-desc">I practice on myself and friends but have no professional training</div>
+              </div>
+            </div>
+            <div class="choice-card" onclick="selectChoice(this, 'experience', 'some')">
+              <input type="radio" name="experience" value="some">
+              <div>
+                <div class="choice-title">Some Training</div>
+                <div class="choice-desc">Attended a course or program but did not complete full training</div>
+              </div>
+            </div>
+            <div class="choice-card" onclick="selectChoice(this, 'experience', 'licensed')">
+              <input type="radio" name="experience" value="licensed">
+              <div>
+                <div class="choice-title">Licensed Professional</div>
+                <div class="choice-desc">Currently hold a cosmetology or nail tech license</div>
+              </div>
+            </div>
+          </div>
+          <div class="field-error" id="err-experience" style="display:none;font-size:0.7rem;color:var(--error)">Please select your experience level</div>
+        </div>
+
+        <div class="field full" id="f-backgroundStory">
+          <label>Tell us about yourself <span class="req">*</span></label>
+          <textarea id="backgroundStory" placeholder="Who are you? What have you done? What are you leaving behind or building on? Be specific." maxlength="600"></textarea>
+          <div class="char-count"><span id="bgCount">0</span> / 600</div>
+          <span class="field-error">Please tell us a bit about yourself (minimum 50 characters)</span>
+        </div>
+      </div>
+
+      <!-- ── STEP 3: Goals ── -->
+      <div class="form-panel" id="panel-3">
+        <div class="panel-header">
+          <div class="panel-step-label">Step 3 of 5</div>
+          <h2 class="panel-title">Where are you<br><em>going?</em></h2>
+          <p class="panel-desc">We admit students who are serious about building a career. Help us understand your direction.</p>
+        </div>
+
+        <div style="margin-bottom:2rem">
+          <label style="display:block;margin-bottom:1rem">What is your primary career goal after graduating? <span class="req">*</span></label>
+          <div class="choice-grid" id="goalGrid">
+            <div class="choice-card" onclick="selectChoice(this, 'careerGoal', 'salon')">
+              <input type="radio" name="careerGoal" value="salon">
+              <div>
+                <div class="choice-title">Salon Employment</div>
+                <div class="choice-desc">Work at an established salon or spa as a nail technician</div>
+              </div>
+            </div>
+            <div class="choice-card" onclick="selectChoice(this, 'careerGoal', 'independent')">
+              <input type="radio" name="careerGoal" value="independent">
+              <div>
+                <div class="choice-title">Independent / Suite</div>
+                <div class="choice-desc">Build my own clientele and work independently</div>
+              </div>
+            </div>
+            <div class="choice-card" onclick="selectChoice(this, 'careerGoal', 'editorial')">
+              <input type="radio" name="careerGoal" value="editorial">
+              <div>
+                <div class="choice-title">Editorial & Brand</div>
+                <div class="choice-desc">Fashion, photo shoots, creative direction, brand work</div>
+              </div>
+            </div>
+            <div class="choice-card" onclick="selectChoice(this, 'careerGoal', 'educator')">
+              <input type="radio" name="careerGoal" value="educator">
+              <div>
+                <div class="choice-title">Educator / Influencer</div>
+                <div class="choice-desc">Teach, create content, or build a platform around nail artistry</div>
+              </div>
+            </div>
+          </div>
+          <div class="field-error" id="err-careerGoal" style="display:none;font-size:0.7rem;color:var(--error)">Please select your career goal</div>
+        </div>
+
+        <div style="margin-bottom:2.5rem">
+          <label style="display:block;margin-bottom:0.75rem">Where do you expect to be earning in 12 months after graduation?</label>
+          <div class="slider-wrap">
+            <div class="slider-value" id="salaryDisplay">$45,000 / year</div>
+            <input type="range" id="salarySlider" min="25000" max="150000" step="5000" value="45000" oninput="updateSalary(this.value)">
+            <div class="slider-labels"><span>$25K</span><span>$75K</span><span>$150K+</span></div>
+          </div>
+        </div>
+
+        <div class="field full" id="f-whyOnyx">
+          <label>Why Atelier Onyx specifically? <span class="req">*</span></label>
+          <textarea id="whyOnyx" placeholder="What is it about this program—not nail school in general—that made you apply here?" maxlength="500"></textarea>
+          <div class="char-count"><span id="whyCount">0</span> / 500</div>
+          <span class="field-error">Please tell us why you chose Atelier Onyx (minimum 50 characters)</span>
+        </div>
+
+        <div class="field full" id="f-commitment">
+          <label>What does commitment look like for you? <span class="req">*</span></label>
+          <textarea id="commitment" placeholder="This program requires full presence. Tell us how you manage your time, handle setbacks, and what you're prepared to sacrifice." maxlength="400"></textarea>
+          <div class="char-count"><span id="commitCount">0</span> / 400</div>
+          <span class="field-error">Please answer this question (minimum 50 characters)</span>
+        </div>
+      </div>
+
+      <!-- ── STEP 4: Program Fit ── -->
+      <div class="form-panel" id="panel-4">
+        <div class="panel-header">
+          <div class="panel-step-label">Step 4 of 5</div>
+          <h2 class="panel-title">Logistics &<br><em>program fit.</em></h2>
+          <p class="panel-desc">Help us place you in the right cohort and plan your enrollment.</p>
+        </div>
+
+        <div style="margin-bottom:2rem" id="f-schedulePreference">
+          <label style="display:block;margin-bottom:1rem">Schedule Preference <span class="req">*</span></label>
+          <div class="choice-grid">
+            <div class="choice-card" onclick="selectChoice(this, 'schedule', 'fulltime')">
+              <input type="radio" name="schedule" value="fulltime">
+              <div>
+                <div class="choice-title">Full-Time</div>
+                <div class="choice-desc">Mon–Fri, ~7 hours/day. 22-week program.</div>
+              </div>
+            </div>
+            <div class="choice-card" onclick="selectChoice(this, 'schedule', 'weekend')">
+              <input type="radio" name="schedule" value="weekend">
+              <div>
+                <div class="choice-title">Weekend Extended</div>
+                <div class="choice-desc">Fri–Sun. 30-week program. For working professionals.</div>
+              </div>
+            </div>
+          </div>
+          <div class="field-error" id="err-schedule" style="display:none;font-size:0.7rem;color:var(--error)">Please select a schedule preference</div>
+        </div>
+
+        <div class="field-grid" style="margin-bottom:1.5rem">
+          <div class="field" id="f-cohortStart">
+            <label>Preferred Start Cohort <span class="req">*</span></label>
+            <select id="cohortStart">
+              <option value="">Select one</option>
+              <option>September 2026</option>
+              <option>January 2027</option>
+              <option>April 2027</option>
+              <option>July 2027</option>
+              <option>Flexible — place me where available</option>
+            </select>
+            <span class="field-error">Please select a preferred cohort</span>
+          </div>
+          <div class="field" id="f-paymentPlan">
+            <label>Preferred Payment Structure <span class="req">*</span></label>
+            <select id="paymentPlan">
+              <option value="">Select one</option>
+              <option>Pay in Full (5% discount)</option>
+              <option>2-Part Payment</option>
+              <option>Monthly Installment Plan</option>
+              <option>Scholarship Consideration</option>
+              <option>Not sure yet</option>
+            </select>
+            <span class="field-error">Please select a payment preference</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:2rem">
+          <label style="display:block;margin-bottom:1rem">Do you have any scheduling constraints we should know about?</label>
+          <div class="choice-grid">
+            <div class="choice-card" onclick="selectChoice(this, 'constraints', 'childcare', true)">
+              <input type="checkbox" name="constraints" value="childcare">
+              <div><div class="choice-title">Childcare</div></div>
+            </div>
+            <div class="choice-card" onclick="selectChoice(this, 'constraints', 'parttime', true)">
+              <input type="checkbox" name="constraints" value="parttime">
+              <div><div class="choice-title">Part-Time Job</div></div>
+            </div>
+            <div class="choice-card" onclick="selectChoice(this, 'constraints', 'transportation', true)">
+              <input type="checkbox" name="constraints" value="transportation">
+              <div><div class="choice-title">Transportation</div></div>
+            </div>
+            <div class="choice-card" onclick="selectChoice(this, 'constraints', 'none', true)">
+              <input type="checkbox" name="constraints" value="none">
+              <div><div class="choice-title">No Constraints</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field full" id="f-additionalNotes">
+          <label>Anything else you want us to know? <span style="color:var(--taupe);font-size:0.55rem">(Optional)</span></label>
+          <textarea id="additionalNotes" placeholder="Financial circumstances, accessibility needs, questions, or anything else that would help us understand your situation." maxlength="400" style="min-height:90px"></textarea>
+        </div>
+      </div>
+
+      <!-- ── STEP 5: Review ── -->
+      <div class="form-panel" id="panel-5">
+        <div class="panel-header">
+          <div class="panel-step-label">Step 5 of 5</div>
+          <h2 class="panel-title">Review your<br><em>application.</em></h2>
+          <p class="panel-desc">Take a moment to confirm everything is accurate before submitting.</p>
+        </div>
+
+        <div class="review-section">
+          <div class="review-section-title">
+            Personal Information
+            <span class="review-edit" onclick="goToStep(1)">Edit</span>
+          </div>
+          <div class="review-grid" id="review-personal"></div>
+        </div>
+
+        <div class="review-section">
+          <div class="review-section-title">
+            Background
+            <span class="review-edit" onclick="goToStep(2)">Edit</span>
+          </div>
+          <div class="review-grid" id="review-background"></div>
+        </div>
+
+        <div class="review-section">
+          <div class="review-section-title">
+            Goals
+            <span class="review-edit" onclick="goToStep(3)">Edit</span>
+          </div>
+          <div class="review-grid" id="review-goals"></div>
+        </div>
+
+        <div class="review-section">
+          <div class="review-section-title">
+            Program Fit
+            <span class="review-edit" onclick="goToStep(4)">Edit</span>
+          </div>
+          <div class="review-grid" id="review-program"></div>
+        </div>
+
+        <div class="terms-box">
+          <p>By submitting this application, you confirm that all information provided is accurate and complete. You understand that Atelier Onyx will contact you via email and phone to discuss your application. Submission does not guarantee enrollment.</p>
+          <div class="terms-check" id="termsRow" style="cursor:pointer">
+            <div class="check-box" id="checkVisual"></div>
+            <span class="terms-text">I confirm the above information is accurate and I agree to be contacted by Atelier Onyx regarding my application.</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /form-panels -->
+
+    <!-- Navigation -->
+    <div class="form-nav">
+      <button class="btn btn-ghost" id="btnBack" onclick="prevStep()" style="display:none">← Back</button>
+      <div style="flex:1"></div>
+      <button class="btn btn-primary" id="btnNext" onclick="nextStep()">Continue →</button>
+      <button class="btn btn-gold" id="btnSubmit" onclick="submitApplication()" style="display:none" disabled>Submit Application →</button>
+    </div>
+
+  </main>
+</div>
+
+<!-- Success Screen -->
+<div class="success-panel" id="successPanel">
+  <div class="success-icon">◈</div>
+  <h2>Application<br><em>Received.</em></h2>
+  <div class="app-id" id="appIdDisplay"></div>
+  <p>Thank you for applying to Atelier Onyx. Our admissions team reviews every application personally. You'll hear from us within 3–5 business days with next steps.</p>
+  <a href="index.html" class="btn btn-gold">Return to Academy Site →</a>
+</div>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Submitting your application...</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FIREBASE + FORM LOGIC
+══════════════════════════════════════════ -->
+<script type="module">
+  // ─────────────────────────────────────────
+  // 🔧 FIREBASE CONFIGURATION
+  // Replace with your project credentials from:
+  // Firebase Console → Project Settings → Your Apps → Web App
+  // ─────────────────────────────────────────
+  const FIREBASE_ENABLED = false; // Set to TRUE after adding your config
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  // ─────────────────────────────────────────
+  // FIREBASE INIT (only if enabled)
+  // ─────────────────────────────────────────
+  let db = null;
+  if (FIREBASE_ENABLED) {
+    try {
+      const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
+      const { getFirestore, collection, addDoc, serverTimestamp } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      window._firestoreAddDoc = addDoc;
+      window._firestoreCollection = collection;
+      window._firestoreTimestamp = serverTimestamp;
+      console.log('✅ Firebase connected');
+    } catch (e) {
+      console.error('Firebase init failed:', e);
+    }
+  }
+
+  // ─────────────────────────────────────────
+  // SUBMIT TO FIRESTORE
+  // ─────────────────────────────────────────
+  window.submitToFirestore = async function(data) {
+    if (!FIREBASE_ENABLED || !db) {
+      // Demo mode: simulate submission
+      console.log('📋 Application data (demo mode):', data);
+      await new Promise(r => setTimeout(r, 1500));
+      return 'DEMO-' + Math.random().toString(36).substr(2, 8).toUpperCase();
+    }
+    try {
+      const docRef = await window._firestoreAddDoc(
+        window._firestoreCollection(db, 'applications'),
+        {
+          ...data,
+          submittedAt: window._firestoreTimestamp(),
+          status: 'pending_review',
+          cohortYear: new Date().getFullYear()
+        }
+      );
+      return docRef.id;
+    } catch (e) {
+      console.error('Firestore error:', e);
+      throw e;
+    }
+  }
+</script>
+
+<script>
+  // ─────────────────────────────────────────
+  // STATE
+  // ─────────────────────────────────────────
+  let currentStep = 1;
+  const TOTAL_STEPS = 5;
+  const formData = {
+    experience: null,
+    careerGoal: null,
+    schedule: null,
+    constraints: [],
+    salaryExpectation: 45000,
+    termsAccepted: false
+  };
+
+  // ─────────────────────────────────────────
+  // STEP NAVIGATION
+  // ─────────────────────────────────────────
+  function goToStep(step) {
+    document.getElementById(`panel-${currentStep}`).classList.remove('active');
+    currentStep = step;
+    document.getElementById(`panel-${currentStep}`).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    updateUI();
+    if (step === 5) buildReview();
+  }
+
+  window.prevStep = function() {
+    if (currentStep > 1) goToStep(currentStep - 1);
+  };
+
+  window.nextStep = function() {
+    if (!validateStep(currentStep)) return;
+    if (currentStep < TOTAL_STEPS) goToStep(currentStep + 1);
+  };
+
+  function updateUI() {
+    const pct = (currentStep / TOTAL_STEPS) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = `Step ${currentStep} of ${TOTAL_STEPS}`;
+
+    document.getElementById('btnBack').style.display = currentStep > 1 ? 'flex' : 'none';
+    document.getElementById('btnNext').style.display = currentStep < TOTAL_STEPS ? 'flex' : 'none';
+    document.getElementById('btnSubmit').style.display = currentStep === TOTAL_STEPS ? 'flex' : 'none';
+
+    // Update step tracker
+    document.querySelectorAll('.step-item').forEach((el, i) => {
+      const s = i + 1;
+      el.classList.remove('active', 'done');
+      if (s === currentStep) el.classList.add('active');
+      else if (s < currentStep) el.classList.add('done');
+      // Replace number with checkmark if done
+      const circle = el.querySelector('.step-circle');
+      if (s < currentStep) circle.textContent = '✓';
+      else circle.textContent = String(s).padStart(2, '0');
+    });
+  }
+
+  // ─────────────────────────────────────────
+  // VALIDATION
+  // ─────────────────────────────────────────
+  function validateStep(step) {
+    let valid = true;
+
+    const clearError = (id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('has-error');
+    };
+    const setError = (id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('has-error');
+      valid = false;
+    };
+    const val = (id) => (document.getElementById(id)?.value || '').trim();
+
+    if (step === 1) {
+      ['firstName','lastName','city'].forEach(id => {
+        clearError(`f-${id}`);
+        if (!val(id)) setError(`f-${id}`);
+      });
+      clearError('f-email');
+      if (!val('email') || !val('email').includes('@')) setError('f-email');
+      clearError('f-phone');
+      if (!val('phone')) setError('f-phone');
+      clearError('f-dob');
+      if (!val('dob')) setError('f-dob');
+      clearError('f-howHeard');
+      if (!val('howHeard')) setError('f-howHeard');
+    }
+
+    if (step === 2) {
+      clearError('f-currentOccupation');
+      if (!val('currentOccupation')) setError('f-currentOccupation');
+      clearError('f-education');
+      if (!val('education')) setError('f-education');
+      if (!formData.experience) {
+        document.getElementById('err-experience').style.display = 'block';
+        valid = false;
+      } else {
+        document.getElementById('err-experience').style.display = 'none';
+      }
+      clearError('f-backgroundStory');
+      if (val('backgroundStory').length < 50) setError('f-backgroundStory');
+    }
+
+    if (step === 3) {
+      if (!formData.careerGoal) {
+        document.getElementById('err-careerGoal').style.display = 'block';
+        valid = false;
+      } else {
+        document.getElementById('err-careerGoal').style.display = 'none';
+      }
+      clearError('f-whyOnyx');
+      if (val('whyOnyx').length < 50) setError('f-whyOnyx');
+      clearError('f-commitment');
+      if (val('commitment').length < 50) setError('f-commitment');
+    }
+
+    if (step === 4) {
+      if (!formData.schedule) {
+        document.getElementById('err-schedule').style.display = 'block';
+        valid = false;
+      } else {
+        document.getElementById('err-schedule').style.display = 'none';
+      }
+      clearError('f-cohortStart');
+      if (!val('cohortStart')) setError('f-cohortStart');
+      clearError('f-paymentPlan');
+      if (!val('paymentPlan')) setError('f-paymentPlan');
+    }
+
+    if (!valid) {
+      // Scroll to first error
+      const firstError = document.querySelector(`#panel-${step} .has-error, #panel-${step} .field-error[style*="block"]`);
+      if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    return valid;
+  }
+
+  // ─────────────────────────────────────────
+  // CHOICE CARD SELECTION
+  // ─────────────────────────────────────────
+  window.selectChoice = function(card, field, value, isMulti = false) {
+    if (!isMulti) {
+      const group = card.closest('.choice-grid');
+      group.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      formData[field] = value;
+      // Clear error
+      const errEl = document.getElementById(`err-${field}`);
+      if (errEl) errEl.style.display = 'none';
+    } else {
+      card.classList.toggle('selected');
+      if (!formData.constraints) formData.constraints = [];
+      if (card.classList.contains('selected')) {
+        if (!formData.constraints.includes(value)) formData.constraints.push(value);
+      } else {
+        formData.constraints = formData.constraints.filter(v => v !== value);
+      }
+    }
+  };
+
+  // ─────────────────────────────────────────
+  // SALARY SLIDER
+  // ─────────────────────────────────────────
+  window.updateSalary = function(val) {
+    formData.salaryExpectation = parseInt(val);
+    const display = parseInt(val) >= 150000 ? '$150,000+' : `$${parseInt(val).toLocaleString()}`;
+    document.getElementById('salaryDisplay').textContent = display + ' / year';
+  };
+
+  // ─────────────────────────────────────────
+  // CHAR COUNTERS
+  // ─────────────────────────────────────────
+  ['backgroundStory', 'whyOnyx', 'commitment'].forEach(id => {
+    const el = document.getElementById(id);
+    const countMap = { backgroundStory: 'bgCount', whyOnyx: 'whyCount', commitment: 'commitCount' };
+    if (el && countMap[id]) {
+      el.addEventListener('input', () => {
+        document.getElementById(countMap[id]).textContent = el.value.length;
+      });
+    }
+  });
+
+  // ─────────────────────────────────────────
+  // TERMS TOGGLE
+  // ─────────────────────────────────────────
+  function toggleTerms() {
+    formData.termsAccepted = !formData.termsAccepted;
+    const box = document.getElementById('checkVisual');
+    box.classList.toggle('checked', formData.termsAccepted);
+    box.textContent = formData.termsAccepted ? '✓' : '';
+    document.getElementById('btnSubmit').disabled = !formData.termsAccepted;
+  }
+
+  // ─────────────────────────────────────────
+  // BUILD REVIEW PANEL
+  // ─────────────────────────────────────────
+  function buildReview() {
+    const g = (id) => document.getElementById(id)?.value || '—';
+    const field = (label, value, full = false) =>
+      `<div class="review-field${full ? ' full' : ''}">
+        <div class="review-label">${label}</div>
+        <div class="review-value">${value || '—'}</div>
+      </div>`;
+
+    document.getElementById('review-personal').innerHTML =
+      field('First Name', g('firstName')) +
+      field('Last Name', g('lastName')) +
+      field('Email', g('email')) +
+      field('Phone', g('phone')) +
+      field('Date of Birth', g('dob')) +
+      field('City / State', g('city')) +
+      field('How They Found Us', g('howHeard'));
+
+    document.getElementById('review-background').innerHTML =
+      field('Current Occupation', g('currentOccupation')) +
+      field('Education', g('education')) +
+      field('Experience Level', formData.experience || '—') +
+      field('About You', g('backgroundStory'), true);
+
+    document.getElementById('review-goals').innerHTML =
+      field('Career Goal', formData.careerGoal || '—') +
+      field('Expected Earnings', `$${formData.salaryExpectation.toLocaleString()}/yr`) +
+      field('Why Atelier Onyx', g('whyOnyx'), true) +
+      field('On Commitment', g('commitment'), true);
+
+    document.getElementById('review-program').innerHTML =
+      field('Schedule', formData.schedule || '—') +
+      field('Cohort Start', g('cohortStart')) +
+      field('Payment Plan', g('paymentPlan')) +
+      field('Constraints', formData.constraints.join(', ') || 'None noted') +
+      field('Additional Notes', g('additionalNotes') || 'None', true);
+  }
+
+  // ─────────────────────────────────────────
+  // COLLECT ALL FORM DATA
+  // ─────────────────────────────────────────
+  function collectFormData() {
+    const g = (id) => document.getElementById(id)?.value?.trim() || '';
+    return {
+      personal: {
+        firstName: g('firstName'),
+        lastName: g('lastName'),
+        email: g('email'),
+        phone: g('phone'),
+        dob: g('dob'),
+        city: g('city'),
+        pronouns: g('pronouns'),
+        howHeard: g('howHeard'),
+      },
+      background: {
+        currentOccupation: g('currentOccupation'),
+        education: g('education'),
+        experienceLevel: formData.experience,
+        backgroundStory: g('backgroundStory'),
+      },
+      goals: {
+        careerGoal: formData.careerGoal,
+        salaryExpectation: formData.salaryExpectation,
+        whyOnyx: g('whyOnyx'),
+        commitment: g('commitment'),
+      },
+      program: {
+        schedulePreference: formData.schedule,
+        cohortStart: g('cohortStart'),
+        paymentPlan: g('paymentPlan'),
+        constraints: formData.constraints,
+        additionalNotes: g('additionalNotes'),
+      },
+      meta: {
+        userAgent: navigator.userAgent,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        submittedAt: new Date().toISOString(),
+      }
+    };
+  }
+
+  // ─────────────────────────────────────────
+  // SUBMIT
+  // ─────────────────────────────────────────
+  window.submitApplication = async function() {
+    if (!formData.termsAccepted) return;
+
+    document.getElementById('loadingOverlay').classList.add('show');
+
+    try {
+      const data = collectFormData();
+      const appId = await window.submitToFirestore(data);
+
+      document.getElementById('loadingOverlay').classList.remove('show');
+      document.getElementById('appIdDisplay').textContent = `Application ID: ${appId}`;
+      document.getElementById('successPanel').classList.add('show');
+    } catch (err) {
+      document.getElementById('loadingOverlay').classList.remove('show');
+      alert('There was a problem submitting your application. Please try again or contact us directly at apply@atelieronyx.com');
+      console.error(err);
+    }
+  };
+
+  // Init
+  updateUI();
+  document.getElementById('termsRow').addEventListener('click', toggleTerms);
+</script>
+</body>
+</html>

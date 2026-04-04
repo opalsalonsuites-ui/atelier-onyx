@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Atelier Onyx — Attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@200;300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* ── DESIGN TOKENS ── */
+:root {
+  --bg:    #0C0B09; --bg2: #131109; --bg3: #1B1810;
+  --bg4:   #232018; --bg5: #2B2920;
+  --b:     rgba(255,255,255,0.06);
+  --bg-:   rgba(201,169,110,0.30);
+  --gold:  #C9A96E; --gold2: #E2C98A;
+  --gold3: rgba(201,169,110,0.10);
+  --cream: #F7F3EE;
+  --tp:    rgba(237,232,226,0.92);
+  --ts:    rgba(237,232,226,0.50);
+  --tm:    rgba(237,232,226,0.25);
+  --td:    rgba(237,232,226,0.10);
+  --ok:    #6EAD7A; --ok2: rgba(110,173,122,0.14);
+  --warn:  #C9A96E;
+  --err:   #C47A7A; --err2: rgba(196,122,122,0.12);
+  --blue:  #7A9AC4; --purple: #9E8EC4;
+  --fd: 'Cormorant Garamond', Georgia, serif;
+  --fb: 'Jost', sans-serif;
+  --fm: 'DM Mono', monospace;
+}
+
+/* ── RESET ── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); font-family:var(--fb); font-weight:300; color:var(--tp); -webkit-font-smoothing:antialiased; user-select:none; }
+button { font-family:var(--fb); cursor:pointer; }
+
+/* ── AMBIENT CANVAS ── */
+#amb { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+/* ════════════════════════════════════
+   LAYOUT ENGINE
+   Landscape: two-column split
+   Portrait:  stacked, PIN below
+════════════════════════════════════ */
+.kiosk-shell {
+  position: fixed; inset: 0; z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  grid-template-rows: 1fr;
+  grid-template-areas: "stage pad";
+}
+
+/* Portrait override */
+@media (orientation:portrait), (max-width:700px) {
+  .kiosk-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    grid-template-areas: "stage" "pad";
+  }
+}
+
+/* ── STAGE (left / top) ── */
+.stage {
+  grid-area: stage;
+  position: relative;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  overflow: hidden;
+  padding: 2rem;
+}
+
+/* ── PIN PANEL (right / bottom) ── */
+.pin-panel {
+  grid-area: pad;
+  background: var(--bg2);
+  border-left: 1px solid var(--b);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 1.5rem 1.25rem;
+  position: relative;
+  z-index: 5;
+}
+
+/* Portrait: pin panel becomes a compact strip */
+@media (orientation:portrait), (max-width:700px) {
+  .pin-panel {
+    border-left: none;
+    border-top: 1px solid var(--b);
+    padding: 1rem 1.25rem 1.5rem;
+    justify-content: flex-start;
+  }
+}
+
+/* ════════════════════════════════════
+   PIN PANEL INTERNALS
+════════════════════════════════════ */
+.pin-panel-label {
+  font-size: .52rem; letter-spacing: .32em; text-transform: uppercase;
+  color: var(--tm); margin-bottom: .85rem; text-align: center;
+  transition: color .25s;
+}
+.pin-panel-label.active { color: var(--gold); }
+
+.pin-dots {
+  display: flex; gap: .6rem; margin-bottom: .85rem;
+  justify-content: center;
+}
+.pin-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 1px solid var(--tm); background: transparent;
+  transition: all .18s;
+}
+.pin-dot.filled { background: var(--gold); border-color: var(--gold); transform: scale(1.1); }
+.pin-dot.error  { background: var(--err);  border-color: var(--err); }
+.pin-dot.ok     { background: var(--ok);   border-color: var(--ok); }
+
+.pin-error {
+  font-size: .65rem; color: var(--err); min-height: 1em;
+  text-align: center; margin-bottom: .5rem;
+  animation: shake .35s ease;
+}
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+.pin-pad {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: .5rem; width: 100%; max-width: 280px;
+}
+
+/* Portrait: pad goes horizontal-ish */
+@media (orientation:portrait), (max-width:700px) {
+  .pin-pad { max-width: 320px; gap: .45rem; }
+}
+
+.pin-key {
+  padding: 0; aspect-ratio: 1.4;
+  background: var(--bg3); border: 1px solid var(--b);
+  font-family: var(--fd); font-size: clamp(1.4rem, 3vw, 1.8rem);
+  color: var(--tp); transition: all .14s; border-radius: 1px;
+  display: flex; align-items: center; justify-content: center;
+}
+.pin-key:hover  { background: var(--bg4); border-color: var(--bg-); }
+.pin-key:active { background: var(--bg5); transform: scale(.96); }
+.pin-key.del    { font-family: var(--fb); font-size: 1rem; color: var(--ts); }
+.pin-key.del:hover { color: var(--err); border-color: rgba(196,122,122,.3); }
+.pin-key.wide { grid-column: span 2; aspect-ratio: auto; padding: .75rem; font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; }
+.pin-key.action { background: var(--gold); color: var(--bg); border-color: var(--gold); font-family: var(--fb); font-size: .65rem; letter-spacing: .22em; text-transform: uppercase; }
+.pin-key.action:hover { background: var(--gold2); }
+
+.pin-audit-link {
+  font-size: .52rem; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--td); background: none; border: none;
+  margin-top: .85rem; transition: color .2s;
+}
+.pin-audit-link:hover { color: var(--tm); }
+
+/* ════════════════════════════════════
+   STAGE VIEWS — each fills .stage
+════════════════════════════════════ */
+.view {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 2rem; opacity: 0; pointer-events: none;
+  transition: opacity .3s, transform .3s;
+  transform: translateY(8px);
+}
+.view.active {
+  opacity: 1; pointer-events: all;
+  transform: translateY(0);
+}
+
+/* ── IDLE VIEW ── */
+.idle-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 44%, rgba(201,169,110,.09), transparent 65%);
+  pointer-events: none;
+}
+.idle-vline {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  width: 1px;
+}
+.idle-vline.top    { top: 0; height: 30%; background: linear-gradient(to bottom, transparent, rgba(201,169,110,.4) 60%, transparent); }
+.idle-vline.bottom { bottom: 0; height: 18%; background: linear-gradient(to top, transparent, rgba(201,169,110,.2) 60%, transparent); }
+
+.idle-content { position: relative; z-index: 1; text-align: center; }
+.idle-logo {
+  font-family: var(--fd); font-size: clamp(.75rem, 1.5vw, 1.1rem);
+  letter-spacing: .38em; text-transform: uppercase;
+  color: var(--cream); opacity: .5; display: block; margin-bottom: 1.5rem;
+}
+.idle-clock {
+  font-family: var(--fm); font-size: clamp(1.8rem, 5vw, 3.5rem);
+  color: var(--tp); opacity: .3; line-height: 1; margin-bottom: .15rem;
+}
+.idle-date {
+  font-size: clamp(.5rem, 1.2vw, .7rem); letter-spacing: .25em;
+  text-transform: uppercase; color: var(--tm); margin-bottom: 1.75rem;
+}
+.idle-gem {
+  font-size: clamp(1.8rem, 4vw, 3rem); color: var(--gold);
+  display: block; margin-bottom: 1.1rem;
+  animation: gemPulse 3s ease-in-out infinite;
+}
+@keyframes gemPulse { 0%,100%{opacity:.45;transform:scale(1)} 50%{opacity:1;transform:scale(1.07)} }
+.idle-headline {
+  font-family: var(--fd); font-size: clamp(1.8rem, 4.5vw, 3.8rem);
+  color: var(--cream); line-height: .96; margin-bottom: .4rem;
+}
+.idle-headline em { color: var(--gold); font-style: italic; }
+.idle-sub {
+  font-family: var(--fd); font-size: clamp(.75rem, 1.8vw, 1.1rem);
+  color: var(--ts); font-style: italic; margin-bottom: .85rem;
+}
+.idle-arrow {
+  font-size: .55rem; letter-spacing: .35em; text-transform: uppercase;
+  color: var(--tm); display: flex; align-items: center; justify-content: center; gap: .75rem;
+  animation: arrowPulse 2.5s ease-in-out infinite;
+}
+/* In landscape, arrow points right; portrait, points down */
+.idle-arrow::before,.idle-arrow::after { content:''; height:1px; width:28px; background:rgba(201,169,110,.2); }
+@keyframes arrowPulse { 0%,100%{opacity:.28} 60%{opacity:.75} }
+.idle-arrow-landscape::after { content:'→'; width:auto; background:none; font-size:.8rem; }
+.idle-arrow-portrait::after  { content:'↓'; width:auto; background:none; font-size:.8rem; }
+
+/* ── GREETING / FOUND STUDENT ── */
+.greet-eyebrow {
+  font-size: .55rem; letter-spacing: .38em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 1.25rem;
+  display: flex; align-items: center; gap: .7rem;
+}
+.greet-eyebrow::before { content:''; width:22px; height:1px; background:rgba(201,169,110,.5); }
+.greet-name {
+  font-family: var(--fd); font-size: clamp(2rem, 5vw, 4.5rem);
+  color: var(--cream); line-height: .96; margin-bottom: .4rem;
+}
+.greet-name em { color: var(--gold); font-style: italic; }
+.greet-cohort { font-size: .7rem; color: var(--ts); margin-bottom: 1.5rem; letter-spacing: .08em; }
+.greet-hours-row {
+  display: flex; gap: .65rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1.5rem;
+}
+.greet-pill {
+  font-family: var(--fm); font-size: .62rem; padding: .3rem .8rem;
+  border: 1px solid var(--b); color: var(--ts);
+}
+.greet-pill.highlight { border-color: var(--bg-); color: var(--gold); }
+
+/* ── SESSION TYPE SELECTION ── */
+.sess-label {
+  font-size: .55rem; letter-spacing: .3em; text-transform: uppercase;
+  color: var(--ts); margin-bottom: .9rem; text-align: center;
+}
+.sess-cards {
+  display: grid; gap: .7rem; width: 100%; max-width: 480px;
+}
+.sess-cards.landscape { grid-template-columns: repeat(3, 1fr); }
+.sess-cards.portrait  { grid-template-columns: 1fr; }
+
+.sess-card {
+  padding: 1.1rem 1rem; border: 1px solid var(--b); background: var(--bg3);
+  cursor: pointer; transition: all .18s; text-align: left;
+  position: relative; overflow: hidden;
+}
+.sess-card::after {
+  content:''; position:absolute; bottom:0; left:0; right:0;
+  height:2px; transform:scaleX(0); transition:transform .2s;
+}
+.sess-card:hover { background: var(--bg4); }
+.sess-card:hover::after, .sess-card.sel::after { transform: scaleX(1); }
+.sess-card.sel { border-color: var(--gold); background: var(--gold3); }
+.sc-theory::after   { background:var(--blue);   }
+.sc-technique::after{ background:var(--gold);   }
+.sc-clinic::after   { background:var(--purple); }
+.sc-theory.sel   { border-color:var(--blue);   background:rgba(122,154,196,.09); }
+.sc-technique.sel{ border-color:var(--gold);   background:var(--gold3); }
+.sc-clinic.sel   { border-color:var(--purple); background:rgba(158,142,196,.09); }
+.sc-icon { font-size:1.1rem; line-height:1; margin-bottom:.4rem; }
+.sc-name { font-family:var(--fd); font-size:clamp(.9rem,2vw,1.05rem); color:var(--cream); margin-bottom:.2rem; }
+.sc-desc { font-size:.62rem; color:var(--ts); line-height:1.5; }
+.sc-check {
+  position:absolute; top:.6rem; right:.6rem;
+  width:16px; height:16px; border-radius:50%; border:1px solid var(--tm);
+  font-size:.6rem; display:flex; align-items:center; justify-content:center;
+  transition:all .18s;
+}
+.sess-card.sel .sc-check { background:var(--gold); border-color:var(--gold); color:var(--bg); }
+
+/* ── ACTIVE SESSION VIEW ── */
+.active-badge {
+  display: inline-flex; align-items: center; gap: .5rem;
+  font-size: .55rem; letter-spacing: .22em; text-transform: uppercase;
+  padding: .3rem .85rem; border: 1px solid; margin-bottom: 1.25rem;
+}
+.badge-ok   { color:var(--ok);    border-color:rgba(110,173,122,.4); background:var(--ok2); }
+.badge-warn { color:var(--warn);  border-color:var(--bg-); background:var(--gold3); }
+.active-dot { width:6px; height:6px; border-radius:50%; background:currentColor; animation:dot 2s ease-in-out infinite; }
+@keyframes dot { 0%,100%{opacity:.4;transform:scale(1)} 50%{opacity:1;transform:scale(1.4)} }
+
+.active-student-name {
+  font-family: var(--fd); font-size: clamp(1.75rem, 4vw, 3.2rem);
+  color: var(--cream); line-height: 1; margin-bottom: .25rem;
+}
+.active-session-type {
+  font-size: .62rem; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--ts); margin-bottom: 1.25rem;
+}
+.active-timer {
+  font-family: var(--fm); font-size: clamp(2.5rem, 7vw, 5.5rem);
+  color: var(--tp); letter-spacing: .04em; line-height: 1; margin-bottom: .2rem;
+}
+.active-timer-lbl {
+  font-size: .5rem; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--tm); margin-bottom: 1.5rem;
+}
+.active-stat-row { display:flex; gap:.75rem; margin-bottom:1.75rem; flex-wrap:wrap; justify-content:center; }
+.active-stat {
+  background: var(--bg4); border: 1px solid var(--b);
+  padding: .65rem 1rem; text-align: center; min-width: 90px;
+}
+.active-stat-num { font-family:var(--fd); font-size:1.3rem; color:var(--cream); line-height:1; }
+.active-stat-lbl { font-size:.5rem; letter-spacing:.16em; text-transform:uppercase; color:var(--tm); margin-top:.12rem; }
+.active-actions { display:flex; gap:.65rem; flex-wrap:wrap; justify-content:center; }
+.act-btn {
+  padding: .8rem 1.75rem; border:none; font-family:var(--fb);
+  font-size: .62rem; letter-spacing:.22em; text-transform:uppercase;
+  cursor:pointer; transition:all .2s;
+}
+.act-break { background:var(--bg4); color:var(--ts); border:1px solid var(--b); }
+.act-break:hover { border-color:var(--bg-); color:var(--tp); }
+.act-out { background:var(--gold); color:var(--bg); }
+.act-out:hover { background:var(--gold2); }
+
+/* ── BREAK VIEW ── */
+.break-icon { font-size:2rem; color:var(--ts); opacity:.5; margin-bottom:.85rem; }
+.break-headline { font-family:var(--fd); font-size:clamp(1.6rem,4vw,3rem); color:var(--cream); margin-bottom:.3rem; }
+.break-sess-lbl { font-size:.65rem; color:var(--ts); letter-spacing:.08em; margin-bottom:.75rem; }
+.break-timer { font-family:var(--fm); font-size:clamp(2rem,5.5vw,4rem); color:var(--ts); letter-spacing:.05em; margin-bottom:.4rem; }
+.break-note { font-size:.7rem; color:var(--tm); line-height:1.7; max-width:320px; text-align:center; margin-bottom:1.5rem; }
+.return-btn {
+  padding:.85rem 2.5rem; background:var(--bg4); color:var(--tp);
+  border:1px solid var(--bg-); font-family:var(--fb);
+  font-size:.65rem; letter-spacing:.22em; text-transform:uppercase; cursor:pointer; transition:all .22s;
+}
+.return-btn:hover { background:var(--gold); color:var(--bg); border-color:var(--gold); }
+
+/* ── CLOCKOUT CONFIRM VIEW ── */
+.co-eyebrow {
+  font-size:.55rem; letter-spacing:.35em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:1.1rem;
+  display:flex; align-items:center; gap:.65rem;
+}
+.co-eyebrow::before { content:''; width:20px; height:1px; background:rgba(201,169,110,.5); }
+.co-name { font-family:var(--fd); font-size:clamp(1.6rem,3.5vw,2.8rem); color:var(--cream); margin-bottom:1.25rem; }
+.co-summary {
+  background:var(--bg4); border:1px solid var(--bg-);
+  padding:1.1rem 1.25rem; width:100%; max-width:420px; margin-bottom:1.25rem;
+}
+.co-row {
+  display:flex; align-items:baseline; justify-content:space-between;
+  padding:.38rem 0; border-bottom:1px solid var(--b); gap:1rem;
+}
+.co-row:last-child { border-bottom:none; padding-top:.55rem; }
+.co-lbl { font-size:.54rem; letter-spacing:.18em; text-transform:uppercase; color:var(--tm); }
+.co-val { font-family:var(--fm); font-size:.78rem; color:var(--tp); text-align:right; }
+.co-val.hero { font-family:var(--fd); font-size:1.5rem; color:var(--gold); }
+
+.co-confirm-note {
+  font-size:.68rem; color:var(--ts); line-height:1.7; max-width:380px;
+  text-align:center; margin-bottom:1.25rem;
+}
+.co-confirm-note strong { color:var(--tp); font-weight:400; }
+.co-confirm-pin-hint {
+  font-size:.6rem; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--tm); margin-bottom:.5rem;
+}
+
+/* ── DONE VIEW ── */
+.done-glow {
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse 65% 55% at 50% 50%, rgba(110,173,122,.12), transparent 60%);
+  pointer-events:none;
+}
+.done-mark {
+  font-size:clamp(2.5rem,5vw,4rem); color:var(--ok); display:block;
+  margin-bottom:1.25rem; animation:markIn .8s cubic-bezier(.175,.885,.32,1.275) .1s both;
+}
+@keyframes markIn { from{transform:scale(.3);opacity:0} to{transform:none;opacity:1} }
+.done-headline {
+  font-family:var(--fd); font-size:clamp(1.8rem,4.5vw,3.5rem);
+  color:var(--cream); line-height:.96; margin-bottom:.4rem;
+  animation:fadeUp .8s .3s both;
+}
+.done-name { color:var(--ok); }
+.done-sub {
+  font-family:var(--fd); font-size:clamp(.8rem,1.8vw,1.15rem);
+  color:var(--ts); font-style:italic; margin-bottom:1.5rem;
+  animation:fadeUp .8s .5s both;
+}
+.done-stats {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+  background:var(--b); width:100%; max-width:400px; margin-bottom:.75rem;
+  animation:fadeUp .8s .7s both;
+}
+.done-stat { background:var(--bg3); padding:.8rem 1rem; text-align:center; }
+.done-stat-num { font-family:var(--fd); font-size:1.4rem; color:var(--cream); line-height:1; }
+.done-stat-lbl { font-size:.5rem; letter-spacing:.15em; text-transform:uppercase; color:var(--tm); margin-top:.12rem; }
+.done-msg { font-size:.7rem; color:var(--tm); animation:fadeUp .8s .9s both; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+
+/* ── AUDIT REPORTS OVERLAY ── */
+#auditOverlay {
+  position:fixed; inset:0; z-index:100;
+  background:var(--bg2); overflow-y:auto;
+  opacity:0; pointer-events:none; transition:opacity .3s;
+}
+#auditOverlay.open { opacity:1; pointer-events:all; }
+.audit-shell { max-width:900px; margin:0 auto; padding:2rem; }
+.audit-topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:1.75rem; flex-wrap:wrap; gap:.75rem;
+}
+.audit-logo { font-family:var(--fd); font-size:1.1rem; letter-spacing:.22em; text-transform:uppercase; color:var(--cream); }
+.audit-logo span { color:var(--gold); font-style:italic; }
+.audit-close {
+  background:none; border:1px solid var(--b); color:var(--ts);
+  padding:.5rem 1.1rem; font-size:.58rem; letter-spacing:.18em; text-transform:uppercase;
+  cursor:pointer; transition:all .2s;
+}
+.audit-close:hover { border-color:var(--bg-); color:var(--tp); }
+.report-tabs {
+  display:flex; border-bottom:1px solid var(--b); margin-bottom:1.5rem; overflow-x:auto;
+}
+.report-tab {
+  font-size:.56rem; letter-spacing:.16em; text-transform:uppercase;
+  padding:.7rem 0; margin-right:1.65rem; cursor:pointer;
+  color:var(--tm); border-bottom:1px solid transparent;
+  background:none; border-top:none; border-left:none; border-right:none;
+  transition:all .18s; white-space:nowrap; flex-shrink:0;
+}
+.report-tab.active { color:var(--gold); border-bottom-color:var(--gold); }
+.report-tc { display:none; }
+.report-tc.active { display:block; }
+.print-btn {
+  background:var(--gold); color:var(--bg); border:none;
+  padding:.65rem 1.6rem; font-size:.6rem; letter-spacing:.22em; text-transform:uppercase;
+  cursor:pointer; transition:background .2s; margin-bottom:1.1rem;
+}
+.print-btn:hover { background:var(--gold2); }
+.audit-doc { background:var(--bg3); border:1px solid var(--b); padding:1.75rem; margin-bottom:1rem; }
+.audit-doc-hdr { border-bottom:2px solid var(--gold); padding-bottom:1.1rem; margin-bottom:1.1rem; }
+.audit-doc-title { font-family:var(--fd); font-size:1.1rem; letter-spacing:.18em; text-transform:uppercase; color:var(--cream); }
+.audit-doc-sub { font-size:.54rem; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-top:.15rem; }
+.audit-meta { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin-bottom:1rem; }
+.audit-meta-f .aml { font-size:.5rem; letter-spacing:.2em; text-transform:uppercase; color:var(--tm); margin-bottom:.15rem; }
+.audit-meta-f .amv { font-size:.78rem; color:var(--tp); }
+.audit-tbl { width:100%; border-collapse:collapse; }
+.audit-tbl th { font-size:.5rem; letter-spacing:.18em; text-transform:uppercase; color:var(--tm); padding:.5rem .7rem; text-align:left; border-bottom:1px solid var(--b); background:var(--bg2); }
+.audit-tbl td { padding:.6rem .7rem; font-size:.74rem; color:var(--ts); border-bottom:1px solid var(--b); }
+.audit-tbl tr:last-child td { border-bottom:none; }
+.audit-tbl .total td { color:var(--tp); border-top:1px solid var(--bg-); font-weight:400; }
+.sig-blocks { display:flex; gap:1.5rem; margin-top:1.5rem; flex-wrap:wrap; }
+.sig-block-line { flex:1; min-width:140px; }
+.sbl-bar { height:28px; border-bottom:1px solid var(--b); margin-bottom:.3rem; }
+.sbl-lbl { font-size:.5rem; letter-spacing:.15em; text-transform:uppercase; color:var(--tm); }
+.ht-bar-row { margin-bottom:.75rem; }
+.ht-bar-head { display:flex; justify-content:space-between; font-size:.6rem; color:var(--ts); margin-bottom:.3rem; }
+.ht-track { height:6px; background:var(--b); border-radius:3px; overflow:hidden; }
+.ht-fill { height:100%; border-radius:3px; transition:width .6s; }
+.ht-cats { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; margin-top:.85rem; }
+.ht-cat { background:var(--bg4); border:1px solid var(--b); padding:.65rem .75rem; text-align:center; }
+.ht-cat-n { font-family:var(--fd); font-size:1.35rem; color:var(--cream); line-height:1; }
+.ht-cat-l { font-size:.48rem; letter-spacing:.13em; text-transform:uppercase; color:var(--tm); margin-top:.1rem; }
+
+/* ── RIPPLE ── */
+.ripple { position:fixed; border-radius:50%; background:rgba(201,169,110,.11); pointer-events:none; z-index:200; animation:rpl .5s ease-out forwards; }
+@keyframes rpl { from{transform:scale(0);opacity:1} to{transform:scale(4);opacity:0} }
+
+/* ── IDLE OVERLAY (session timeout) ── */
+#idleOv {
+  position:fixed; inset:0; z-index:90; background:rgba(12,11,9,.94);
+  backdrop-filter:blur(6px); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:1rem;
+  opacity:0; pointer-events:none; transition:opacity .5s;
+}
+#idleOv.show { opacity:1; pointer-events:all; }
+.idleov-logo { font-family:var(--fd); font-size:1.2rem; letter-spacing:.28em; text-transform:uppercase; color:var(--cream); opacity:.4; }
+.idleov-tap  { font-family:var(--fd); font-size:1rem; color:var(--gold); font-style:italic; animation:arrowPulse 2.5s ease-in-out infinite; }
+
+/* ── PRINT ── */
+@media print {
+  #auditOverlay { position:static; overflow:visible; }
+  .audit-close,.print-btn,.report-tabs { display:none; }
+  .report-tc { display:block !important; page-break-after:always; }
+  .report-tc:last-child { page-break-after:auto; }
+  body { background:#fff; color:#111; }
+  .audit-doc { background:#fff; border-color:#ccc; }
+  .audit-tbl th { background:#f5f5f5; color:#555; }
+  .audit-tbl td { color:#333; }
+}
+</style>
+</head>
+<body>
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#1A1410;padding:0.6rem 1.5rem;display:flex;align-items:center;gap:1rem;font-family:sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;">
+  <a href="index.html" style="color:#C9A96E;text-decoration:none;">&#8592; Back to Hub</a>
+  <span style="color:#3D2B1F;">|</span>
+  <span style="color:#8B7163;">Atelier Onyx</span>
+</div>
+
+<canvas id="amb"></canvas>
+
+<!-- ════════════════════════════════════
+     MAIN KIOSK SHELL
+════════════════════════════════════ -->
+<div class="kiosk-shell" id="kioskShell">
+
+  <!-- ── STAGE ── -->
+  <div class="stage">
+
+    <!-- IDLE -->
+    <div class="view active" id="v-idle">
+      <div class="idle-bg"></div>
+      <div class="idle-vline top"></div>
+      <div class="idle-vline bottom"></div>
+      <div class="idle-content">
+        <span class="idle-logo">Atelier Onyx Academy</span>
+        <div class="idle-clock" id="idleClock">9:00 AM</div>
+        <div class="idle-date"  id="idleDate">Monday, March 23, 2026</div>
+        <span class="idle-gem">◈</span>
+        <h1 class="idle-headline">Clock <em>In.</em><br>Clock <em>Out.</em></h1>
+        <div class="idle-sub">Enter your PIN →</div>
+        <div class="idle-arrow" id="idleArrow">Enter your PIN on the right</div>
+      </div>
+    </div>
+
+    <!-- GREETING / SESSION FOUND -->
+    <div class="view" id="v-greet">
+      <div class="greet-eyebrow" id="greetEyebrow">Clocking In</div>
+      <div class="greet-name" id="greetName">Welcome, <em>Maya.</em></div>
+      <div class="greet-cohort" id="greetCohort">Sep 2026 · Full-Time</div>
+      <div class="greet-hours-row" id="greetHours"></div>
+      <!-- Session type selector — hidden on clock-out -->
+      <div id="sessTypeWrap">
+        <div class="sess-label">Select your session type</div>
+        <div class="sess-cards" id="sessCards">
+          <div class="sess-card sc-theory" data-type="theory_class" onclick="pickSessType(this)">
+            <div class="sc-check">✓</div>
+            <div class="sc-icon">◈</div>
+            <div class="sc-name">Theory Class</div>
+            <div class="sc-desc">Classroom instruction</div>
+          </div>
+          <div class="sess-card sc-technique" data-type="technique_lab" onclick="pickSessType(this)">
+            <div class="sc-check">✓</div>
+            <div class="sc-icon">◇</div>
+            <div class="sc-name">Technique Lab</div>
+            <div class="sc-desc">Hands-on practice</div>
+          </div>
+          <div class="sess-card sc-clinic" data-type="clinic_floor" onclick="pickSessType(this)">
+            <div class="sc-check">✓</div>
+            <div class="sc-icon">◉</div>
+            <div class="sc-name">Clinic Floor</div>
+            <div class="sc-desc">Live clients</div>
+          </div>
+        </div>
+      </div>
+      <!-- Confirm hint -->
+      <div style="font-size:.62rem;color:var(--tm);margin-top:1rem;text-align:center" id="greetConfirmHint"></div>
+    </div>
+
+    <!-- ACTIVE SESSION -->
+    <div class="view" id="v-active">
+      <div class="active-badge badge-ok"><div class="active-dot"></div>Session Active</div>
+      <div class="active-student-name" id="activeName">Maya Okonkwo</div>
+      <div class="active-session-type" id="activeType">Theory Class · clocked in 9:02 AM</div>
+      <div class="active-timer" id="activeTimer">0:00:00</div>
+      <div class="active-timer-lbl">Net session time</div>
+      <div class="active-stat-row">
+        <div class="active-stat"><div class="active-stat-num" id="aStatBreak">0m</div><div class="active-stat-lbl">Break</div></div>
+        <div class="active-stat"><div class="active-stat-num" id="aStatToday">0.0h</div><div class="active-stat-lbl">Today</div></div>
+        <div class="active-stat"><div class="active-stat-num" id="aStatTotal">0h</div><div class="active-stat-lbl">Program</div></div>
+      </div>
+      <div class="active-actions">
+        <button class="act-btn act-break" onclick="goBreak()">◈ &nbsp;Go on Break</button>
+        <button class="act-btn act-out"   onclick="initiateClockOut()">Clock Out →</button>
+      </div>
+    </div>
+
+    <!-- BREAK -->
+    <div class="view" id="v-break">
+      <div class="active-badge badge-warn"><div class="active-dot"></div>On Break</div>
+      <div class="break-headline" id="breakName">Maya Okonkwo</div>
+      <div class="break-sess-lbl" id="breakSessLbl">Theory Class — paused</div>
+      <div class="break-timer" id="breakTimer">0:00</div>
+      <div class="break-note">Break time is logged but not counted toward your instructional hours.</div>
+      <button class="return-btn" onclick="endBreak()">◈ &nbsp;Return from Break</button>
+    </div>
+
+    <!-- CLOCK-OUT CONFIRM -->
+    <div class="view" id="v-clockout">
+      <div class="co-eyebrow">Confirm Clock-Out</div>
+      <div class="co-name" id="coName">Maya Okonkwo</div>
+      <div class="co-summary">
+        <div class="co-row"><span class="co-lbl">Session Type</span><span class="co-val" id="coType">—</span></div>
+        <div class="co-row"><span class="co-lbl">Clock In</span><span class="co-val" id="coIn">—</span></div>
+        <div class="co-row"><span class="co-lbl">Clock Out</span><span class="co-val" id="coOut">—</span></div>
+        <div class="co-row"><span class="co-lbl">Break Deducted</span><span class="co-val" id="coBreak">0 min</span></div>
+        <div class="co-row"><span class="co-lbl">Hours This Session</span><span class="co-val hero" id="coHours">—</span></div>
+        <div class="co-row"><span class="co-lbl">New Program Total</span><span class="co-val" id="coTotal">—</span></div>
+      </div>
+      <div class="co-confirm-note">
+        <strong>Enter your PIN again to confirm and sign off on this record.</strong><br>
+        This creates your signed attendance entry for state board records.
+      </div>
+      <div class="co-confirm-pin-hint" id="coHint">Re-enter your PIN on the keypad →</div>
+    </div>
+
+    <!-- DONE -->
+    <div class="view" id="v-done">
+      <div class="done-glow"></div>
+      <span class="done-mark">✓</span>
+      <div class="done-headline">Session saved,<br><span class="done-name" id="doneName">Maya.</span></div>
+      <div class="done-sub" id="doneSub">See you tomorrow.</div>
+      <div class="done-stats">
+        <div class="done-stat"><div class="done-stat-num" id="doneToday">0.0h</div><div class="done-stat-lbl">Today</div></div>
+        <div class="done-stat"><div class="done-stat-num" id="doneTotal">0h</div><div class="done-stat-lbl">Total</div></div>
+        <div class="done-stat"><div class="done-stat-num" id="doneLeft">0h</div><div class="done-stat-lbl">Remaining</div></div>
+      </div>
+      <div class="done-msg" id="doneMsg">Attendance recorded. Your entry/exit is logged for state board compliance.</div>
+    </div>
+
+  </div><!-- /stage -->
+
+  <!-- ── PIN PANEL ── -->
+  <div class="pin-panel">
+    <div class="pin-panel-label" id="pinLabel">Enter PIN to Clock In or Out</div>
+    <div class="pin-dots">
+      <div class="pin-dot" id="pd0"></div>
+      <div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div>
+      <div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="pin-error" id="pinError" style="visibility:hidden">—</div>
+    <div class="pin-pad">
+      <button class="pin-key" onclick="kp('1')">1</button>
+      <button class="pin-key" onclick="kp('2')">2</button>
+      <button class="pin-key" onclick="kp('3')">3</button>
+      <button class="pin-key" onclick="kp('4')">4</button>
+      <button class="pin-key" onclick="kp('5')">5</button>
+      <button class="pin-key" onclick="kp('6')">6</button>
+      <button class="pin-key" onclick="kp('7')">7</button>
+      <button class="pin-key" onclick="kp('8')">8</button>
+      <button class="pin-key" onclick="kp('9')">9</button>
+      <button class="pin-key" onclick="kpDel()" style="grid-column:1">⌫</button>
+      <button class="pin-key" onclick="kp('0')">0</button>
+      <button class="pin-key" style="grid-column:3;background:none;border-color:transparent" onclick="kpClear()"><span style="font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--td)">CLR</span></button>
+    </div>
+    <button class="pin-audit-link" onclick="tryAudit()">◈ Audit Reports</button>
+  </div>
+
+</div><!-- /kiosk-shell -->
+
+<!-- ════════════════════════════════════
+     AUDIT OVERLAY
+════════════════════════════════════ -->
+<div id="auditOverlay">
+  <div class="audit-shell">
+    <div class="audit-topbar">
+      <div>
+        <div class="audit-logo">Atelier <span>Onyx</span> Academy</div>
+        <div style="font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ts);margin-top:.2rem">State Board Compliance Reports</div>
+      </div>
+      <button class="audit-close" onclick="closeAudit()">← Back to Kiosk</button>
+    </div>
+    <div class="report-tabs">
+      <button class="report-tab active" onclick="switchTab('daily',this)">Daily Attendance</button>
+      <button class="report-tab" onclick="switchTab('student',this)">Student Hours</button>
+      <button class="report-tab" onclick="switchTab('sessions',this)">Session Detail</button>
+      <button class="report-tab" onclick="switchTab('sigs',this)">Signature Log</button>
+    </div>
+
+    <!-- DAILY -->
+    <div class="report-tc active" id="rt-daily">
+      <button class="print-btn" onclick="window.print()">↓ Print / Save PDF</button>
+      <div class="audit-doc">
+        <div class="audit-doc-hdr">
+          <div class="audit-doc-title">Atelier Onyx Academy</div>
+          <div class="audit-doc-sub">Daily Attendance Record — State Board Compliance</div>
+        </div>
+        <div class="audit-meta">
+          <div class="audit-meta-f"><div class="aml">Date</div><div class="amv" id="auditDate">Monday, March 23, 2026</div></div>
+          <div class="audit-meta-f"><div class="aml">Cohort</div><div class="amv">September 2026 — Full-Time</div></div>
+          <div class="audit-meta-f"><div class="aml">Instructor</div><div class="amv">Jade Laurent</div></div>
+          <div class="audit-meta-f"><div class="aml">School License #</div><div class="amv">NYS-NAIL-2024-0042</div></div>
+        </div>
+        <table class="audit-tbl">
+          <thead><tr><th>Student</th><th>ID</th><th>Clock In</th><th>Clock Out</th><th>Break</th><th>Type</th><th>Net Hours</th><th>Verified</th></tr></thead>
+          <tbody id="dailyBody"></tbody>
+        </table>
+        <div class="sig-blocks">
+          <div class="sig-block-line"><div class="sbl-bar"></div><div class="sbl-lbl">Instructor Signature</div></div>
+          <div class="sig-block-line"><div class="sbl-bar"></div><div class="sbl-lbl">Date</div></div>
+          <div class="sig-block-line"><div class="sbl-bar"></div><div class="sbl-lbl">School Director</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STUDENT HOURS -->
+    <div class="report-tc" id="rt-student">
+      <div style="display:flex;gap:.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap">
+        <select id="stuSel" style="background:var(--bg3);border:1px solid var(--b);color:var(--tp);padding:.5rem .85rem;font-family:var(--fb);font-size:.78rem;outline:none" onchange="renderStudentReport()">
+          <option value="0">Maya Okonkwo</option>
+          <option value="1">Jordyn Rivera</option>
+          <option value="2">Tara Mensah</option>
+          <option value="3">Camille Dubois</option>
+          <option value="4">Aaliyah Torres</option>
+        </select>
+        <button class="print-btn" style="margin:0" onclick="window.print()">↓ Print PDF</button>
+      </div>
+      <div id="studentReportArea"></div>
+    </div>
+
+    <!-- SESSION DETAIL -->
+    <div class="report-tc" id="rt-sessions">
+      <button class="print-btn" onclick="window.print()">↓ Print / Export</button>
+      <div class="audit-doc">
+        <div class="audit-doc-hdr">
+          <div class="audit-doc-title">Atelier Onyx Academy</div>
+          <div class="audit-doc-sub">Session-by-Session Detail Log</div>
+        </div>
+        <table class="audit-tbl">
+          <thead><tr><th>Date</th><th>Student</th><th>Type</th><th>In</th><th>Out</th><th>Break</th><th>Net</th><th>Cumulative</th><th>PIN Confirmed</th></tr></thead>
+          <tbody id="sessDetailBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SIGNATURE LOG -->
+    <div class="report-tc" id="rt-sigs">
+      <button class="print-btn" onclick="window.print()">↓ Print Signature Page</button>
+      <div class="audit-doc">
+        <div class="audit-doc-hdr">
+          <div class="audit-doc-title">Atelier Onyx Academy</div>
+          <div class="audit-doc-sub">Student Verification Log — State Board Submission</div>
+        </div>
+        <div class="audit-meta" style="margin-bottom:1rem">
+          <div class="audit-meta-f"><div class="aml">Student</div><div class="amv" id="sigLogName">Maya Okonkwo</div></div>
+          <div class="audit-meta-f"><div class="aml">Student ID</div><div class="amv">STU-2A4F1C</div></div>
+          <div class="audit-meta-f"><div class="aml">Cohort</div><div class="amv">September 2026 — Full-Time</div></div>
+          <div class="audit-meta-f"><div class="aml">Hours Logged</div><div class="amv">124.0 / 300</div></div>
+        </div>
+        <p style="font-size:.7rem;color:var(--ts);line-height:1.75;margin-bottom:1rem;padding:.75rem .9rem;background:var(--gold3);border:1px solid var(--bg-)">
+          Each session was confirmed by the student entering their unique 4-digit PIN at clock-in and again at clock-out. PIN authentication constitutes the student's electronic verification of attendance for state board compliance purposes.
+        </p>
+        <table class="audit-tbl">
+          <thead><tr><th>Date</th><th>Session Type</th><th>Hours</th><th>Clock-In PIN</th><th>Clock-Out PIN</th><th>Record ID</th></tr></thead>
+          <tbody id="sigLogBody"></tbody>
+        </table>
+        <div class="sig-blocks" style="margin-top:1.5rem">
+          <div class="sig-block-line"><div class="sbl-bar"></div><div class="sbl-lbl">Academy Director Certification</div></div>
+          <div class="sig-block-line"><div class="sbl-bar"></div><div class="sbl-lbl">Date Certified</div></div>
+          <div class="sig-block-line"><div class="sbl-bar"></div><div class="sbl-lbl">License Number</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- IDLE OVERLAY -->
+<div id="idleOv">
+  <div class="idleov-logo">Atelier Onyx</div>
+  <div style="font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ts)">Session timed out</div>
+  <div class="idleov-tap">Tap to continue</div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   DATA
+══════════════════════════════════════════ */
+const STUDENTS = [
+  {id:'STU-2A4F1C', name:'Maya Okonkwo',   first:'Maya',   pin:'1234', cohort:'Sep 2026 · Full-Time', hours:{inPerson:102,online:22,total:124}},
+  {id:'STU-8B2D3E', name:'Jordyn Rivera',  first:'Jordyn', pin:'2345', cohort:'Sep 2026 · Full-Time', hours:{inPerson:98, online:20,total:118}},
+  {id:'STU-3C9E5F', name:'Tara Mensah',    first:'Tara',   pin:'3456', cohort:'Sep 2026 · Full-Time', hours:{inPerson:105,online:18,total:123}},
+  {id:'STU-5D1A7B', name:'Camille Dubois', first:'Camille',pin:'4567', cohort:'Jan 2027 · Weekend',   hours:{inPerson:45, online:12,total:57 }},
+  {id:'STU-7E3B9A', name:'Aaliyah Torres', first:'Aaliyah',pin:'5678', cohort:'Sep 2026 · Full-Time', hours:{inPerson:88, online:16,total:104}},
+];
+const AUDIT_PIN = '9999';
+const TYPE_LABELS = {theory_class:'Theory Class', technique_lab:'Technique Lab', clinic_floor:'Clinic Floor'};
+const TYPE_COLORS = {theory_class:'var(--blue)', technique_lab:'var(--gold)', clinic_floor:'var(--purple)'};
+
+const DEMO_LOG = [
+  {date:'Mar 22',student:'Maya Okonkwo',   id:'STU-2A4F1C',type:'technique_lab',in:'9:02 AM', out:'1:28 PM', brk:30, net:3.9, cum:124,  rec:'ATT-0322-001'},
+  {date:'Mar 22',student:'Jordyn Rivera',  id:'STU-8B2D3E',type:'theory_class',  in:'9:00 AM', out:'12:01 PM',brk:0,  net:3.0, cum:118,  rec:'ATT-0322-002'},
+  {date:'Mar 22',student:'Tara Mensah',    id:'STU-3C9E5F',type:'clinic_floor',  in:'8:58 AM', out:'2:04 PM', brk:30, net:5.0, cum:123,  rec:'ATT-0322-003'},
+  {date:'Mar 22',student:'Aaliyah Torres', id:'STU-7E3B9A',type:'technique_lab', in:'9:03 AM', out:'1:29 PM', brk:15, net:4.2, cum:104,  rec:'ATT-0322-004'},
+  {date:'Mar 21',student:'Maya Okonkwo',   id:'STU-2A4F1C',type:'theory_class',  in:'9:00 AM', out:'12:00 PM',brk:0,  net:3.0, cum:120.1,rec:'ATT-0321-001'},
+  {date:'Mar 21',student:'Jordyn Rivera',  id:'STU-8B2D3E',type:'technique_lab', in:'9:01 AM', out:'1:32 PM', brk:15, net:4.2, cum:115,  rec:'ATT-0321-002'},
+  {date:'Mar 21',student:'Tara Mensah',    id:'STU-3C9E5F',type:'theory_class',  in:'9:00 AM', out:'12:00 PM',brk:0,  net:3.0, cum:118,  rec:'ATT-0321-003'},
+  {date:'Mar 20',student:'Maya Okonkwo',   id:'STU-2A4F1C',type:'clinic_floor',  in:'8:58 AM', out:'2:01 PM', brk:30, net:5.0, cum:117.1,rec:'ATT-0320-001'},
+  {date:'Mar 20',student:'Aaliyah Torres', id:'STU-7E3B9A',type:'technique_lab', in:'9:02 AM', out:'1:30 PM', brk:15, net:4.2, cum:99.8, rec:'ATT-0320-002'},
+];
+
+/* ══════════════════════════════════════════
+   STATE
+══════════════════════════════════════════ */
+let pinBuf = '';           // digits typed so far
+let flowState = 'idle';    // idle | awaiting_type | active | break | clockout_confirm
+let currentStudent = null;
+let sessionType = null;
+let clockInTime = null;
+let sessionSecs = 0;       // net (excluding breaks)
+let breakSecs = 0;
+let totalBreakSecs = 0;
+let sessInterval = null;
+let breakInterval = null;
+let idleTimeout = null;
+const IDLE_MS = 90000;     // 90s inactivity → overlay
+
+/* ══════════════════════════════════════════
+   AMBIENT PARTICLES
+══════════════════════════════════════════ */
+(()=>{
+  const cv=document.getElementById('amb'), cx=cv.getContext('2d');
+  const rz=()=>{cv.width=innerWidth;cv.height=innerHeight};
+  rz(); addEventListener('resize', rz);
+  const pts=Array.from({length:48},()=>({
+    x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+    vx:(Math.random()-.5)*.12, vy:(Math.random()-.5)*.12,
+    r:Math.random()*.9+.15, a:Math.random()*.22+.03,
+    g:Math.random()>.62
+  }));
+  (function draw(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    pts.forEach(p=>{
+      cx.beginPath(); cx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      cx.fillStyle=p.g?`rgba(201,169,110,${p.a})`:`rgba(237,232,226,${p.a*.4})`;
+      cx.fill();
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=cv.width; if(p.x>cv.width)p.x=0;
+      if(p.y<0)p.y=cv.height; if(p.y>cv.height)p.y=0;
+    });
+    requestAnimationFrame(draw);
+  })();
+})();
+
+/* ══════════════════════════════════════════
+   LAYOUT — adapt idle arrow copy to orientation
+══════════════════════════════════════════ */
+function updateOrientationHints(){
+  const landscape = window.innerWidth > window.innerHeight && window.innerWidth > 700;
+  document.getElementById('idleArrow').textContent = landscape ? 'Enter your PIN on the right →' : 'Enter your PIN below ↓';
+  const cards = document.getElementById('sessCards');
+  if(cards){
+    cards.className = 'sess-cards ' + (landscape ? 'landscape' : 'portrait');
+  }
+}
+updateOrientationHints();
+addEventListener('resize', updateOrientationHints);
+addEventListener('orientationchange', updateOrientationHints);
+
+/* ══════════════════════════════════════════
+   LIVE CLOCK
+══════════════════════════════════════════ */
+function tickClock(){
+  const now=new Date();
+  document.getElementById('idleClock').textContent=now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  document.getElementById('idleDate').textContent=now.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+}
+tickClock(); setInterval(tickClock, 1000);
+
+/* ══════════════════════════════════════════
+   RIPPLE
+══════════════════════════════════════════ */
+function spawnRipple(x,y){
+  const el=document.createElement('div'); el.className='ripple';
+  const s=56; el.style.cssText=`width:${s}px;height:${s}px;left:${x-s/2}px;top:${y-s/2}px`;
+  document.body.appendChild(el); setTimeout(()=>el.remove(),520);
+}
+document.addEventListener('touchstart',e=>{ spawnRipple(e.touches[0].clientX,e.touches[0].clientY); bumpIdle(); },{passive:true});
+document.addEventListener('click',     e=>{ spawnRipple(e.clientX,e.clientY); bumpIdle(); });
+
+/* ══════════════════════════════════════════
+   IDLE OVERLAY
+══════════════════════════════════════════ */
+const idleOv = document.getElementById('idleOv');
+function bumpIdle(){
+  clearTimeout(idleTimeout);
+  idleOv.classList.remove('show');
+  if(!['idle'].includes(flowState)){
+    idleTimeout = setTimeout(()=>{ idleOv.classList.add('show'); }, IDLE_MS);
+  }
+}
+idleOv.addEventListener('click',()=>{ idleOv.classList.remove('show'); bumpIdle(); });
+
+/* ══════════════════════════════════════════
+   VIEW SWITCHER
+══════════════════════════════════════════ */
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('v-'+id).classList.add('active');
+}
+
+/* ══════════════════════════════════════════
+   PIN PAD
+══════════════════════════════════════════ */
+function kp(d){
+  if(pinBuf.length >= 4) return;
+  pinBuf += d;
+  renderPinDots();
+  if(pinBuf.length === 4) setTimeout(processPIN, 180);
+}
+function kpDel(){ pinBuf = pinBuf.slice(0,-1); renderPinDots(); clearPinError(); }
+function kpClear(){ pinBuf=''; renderPinDots(); clearPinError(); }
+
+function renderPinDots(state='normal'){
+  for(let i=0;i<4;i++){
+    const d=document.getElementById('pd'+i);
+    d.classList.remove('filled','error','ok');
+    if(state==='error' && i<pinBuf.length) d.classList.add('error');
+    else if(state==='ok'  && i<pinBuf.length) d.classList.add('ok');
+    else if(i<pinBuf.length) d.classList.add('filled');
+  }
+}
+function setPinError(msg){
+  const el=document.getElementById('pinError');
+  el.style.visibility='visible'; el.textContent=msg;
+  renderPinDots('error');
+  setTimeout(()=>{ pinBuf=''; renderPinDots(); clearPinError(); }, 1300);
+}
+function clearPinError(){
+  document.getElementById('pinError').style.visibility='hidden';
+}
+
+/* ══════════════════════════════════════════
+   MAIN PIN LOGIC
+══════════════════════════════════════════ */
+function processPIN(){
+  const entered = pinBuf;
+
+  // Audit PIN
+  if(flowState === 'idle' && entered === AUDIT_PIN){
+    pinBuf=''; renderPinDots();
+    openAudit(); return;
+  }
+
+  const student = STUDENTS.find(s => s.pin === entered);
+
+  if(!student){
+    setPinError('PIN not recognised — try again');
+    return;
+  }
+
+  // ── CLOCK OUT CONFIRM: re-enter PIN ──
+  if(flowState === 'clockout_confirm'){
+    if(student.id === currentStudent.id){
+      renderPinDots('ok');
+      pinBuf='';
+      setTimeout(confirmClockOut, 400);
+    } else {
+      setPinError('PIN does not match — try again');
+    }
+    return;
+  }
+
+  // ── ALREADY ACTIVE: show their session ──
+  // (In a real app, query Firestore for open session)
+  // For demo: treat any second scan from the same student as "already in"
+  // We simulate this by checking if student === currentStudent with active state
+  if(flowState === 'active' && currentStudent && student.id === currentStudent.id){
+    showView('active'); pinBuf=''; renderPinDots();
+    return;
+  }
+
+  // ── CLOCK IN: new student ──
+  currentStudent = student;
+  sessionType = null;
+  pinBuf = ''; renderPinDots();
+  loadGreetScreen(student, 'in');
+  flowState = 'awaiting_type';
+  bumpIdle();
+}
+
+/* ══════════════════════════════════════════
+   GREET SCREEN (CLOCK IN)
+══════════════════════════════════════════ */
+function loadGreetScreen(s, mode){
+  document.getElementById('greetEyebrow').textContent = mode==='in' ? 'Clocking In' : 'Session Found';
+  document.getElementById('greetName').innerHTML = `Welcome, <em>${s.first}.</em>`;
+  document.getElementById('greetCohort').textContent = s.cohort;
+
+  // Hours pills
+  const remaining = Math.max(0, 300 - s.hours.total);
+  document.getElementById('greetHours').innerHTML =
+    `<div class="greet-pill highlight">${s.hours.total}h total</div>` +
+    `<div class="greet-pill">${s.hours.inPerson}h in-person</div>` +
+    `<div class="greet-pill">${s.hours.online}h online</div>` +
+    `<div class="greet-pill">${remaining.toFixed(0)}h remaining</div>`;
+
+  document.getElementById('sessTypeWrap').style.display = 'block';
+  document.getElementById('greetConfirmHint').textContent = 'Select a session type, then tap Confirm on the keypad →';
+
+  // Reset session card selection
+  document.querySelectorAll('.sess-card').forEach(c=>c.classList.remove('sel'));
+  sessionType = null;
+
+  // Swap PIN pad to show Confirm
+  setPinPadMode('confirm');
+  updateOrientationHints();
+  showView('greet');
+}
+
+/* ══════════════════════════════════════════
+   SESSION TYPE SELECTION
+══════════════════════════════════════════ */
+function pickSessType(card){
+  document.querySelectorAll('.sess-card').forEach(c=>c.classList.remove('sel'));
+  card.classList.add('sel');
+  sessionType = card.dataset.type;
+  document.getElementById('greetConfirmHint').textContent = `${TYPE_LABELS[sessionType]} selected. Enter your PIN to confirm →`;
+  // Expecting PIN re-entry to confirm
+  flowState = 'confirming_in';
+  setPinPadMode('confirm_in');
+}
+
+/* ══════════════════════════════════════════
+   PIN PAD MODES
+══════════════════════════════════════════ */
+function setPinPadMode(mode){
+  // Just update the label — the pad always shows digits
+  const lbl = document.getElementById('pinLabel');
+  if(mode === 'idle')         lbl.textContent = 'Enter PIN to Clock In or Out';
+  if(mode === 'confirm')      lbl.textContent = 'Select session type above, then enter PIN';
+  if(mode === 'confirm_in')   lbl.textContent = 'Re-enter your PIN to clock in →';
+  if(mode === 'clockout')     lbl.textContent = 'Re-enter your PIN to confirm clock-out →';
+  lbl.classList.toggle('active', mode !== 'idle');
+  pinBuf=''; renderPinDots();
+}
+
+/* Override processPIN for confirming_in state */
+const _origProcess = processPIN;
+function processPIN(){
+  const entered = pinBuf;
+
+  if(flowState === 'idle' && entered === AUDIT_PIN){
+    pinBuf=''; renderPinDots(); openAudit(); return;
+  }
+
+  const student = STUDENTS.find(s=>s.pin===entered);
+  if(!student){ setPinError('PIN not recognised — try again'); return; }
+
+  // Clock-out re-confirm
+  if(flowState === 'clockout_confirm'){
+    if(student.id === currentStudent?.id){
+      renderPinDots('ok'); pinBuf='';
+      setTimeout(confirmClockOut, 400);
+    } else {
+      setPinError('That PIN does not match — try again');
+    }
+    return;
+  }
+
+  // Confirming clock-in
+  if(flowState === 'confirming_in'){
+    if(!sessionType){ setPinError('Select a session type first'); return; }
+    if(student.id !== currentStudent?.id){ setPinError('PIN does not match — try again'); return; }
+    renderPinDots('ok'); pinBuf='';
+    setTimeout(startSession, 350);
+    return;
+  }
+
+  // Fresh scan → greet
+  currentStudent = student; sessionType = null;
+  pinBuf=''; renderPinDots();
+  loadGreetScreen(student, 'in');
+  flowState = 'awaiting_type';
+  bumpIdle();
+}
+
+/* ══════════════════════════════════════════
+   START SESSION
+══════════════════════════════════════════ */
+function startSession(){
+  clockInTime = new Date();
+  sessionSecs = 0; totalBreakSecs = 0; breakSecs = 0;
+
+  document.getElementById('activeName').textContent = currentStudent.name;
+  document.getElementById('activeType').textContent =
+    `${TYPE_LABELS[sessionType]} · clocked in ${fmtTime(clockInTime)}`;
+  document.getElementById('aStatTotal').textContent = currentStudent.hours.total.toFixed(1)+'h';
+  updateActiveDisplay();
+
+  sessInterval = setInterval(()=>{
+    sessionSecs++;
+    updateActiveDisplay();
+  }, 1000);
+
+  flowState = 'active';
+  setPinPadMode('idle');
+  document.getElementById('pinLabel').textContent = 'Enter PIN to Clock In';
+  showView('active');
+  bumpIdle();
+}
+
+function updateActiveDisplay(){
+  document.getElementById('activeTimer').textContent = fmtDur(sessionSecs);
+  const bm = Math.floor(totalBreakSecs/60);
+  document.getElementById('aStatBreak').textContent = bm+'m';
+  document.getElementById('aStatToday').textContent = (sessionSecs/3600).toFixed(1)+'h';
+  const prog = currentStudent.hours.total + (sessionSecs/3600);
+  document.getElementById('aStatTotal').textContent = prog.toFixed(1)+'h';
+}
+
+/* ══════════════════════════════════════════
+   BREAK
+══════════════════════════════════════════ */
+function goBreak(){
+  clearInterval(sessInterval);
+  breakSecs = 0;
+  document.getElementById('breakName').textContent = currentStudent.name;
+  document.getElementById('breakSessLbl').textContent = TYPE_LABELS[sessionType]+' — paused';
+  document.getElementById('breakTimer').textContent = '0:00';
+  flowState = 'break';
+  breakInterval = setInterval(()=>{
+    breakSecs++;
+    document.getElementById('breakTimer').textContent = fmtBreak(breakSecs);
+  }, 1000);
+  showView('break');
+}
+function endBreak(){
+  clearInterval(breakInterval);
+  totalBreakSecs += breakSecs;
+  sessInterval = setInterval(()=>{ sessionSecs++; updateActiveDisplay(); }, 1000);
+  flowState = 'active';
+  showView('active');
+}
+
+/* ══════════════════════════════════════════
+   CLOCK OUT
+══════════════════════════════════════════ */
+function initiateClockOut(){
+  clearInterval(sessInterval);
+  const now = new Date();
+  const netH = sessionSecs / 3600;
+  const newTotal = currentStudent.hours.total + netH;
+
+  document.getElementById('coName').textContent = currentStudent.name;
+  document.getElementById('coType').textContent  = TYPE_LABELS[sessionType];
+  document.getElementById('coIn').textContent    = fmtTime(clockInTime);
+  document.getElementById('coOut').textContent   = fmtTime(now);
+  document.getElementById('coBreak').textContent = Math.round(totalBreakSecs/60)+' min';
+  document.getElementById('coHours').textContent = netH.toFixed(2)+'h';
+  document.getElementById('coTotal').textContent = newTotal.toFixed(2)+'h of 300';
+  document.getElementById('coHint').textContent  = 'Re-enter your PIN on the keypad to confirm →';
+
+  flowState = 'clockout_confirm';
+  setPinPadMode('clockout');
+  showView('clockout');
+}
+
+function confirmClockOut(){
+  const netH = sessionSecs / 3600;
+  const newTotal = currentStudent.hours.total + netH;
+  currentStudent.hours.total = newTotal;
+  currentStudent.hours.inPerson += netH;
+
+  document.getElementById('doneName').textContent  = currentStudent.first+'.';
+  document.getElementById('doneSub').textContent   = `${TYPE_LABELS[sessionType]} · ${fmtTime(clockInTime)} – ${fmtTime(new Date())}`;
+  document.getElementById('doneToday').textContent = netH.toFixed(1)+'h';
+  document.getElementById('doneTotal').textContent = newTotal.toFixed(1)+'h';
+  document.getElementById('doneLeft').textContent  = Math.max(0,300-newTotal).toFixed(1)+'h';
+
+  flowState = 'idle';
+  setPinPadMode('idle');
+  showView('done');
+  bumpIdle();
+
+  // Auto-reset to idle after 12 seconds
+  setTimeout(resetToIdle, 12000);
+}
+
+/* ══════════════════════════════════════════
+   RESET
+══════════════════════════════════════════ */
+function resetToIdle(){
+  clearInterval(sessInterval); clearInterval(breakInterval);
+  clearTimeout(idleTimeout);
+  currentStudent=null; sessionType=null; clockInTime=null;
+  sessionSecs=0; totalBreakSecs=0; breakSecs=0;
+  flowState='idle';
+  pinBuf=''; renderPinDots();
+  setPinPadMode('idle');
+  idleOv.classList.remove('show');
+  showView('idle');
+}
+
+/* ══════════════════════════════════════════
+   AUDIT REPORTS
+══════════════════════════════════════════ */
+function tryAudit(){
+  // Prompt them to enter audit PIN first via the pad
+  document.getElementById('pinLabel').textContent = 'Enter Audit PIN (9999) →';
+  document.getElementById('pinLabel').classList.add('active');
+}
+function openAudit(){
+  document.getElementById('auditOverlay').classList.add('open');
+  document.getElementById('auditDate').textContent = new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  renderDailyReport(); renderStudentReport(); renderSessDetail(); renderSigLog();
+}
+function closeAudit(){
+  document.getElementById('auditOverlay').classList.remove('open');
+  setPinPadMode('idle');
+}
+function switchTab(name,btn){
+  document.querySelectorAll('.report-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.report-tc').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('rt-'+name).classList.add('active');
+  if(name==='student') renderStudentReport();
+}
+
+function renderDailyReport(){
+  const today = DEMO_LOG.filter(s=>s.date==='Mar 22');
+  document.getElementById('dailyBody').innerHTML =
+    today.map(s=>`<tr>
+      <td style="color:var(--tp)">${s.student}</td>
+      <td style="font-family:var(--fm);font-size:.62rem">${s.id}</td>
+      <td style="font-family:var(--fm)">${s.in}</td>
+      <td style="font-family:var(--fm)">${s.out}</td>
+      <td>${s.brk}m</td>
+      <td style="font-size:.62rem">${TYPE_LABELS[s.type]}</td>
+      <td style="color:var(--gold)">${s.net}h</td>
+      <td style="color:var(--ok)">✓ PIN confirmed</td>
+    </tr>`).join('') +
+    `<tr class="total"><td colspan="6" style="text-align:right">Daily total:</td><td style="color:var(--gold)">${today.reduce((a,s)=>a+s.net,0).toFixed(1)}h</td><td></td></tr>`;
+}
+
+function renderStudentReport(){
+  const idx = parseInt(document.getElementById('stuSel')?.value||0);
+  const s = STUDENTS[idx];
+  const log = DEMO_LOG.filter(x=>x.student===s.name);
+  const ip=s.hours.inPerson, on=s.hours.online, tot=s.hours.total;
+  document.getElementById('studentReportArea').innerHTML = `
+    <div class="audit-doc">
+      <div class="audit-doc-hdr"><div class="audit-doc-title">Atelier Onyx Academy</div><div class="audit-doc-sub">Student Hour Summary — ${s.name}</div></div>
+      <div class="audit-meta">
+        <div class="audit-meta-f"><div class="aml">Student</div><div class="amv">${s.name}</div></div>
+        <div class="audit-meta-f"><div class="aml">Student ID</div><div class="amv">${s.id}</div></div>
+        <div class="audit-meta-f"><div class="aml">Cohort</div><div class="amv">${s.cohort}</div></div>
+        <div class="audit-meta-f"><div class="aml">Enrollment Date</div><div class="amv">September 8, 2026</div></div>
+      </div>
+      <div>
+        <div class="ht-bar-row"><div class="ht-bar-head"><span>Total Program Hours</span><span style="color:var(--gold)">${tot}h / 300h (${Math.round(tot/3)}%)</span></div><div class="ht-track"><div class="ht-fill" style="width:${Math.min(100,tot/3)}%;background:var(--gold)"></div></div></div>
+        <div class="ht-bar-row"><div class="ht-bar-head"><span>In-Person (min. 210h required)</span><span>${ip}h / 210h</span></div><div class="ht-track"><div class="ht-fill" style="width:${Math.min(100,ip/210*100)}%;background:var(--blue)"></div></div></div>
+        <div class="ht-bar-row"><div class="ht-bar-head"><span>Online (max. 90h allowed)</span><span>${on}h / 90h</span></div><div class="ht-track"><div class="ht-fill" style="width:${Math.min(100,on/90*100)}%;background:var(--purple)"></div></div></div>
+        <div class="ht-cats">
+          <div class="ht-cat"><div class="ht-cat-n">${Math.round(ip*.5)}h</div><div class="ht-cat-l">Theory</div></div>
+          <div class="ht-cat"><div class="ht-cat-n">${Math.round(ip*.35)}h</div><div class="ht-cat-l">Technique Lab</div></div>
+          <div class="ht-cat"><div class="ht-cat-n">${Math.round(ip*.15)}h</div><div class="ht-cat-l">Clinic Floor</div></div>
+        </div>
+      </div>
+      <table class="audit-tbl" style="margin-top:1rem">
+        <thead><tr><th>Date</th><th>Session Type</th><th>Hours</th><th>Cumulative</th><th>Verification</th></tr></thead>
+        <tbody>${log.map(x=>`<tr><td>${x.date}</td><td>${TYPE_LABELS[x.type]}</td><td>${x.net}h</td><td>${x.cum}h</td><td style="color:var(--ok)">✓ PIN in/out</td></tr>`).join('')}</tbody>
+      </table>
+      <div class="sig-blocks">
+        <div class="sig-block-line"><div class="sbl-bar"></div><div class="sbl-lbl">Student Acknowledgment</div></div>
+        <div class="sig-block-line"><div class="sbl-bar"></div><div class="sbl-lbl">Instructor Verification</div></div>
+      </div>
+    </div>`;
+}
+
+function renderSessDetail(){
+  document.getElementById('sessDetailBody').innerHTML =
+    DEMO_LOG.map(s=>`<tr>
+      <td>${s.date}</td>
+      <td style="color:var(--tp)">${s.student}</td>
+      <td style="font-size:.62rem">${TYPE_LABELS[s.type]}</td>
+      <td style="font-family:var(--fm)">${s.in}</td>
+      <td style="font-family:var(--fm)">${s.out}</td>
+      <td>${s.brk}m</td>
+      <td style="color:var(--gold)">${s.net}h</td>
+      <td>${s.cum}h</td>
+      <td style="color:var(--ok)">✓ PIN</td>
+    </tr>`).join('');
+}
+
+function renderSigLog(){
+  const log = DEMO_LOG.filter(s=>s.student==='Maya Okonkwo');
+  document.getElementById('sigLogBody').innerHTML =
+    log.map(s=>`<tr>
+      <td>${s.date}</td>
+      <td>${TYPE_LABELS[s.type]}</td>
+      <td>${s.net}h</td>
+      <td style="color:var(--ok)">✓ ••••</td>
+      <td style="color:var(--ok)">✓ ••••</td>
+      <td style="font-family:var(--fm);font-size:.6rem">${s.rec}</td>
+    </tr>`).join('');
+}
+
+/* ══════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════ */
+function fmtTime(d){ return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}); }
+function fmtDur(s){ const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60; return `${h}:${String(m).padStart(2,'0')}:${String(ss).padStart(2,'0')}`; }
+function fmtBreak(s){ const m=Math.floor(s/60),ss=s%60; return `${m}:${String(ss).padStart(2,'0')}`; }
+
+/* ══════════════════════════════════════════
+   KEYBOARD SUPPORT (for testing on desktop)
+══════════════════════════════════════════ */
+document.addEventListener('keydown',e=>{
+  if(e.key>='0'&&e.key<='9') kp(e.key);
+  if(e.key==='Backspace') kpDel();
+  if(e.key==='Escape') resetToIdle();
+});
+
+/* Prevent context menu and multi-touch zoom */
+document.addEventListener('contextmenu', e=>e.preventDefault());
+document.addEventListener('touchmove', e=>{ if(e.touches.length>1)e.preventDefault(); },{passive:false});
+</script>
+</body>
+</html>

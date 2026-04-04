@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATELIER ONYX — Site Navigation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7F3EE;
+    --warm-white: #FDFAF7;
+    --sand: #E8DDD2;
+    --taupe: #C4B5A5;
+    --mocha: #8B7163;
+    --espresso: #3D2B1F;
+    --onyx: #1A1410;
+    --gold: #C9A96E;
+    --gold-light: #E8D5B0;
+    --accent-rose: #D4A5A0;
+    --text-body: #4A3728;
+    --text-light: #8B7163;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--cream);
+    color: var(--espresso);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3 { font-family: 'Cormorant Garamond', serif; font-weight: 400; }
+  .overline { font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; font-weight: 400; color: var(--mocha); }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--onyx);
+    padding: 3rem clamp(1.5rem, 5vw, 5rem) 2.5rem;
+    text-align: center;
+  }
+  header .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    font-weight: 300;
+  }
+  header .tagline {
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--taupe);
+    margin-top: 0.5rem;
+  }
+  header .subtitle {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mocha);
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(201,169,110,0.2);
+  }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem clamp(1.5rem, 4vw, 4rem) 5rem;
+  }
+
+  /* ── SECTIONS ── */
+  .section-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gold-light);
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    color: var(--espresso);
+    margin-bottom: 1.5rem;
+    font-weight: 400;
+  }
+
+  .page-section { margin-bottom: 3.5rem; }
+
+  /* ── CARDS ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    background: var(--warm-white);
+    border: 1px solid var(--sand);
+    padding: 1.5rem;
+    text-decoration: none;
+    color: var(--espresso);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--gold);
+    transition: width 0.3s ease;
+  }
+  .card:hover { border-color: var(--taupe); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(61,43,31,0.08); }
+  .card:hover::before { width: 100%; }
+
+  .card-icon { font-size: 1.4rem; margin-bottom: 0.25rem; }
+  .card-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--espresso);
+  }
+  .card-desc {
+    font-size: 0.72rem;
+    color: var(--text-light);
+    letter-spacing: 0.05em;
+    line-height: 1.5;
+  }
+  .card-arrow {
+    font-size: 0.8rem;
+    color: var(--gold);
+    margin-top: auto;
+    padding-top: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: 0.6rem;
+  }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-block;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: var(--gold-light);
+    color: var(--espresso);
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+    font-weight: 500;
+    align-self: flex-start;
+  }
+  .badge.admin { background: var(--espresso); color: var(--cream); }
+  .badge.kiosk { background: var(--sand); color: var(--text-body); }
+
+  /* ── DIVIDER ── */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--sand);
+    margin: 2.5rem 0;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--taupe);
+    border-top: 1px solid var(--sand);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ATELIER ONYX</div>
+  <div class="tagline">Nail Arts Academy — Greensboro, NC</div>
+  <div class="subtitle">Site Navigation Hub · All Pages</div>
+</header>
+
+<main>
+
+  <!-- PUBLIC PAGES -->
+  <div class="page-section">
+    <div class="section-label">Public Facing</div>
+    <h2 class="section-title">Main Website</h2>
+    <div class="card-grid">
+      <a href="atelier_nail_academy.html" class="card">
+        <div class="card-icon">🏠</div>
+        <div class="card-name">Homepage</div>
+        <div class="card-desc">Main public-facing website for Atelier Onyx Academy</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="application-form.html" class="card">
+        <div class="card-icon">📋</div>
+        <div class="card-name">Apply</div>
+        <div class="card-desc">Student enrollment application form</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="tour-booking.html" class="card">
+        <div class="card-icon">📅</div>
+        <div class="card-name">Book a Tour</div>
+        <div class="card-desc">Schedule a campus tour for prospective students</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="clinic-booking.html" class="card">
+        <div class="card-icon">💅</div>
+        <div class="card-name">Book Appointment</div>
+        <div class="card-desc">Client-facing clinic appointment booking</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- STUDENT PAGES -->
+  <div class="page-section">
+    <div class="section-label">Students</div>
+    <h2 class="section-title">Student Portal & Tools</h2>
+    <div class="card-grid">
+      <a href="student-portal.html" class="card">
+        <div class="card-icon">🎓</div>
+        <div class="card-name">Student Portal</div>
+        <div class="card-desc">Student dashboard — hours, progress, records</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="clinic-student.html" class="card">
+        <div class="card-icon">🛎️</div>
+        <div class="card-name">Student Clinic</div>
+        <div class="card-desc">Student-side clinic workflow and service tracking</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="clinic-credits.html" class="card">
+        <div class="card-icon">⭐</div>
+        <div class="card-name">Clinic Credits</div>
+        <div class="card-desc">Student credit tracking for clinic services</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ADMIN PAGES -->
+  <div class="page-section">
+    <div class="section-label">Administration</div>
+    <h2 class="section-title">Admin Dashboards</h2>
+    <div class="card-grid">
+      <a href="admin-dashboard.html" class="card">
+        <span class="badge admin">Admin</span>
+        <div class="card-icon">🖥️</div>
+        <div class="card-name">Admin Dashboard</div>
+        <div class="card-desc">Main admin control panel — full desktop view</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="admin-dashboard-mobile.html" class="card">
+        <span class="badge admin">Admin</span>
+        <div class="card-icon">📱</div>
+        <div class="card-name">Admin (Mobile)</div>
+        <div class="card-desc">Mobile-optimized admin dashboard</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="admin-v3.html" class="card">
+        <span class="badge admin">Admin</span>
+        <div class="card-icon">⚙️</div>
+        <div class="card-name">Admin V3</div>
+        <div class="card-desc">Latest version of the admin management panel</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="clinic-instructor.html" class="card">
+        <span class="badge admin">Instructor</span>
+        <div class="card-icon">👩‍🏫</div>
+        <div class="card-name">Instructor Hub</div>
+        <div class="card-desc">Instructor clinic tools and student oversight</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="clinic-inventory.html" class="card">
+        <span class="badge admin">Admin</span>
+        <div class="card-icon">📦</div>
+        <div class="card-name">Inventory Manager</div>
+        <div class="card-desc">Clinic product and supply inventory tracking</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- CLINIC / POS -->
+  <div class="page-section">
+    <div class="section-label">Clinic Operations</div>
+    <h2 class="section-title">Clinic & POS Tools</h2>
+    <div class="card-grid">
+      <a href="clinic-pos.html" class="card">
+        <div class="card-icon">💳</div>
+        <div class="card-name">POS & Ticketing</div>
+        <div class="card-desc">Point of sale and service ticketing system</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="clinic-queue.html" class="card">
+        <div class="card-icon">🔢</div>
+        <div class="card-name">Clinic Queue</div>
+        <div class="card-desc">Waitlist and queue management for the clinic</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="clinic-barcode.html" class="card">
+        <div class="card-icon">🔖</div>
+        <div class="card-name">Barcode Labels</div>
+        <div class="card-desc">Generate and print product barcode labels</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- KIOSKS -->
+  <div class="page-section">
+    <div class="section-label">Kiosk Stations</div>
+    <h2 class="section-title">Self-Service Kiosks</h2>
+    <div class="card-grid">
+      <a href="kiosk.html" class="card">
+        <span class="badge kiosk">Kiosk</span>
+        <div class="card-icon">🕐</div>
+        <div class="card-name">Time Clock</div>
+        <div class="card-desc">Student clock-in / clock-out station</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="kiosk-v2.html" class="card">
+        <span class="badge kiosk">Kiosk</span>
+        <div class="card-icon">🕐</div>
+        <div class="card-name">Attendance V2</div>
+        <div class="card-desc">Updated attendance kiosk station</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="attendance-kiosk.html" class="card">
+        <span class="badge kiosk">Kiosk</span>
+        <div class="card-icon">✅</div>
+        <div class="card-name">Attendance Kiosk</div>
+        <div class="card-desc">Dedicated attendance tracking station</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="clinic-kiosk.html" class="card">
+        <span class="badge kiosk">Kiosk</span>
+        <div class="card-icon">🚪</div>
+        <div class="card-name">Clinic Check-In</div>
+        <div class="card-desc">Guest self check-in for clinic appointments</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="clinic-checkout-kiosk.html" class="card">
+        <span class="badge kiosk">Kiosk</span>
+        <div class="card-icon">🏁</div>
+        <div class="card-name">Clinic Checkout</div>
+        <div class="card-desc">Guest self checkout after clinic service</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="enrollment-kiosk.html" class="card">
+        <span class="badge kiosk">Kiosk</span>
+        <div class="card-icon">📝</div>
+        <div class="card-name">Enrollment Kiosk</div>
+        <div class="card-desc">On-site student enrollment station</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="enrollment-kiosk-v2.html" class="card">
+        <span class="badge kiosk">Kiosk</span>
+        <div class="card-icon">📝</div>
+        <div class="card-name">Enrollment V2</div>
+        <div class="card-desc">Updated enrollment kiosk — version 2</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+      <a href="enrollment-kiosk-v3.html" class="card">
+        <span class="badge kiosk">Kiosk</span>
+        <div class="card-icon">📝</div>
+        <div class="card-name">Enrollment V3</div>
+        <div class="card-desc">Latest enrollment kiosk — version 3</div>
+        <div class="card-arrow">Visit →</div>
+      </a>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Atelier Onyx Nail Arts Academy &nbsp;·&nbsp; Greensboro, NC &nbsp;·&nbsp; Navigation Hub
+</footer>
+
+</body>
+</html>

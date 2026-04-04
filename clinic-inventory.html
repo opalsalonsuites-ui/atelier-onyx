@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory Manager — Atelier Onyx</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E0C0A;--bg2:#151210;--bg3:#1C1916;--bg4:#222018;--bg5:#2A2520;
+  --b:rgba(255,255,255,0.07);--bg-:rgba(201,169,110,0.3);
+  --gold:#C9A96E;--gold2:#E2C98A;--gold3:rgba(201,169,110,0.10);
+  --cream:#F7F3EE;--tp:rgba(237,232,226,0.92);--ts:rgba(237,232,226,0.50);
+  --tm:rgba(237,232,226,0.26);--td:rgba(237,232,226,0.10);
+  --ok:#6EAD7A;--ok2:rgba(110,173,122,0.12);
+  --err:#C47A7A;--err2:rgba(196,122,122,0.12);
+  --blue:#7A9AC4;--amber:#C4A87A;
+  --fd:'Cormorant Garamond',Georgia,serif;--fb:'Jost',sans-serif;--fm:'DM Mono',monospace;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:14px}
+body{background:var(--bg);color:var(--tp);font-family:var(--fb);font-weight:300;min-height:100vh;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-thumb{background:var(--b)}
+button{font-family:var(--fb);cursor:pointer}
+input,select,textarea{font-family:var(--fb)}
+
+/* LAYOUT */
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.sidenav{background:var(--bg2);border-right:1px solid var(--b);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.nl{padding:1.25rem 1.25rem .85rem;border-bottom:1px solid var(--b)}
+.nl-name{font-family:var(--fd);font-size:1rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cream);display:block}
+.nl-badge{font-size:.5rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-top:.15rem;display:block}
+.ns{padding:.75rem .5rem .25rem}
+.ns-lbl{font-size:.5rem;letter-spacing:.28em;text-transform:uppercase;color:var(--tm);padding:.1rem .65rem .4rem;display:block}
+.ni-btn{display:flex;align-items:center;gap:.65rem;padding:.58rem .7rem;cursor:pointer;transition:all .16s;color:var(--ts);font-size:.74rem;border:none;background:none;width:100%;text-align:left}
+.ni-btn:hover{background:var(--bg4);color:var(--tp)}
+.ni-btn.active{background:var(--bg5);color:var(--cream)}
+.ni-btn.active .ic{color:var(--gold)}
+.ic{font-size:.78rem;width:13px;text-align:center;flex-shrink:0}
+.nbadge{margin-left:auto;font-size:.52rem;padding:.1rem .35rem;border-radius:8px;font-family:var(--fm);line-height:1.4}
+.nbadge.red{background:var(--err);color:#fff}
+.nbadge.gold{background:var(--gold);color:var(--bg)}
+.nav-bottom{margin-top:auto;padding:.65rem 1.25rem;border-top:1px solid var(--b);font-size:.6rem;color:var(--tm)}
+
+.main{display:flex;flex-direction:column}
+.topbar{height:50px;padding:0 1.35rem;border-bottom:1px solid var(--b);background:var(--bg2);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.bc{font-size:.65rem;color:var(--tm);display:flex;align-items:center;gap:.35rem}
+.bc .cur{color:var(--tp)}
+.tb-r{display:flex;align-items:center;gap:.6rem}
+.btn{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;padding:.38rem .85rem;border:1px solid var(--bg-);color:var(--gold);background:transparent;cursor:pointer;transition:all .2s}
+.btn:hover{background:var(--gold3)}
+.btn.pri{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.btn.pri:hover{background:var(--gold2)}
+.btn.ok{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.content{padding:1.25rem;flex:1}
+.view{display:none}
+.view.active{display:block;animation:vi .2s ease}
+@keyframes vi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.pt{font-family:var(--fd);font-size:clamp(1.4rem,3vw,1.9rem);color:var(--cream);margin-bottom:1.1rem}
+.pt em{color:var(--gold);font-style:italic}
+
+/* STAT STRIP */
+.ss{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--b);margin-bottom:1.25rem}
+.sc{background:var(--bg3);padding:.9rem 1rem}
+.sc-l{font-size:.5rem;letter-spacing:.22em;text-transform:uppercase;color:var(--tm);margin-bottom:.3rem}
+.sc-v{font-family:var(--fd);font-size:1.85rem;color:var(--cream);line-height:1}
+.sc-v.ok{color:var(--ok)}.sc-v.gold{color:var(--gold)}.sc-v.err{color:var(--err)}
+
+/* PANELS */
+.panel{background:var(--bg3);border:1px solid var(--b);overflow:hidden}
+.ph{padding:.85rem 1.1rem;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.pt-sm{font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ts)}
+
+/* INVENTORY TABLE */
+.inv-tbl{width:100%;border-collapse:collapse}
+.inv-tbl th{font-size:.48rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .9rem;text-align:left;border-bottom:1px solid var(--b);background:var(--bg2);white-space:nowrap}
+.inv-tbl td{padding:.7rem .9rem;font-size:.76rem;color:var(--ts);border-bottom:1px solid var(--b);vertical-align:middle}
+.inv-tbl tr:last-child td{border-bottom:none}
+.inv-tbl tr:hover td{background:var(--bg4)}
+.inv-tbl td.bold{color:var(--tp);font-weight:400}
+.inv-tbl td.mono{font-family:var(--fm);font-size:.7rem}
+.inv-tbl td.gold{color:var(--gold);font-family:var(--fd);font-size:.9rem}
+.inv-tbl td.ok{color:var(--ok)}
+.inv-tbl td.err{color:var(--err)}
+.inv-tbl td.warn{color:var(--amber)}
+
+/* Stock bar */
+.stock-bar{height:5px;background:var(--b);border-radius:3px;overflow:hidden;width:80px}
+.sb-fill{height:100%;border-radius:3px;transition:width .5s}
+
+/* Margin badge */
+.mbadge{font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;padding:.18rem .5rem;border-radius:10px;white-space:nowrap;display:inline-block}
+.mbadge.high{color:var(--ok);background:var(--ok2);border:1px solid rgba(110,173,122,.2)}
+.mbadge.mid{color:var(--gold);background:var(--gold3);border:1px solid var(--bg-)}
+.mbadge.low{color:var(--err);background:var(--err2);border:1px solid rgba(196,122,122,.2)}
+
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 320px;gap:1.25rem;align-items:start}
+
+/* COST BREAKDOWN CARD */
+.cost-card{background:var(--bg4);border:1px solid var(--b);padding:1.1rem;margin-bottom:.75rem;transition:all .2s;cursor:pointer}
+.cost-card:hover{border-color:rgba(201,169,110,.22)}
+.cc-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.85rem}
+.cc-name{font-family:var(--fd);font-size:1.05rem;color:var(--cream)}
+.cc-cat{font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;color:var(--tm);margin-top:.15rem}
+.cc-price{text-align:right}
+.cc-sell{font-family:var(--fd);font-size:1.25rem;color:var(--gold);line-height:1}
+.cc-cost{font-size:.64rem;color:var(--tm);margin-top:.1rem}
+.cc-breakdown{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:.65rem;margin-bottom:.75rem}
+.ccd-item{background:var(--bg3);border:1px solid var(--b);padding:.6rem .7rem}
+.ccd-val{font-family:var(--fm);font-size:.78rem;color:var(--tp);line-height:1}
+.ccd-lbl{font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.15rem}
+.cc-margin-bar{height:6px;background:var(--b);border-radius:3px;overflow:hidden;margin-top:.4rem}
+.ccmb-fill{height:100%;border-radius:3px}
+
+/* RECIPE TABLE */
+.recipe-row{display:flex;align-items:center;gap:.65rem;padding:.55rem 0;border-bottom:1px solid var(--b);font-size:.74rem}
+.recipe-row:last-child{border-bottom:none}
+.rr-name{color:var(--ts);flex:1}
+.rr-qty{font-family:var(--fm);font-size:.68rem;color:var(--tp);min-width:60px;text-align:right}
+.rr-cost{font-family:var(--fm);font-size:.68rem;color:var(--gold);min-width:55px;text-align:right}
+.rr-deduct{font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;padding:.16rem .45rem;border:1px solid var(--b);color:var(--tm);flex-shrink:0}
+.rr-deduct.partial{border-color:rgba(122,154,196,.3);color:var(--blue)}
+.rr-deduct.whole{border-color:rgba(110,173,122,.3);color:var(--ok)}
+
+/* SERVICE MARGIN VIEW */
+.svc-margin-card{background:var(--bg3);border:1px solid var(--b);padding:1.1rem;margin-bottom:.75rem}
+.smc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1rem}
+.smc-name{font-family:var(--fd);font-size:1.15rem;color:var(--cream)}
+.smc-price{font-family:var(--fd);font-size:1.5rem;color:var(--gold);text-align:right;line-height:1}
+.smc-price-lbl{font-size:.52rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);text-align:right;margin-top:.12rem}
+.waterfall{display:flex;flex-direction:column;gap:0}
+.wf-row{display:flex;align-items:center;gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--b)}
+.wf-row:last-child{border-bottom:none}
+.wf-label{font-size:.68rem;color:var(--ts);flex:1}
+.wf-amount{font-family:var(--fm);font-size:.76rem;min-width:65px;text-align:right}
+.wf-amount.minus{color:var(--err)}
+.wf-amount.result{color:var(--ok);font-family:var(--fd);font-size:1.1rem}
+.wf-bar-wrap{width:100px;flex-shrink:0}
+.wf-bar{height:4px;background:var(--b);border-radius:2px;overflow:hidden}
+.wf-fill{height:100%;border-radius:2px}
+.wf-row.net{background:rgba(110,173,122,.05);border:1px solid rgba(110,173,122,.15);padding:.6rem .75rem;margin-top:.25rem}
+
+/* RECEIVE ORDER FORM */
+.receive-form{display:flex;flex-direction:column;gap:.75rem}
+.rf-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.65rem;align-items:end}
+.form-field{display:flex;flex-direction:column;gap:.3rem}
+.form-label{font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm)}
+.form-input{background:var(--bg4);border:1px solid var(--b);color:var(--cream);font-family:var(--fm);font-size:.8rem;padding:.52rem .75rem;outline:none;transition:border-color .2s;-webkit-appearance:none;width:100%}
+.form-input:focus{border-color:var(--bg-)}
+.form-input.sm{font-family:var(--fb);font-size:.78rem;font-family:var(--fb)}
+.form-select{background:var(--bg4);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.78rem;font-weight:300;padding:.52rem .75rem;outline:none;cursor:pointer;-webkit-appearance:none;width:100%;transition:border-color .2s}
+.form-select:focus{border-color:var(--bg-)}
+
+/* LANDED COST CALC */
+.lcc-panel{background:var(--bg4);border:1px solid var(--bg-);padding:1rem;margin-bottom:.85rem}
+.lcc-row{display:flex;align-items:center;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--b);font-size:.74rem}
+.lcc-row:last-child{border-bottom:none}
+.lcc-lbl{color:var(--ts)}
+.lcc-val{font-family:var(--fm);font-size:.76rem;color:var(--tp)}
+.lcc-row.total-row{margin-top:.4rem;padding-top:.5rem;border-top:2px solid var(--bg-)}
+.lcc-row.total-row .lcc-lbl{color:var(--tp)}
+.lcc-row.total-row .lcc-val{color:var(--gold);font-family:var(--fd);font-size:1.15rem}
+
+/* MODAL */
+.modal-ov{position:fixed;inset:0;z-index:200;background:rgba(14,12,10,.9);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .22s;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal-ov.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--b);width:100%;max-width:560px;transform:scale(.97);transition:transform .22s;max-height:90vh;overflow-y:auto}
+.modal-ov.open .modal{transform:scale(1)}
+.mh{padding:1.1rem 1.3rem;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:5}
+.m-title{font-family:var(--fd);font-size:1.15rem;color:var(--cream)}
+.m-cls{background:none;border:none;color:var(--tm);cursor:pointer;font-size:1rem;transition:color .2s}
+.m-cls:hover{color:var(--tp)}
+.mb{padding:1.1rem 1.3rem;display:flex;flex-direction:column;gap:.85rem}
+.mf label{font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem}
+.mf input,.mf select{width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;font-weight:300;padding:.52rem .75rem;outline:none;transition:border-color .2s;-webkit-appearance:none}
+.mf input:focus,.mf select:focus{border-color:var(--bg-)}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.mfoot{padding:1rem 1.3rem;border-top:1px solid var(--b);display:flex;justify-content:flex-end;gap:.55rem;position:sticky;bottom:0;background:var(--bg2)}
+.mbtn{font-size:.57rem;letter-spacing:.14em;text-transform:uppercase;padding:.5rem 1rem;border:1px solid var(--b);background:none;color:var(--ts);cursor:pointer;transition:all .2s}
+.mbtn:hover{background:var(--bg4);color:var(--tp)}
+.mbtn.ok{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.mbtn.ok:hover{background:var(--gold2)}
+/* Divider */
+.divider{height:1px;background:var(--b);margin:.35rem 0}
+.section-lbl{font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ts);margin-bottom:.55rem}
+
+/* TOAST */
+.container-card{background:var(--bg3);border:1px solid var(--b);padding:1.1rem;transition:border-color .2s;cursor:pointer}
+.container-card:hover{border-color:rgba(201,169,110,.22)}
+.cc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.75rem}
+.cc-nm{font-size:.82rem;color:var(--cream)}
+.cc-cat-tag{font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm)}
+.cc-type-badge{font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;padding:.16rem .45rem;border:1px solid;flex-shrink:0}
+.ct-partial{border-color:rgba(122,154,196,.35);color:var(--blue);background:rgba(122,154,196,.08)}
+.ct-whole{border-color:rgba(201,169,110,.3);color:var(--gold);background:rgba(201,169,110,.06)}
+.container-visual{height:80px;background:var(--bg4);border:1px solid var(--b);position:relative;overflow:hidden;margin-bottom:.65rem;border-radius:2px}
+.cv-fill{position:absolute;bottom:0;left:0;right:0;transition:height .6s ease;border-radius:0 0 2px 2px}
+.cv-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:.85rem;font-weight:400;color:var(--tp);z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.cv-marker{position:absolute;left:0;right:0;height:1px;background:rgba(196,122,122,.5)}
+.cv-marker-lbl{position:absolute;right:.4rem;font-size:.5rem;color:var(--err);background:var(--bg4);padding:0 .2rem}
+.cc-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--b);margin-bottom:.6rem}
+.ccs-cell{background:var(--bg4);padding:.5rem .6rem;text-align:center}
+.ccs-val{font-family:var(--fm);font-size:.8rem;color:var(--tp);line-height:1}
+.ccs-lbl{font-size:.46rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.12rem}
+.cc-used-in{font-size:.62rem;color:var(--tm);line-height:1.5;padding-top:.6rem;border-top:1px solid var(--b)}
+.toast-c{position:fixed;bottom:1.25rem;right:1.25rem;z-index:300;display:flex;flex-direction:column;gap:.4rem;pointer-events:none}
+.toast{background:var(--bg2);border:1px solid var(--b);padding:.65rem 1rem;min-width:200px;max-width:320px;display:flex;align-items:center;gap:.6rem;font-size:.74rem;color:var(--tp);box-shadow:0 6px 24px rgba(0,0,0,.4);animation:tIn .22s ease;pointer-events:all}
+.toast.success{border-left:2px solid var(--ok)}
+.toast.warn{border-left:2px solid var(--gold)}
+.toast.error{border-left:2px solid var(--err)}
+.toast.removing{animation:tOut .22s ease forwards}
+@keyframes tIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+@keyframes tOut{from{opacity:1}to{opacity:0;transform:translateX(12px)}}
+
+@media(max-width:1100px){.two-col{grid-template-columns:1fr}.ss{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.sidenav{display:none}}
+@media(max-width:640px){.content{padding:1rem}.ss{grid-template-columns:1fr 1fr}.cc-breakdown{grid-template-columns:1fr 1fr}.rf-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#1A1410;padding:0.6rem 1.5rem;display:flex;align-items:center;gap:1rem;font-family:sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;">
+  <a href="index.html" style="color:#C9A96E;text-decoration:none;">&#8592; Back to Hub</a>
+  <span style="color:#3D2B1F;">|</span>
+  <span style="color:#8B7163;">Atelier Onyx</span>
+</div>
+<div class="shell">
+
+<!-- SIDENAV -->
+<nav class="sidenav">
+  <div class="nl">
+    <span class="nl-name">Atelier Onyx</span>
+    <span class="nl-badge">◈ Inventory Manager</span>
+  </div>
+  <div class="ns">
+    <span class="ns-lbl">Inventory</span>
+    <button class="ni-btn active" onclick="showView('stock',this)"><span class="ic">◈</span>Stock Levels<span class="nbadge red" id="alertBadge">2</span></button>
+    <button class="ni-btn" onclick="showView('landed',this)"><span class="ic">◇</span>Landed Cost Calc</button>
+    <button class="ni-btn" onclick="showView('receive',this)"><span class="ic">◉</span>Receive Order</button>
+  </div>
+  <div class="ns">
+    <span class="ns-lbl">Analytics</span>
+    <button class="ni-btn" onclick="showView('costperuse',this)"><span class="ic">◈</span>Cost Per Use</button>
+    <button class="ni-btn" onclick="showView('margins',this)"><span class="ic">◇</span>Service Margins</button>
+    <button class="ni-btn" onclick="showView('retail',this)"><span class="ic">◉</span>Retail Pricing</button>
+    <button class="ni-btn" onclick="showView('containers',this)"><span class="ic">◈</span>Container Tracker</button>
+  </div>
+  <div class="ns">
+    <span class="ns-lbl">Analytics</span>
+    <button class="ni-btn" onclick="showView('kpi',this)"><span class="ic">◈</span>KPI Dashboard</button>
+    <button class="ni-btn" onclick="showView('experiments',this)"><span class="ic">◇</span>Usage Experiments<span class="nbadge gold" id="expBadge">3</span></button>
+    <button class="ni-btn" onclick="showView('waste',this)"><span class="ic">◉</span>Waste & Expiry<span class="nbadge red" id="wasteBadge">2</span></button>
+  </div>
+  <div class="nav-bottom">Inventory · Atelier Onyx Clinic</div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="bc"><span>Clinic</span><span style="opacity:.3">›</span><span class="cur" id="bcCur">Stock Levels</span></div>
+    <div class="tb-r">
+      <button class="btn" onclick="openAddItemModal()">+ Add Item</button>
+      <button class="btn pri" onclick="showView('receive',null)">Receive Order →</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- STOCK LEVELS -->
+    <div class="view active" id="view-stock">
+      <div class="ss" id="stockStats"></div>
+      <div class="panel">
+        <div class="ph">
+          <span class="pt-sm">All Inventory Items</span>
+          <div style="display:flex;gap:.5rem;align-items:center">
+            <input type="text" placeholder="Search…" oninput="filterStock(this.value)" style="background:var(--bg4);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.74rem;padding:.32rem .65rem;outline:none;width:160px;transition:border-color .2s" onfocus="this.style.borderColor='var(--bg-)'" onblur="this.style.borderColor='var(--b)'">
+            <select onchange="sortStock(this.value)" style="background:var(--bg4);border:1px solid var(--b);color:var(--ts);font-family:var(--fb);font-size:.7rem;padding:.32rem .65rem;outline:none;cursor:pointer;-webkit-appearance:none">
+              <option value="name">Sort: Name</option>
+              <option value="stock">Sort: Stock Level</option>
+              <option value="cost">Sort: Cost</option>
+              <option value="alert">Sort: Alerts First</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="inv-tbl">
+            <thead><tr>
+              <th>Item</th><th>Category</th><th>On Hand</th><th>Unit Cost</th>
+              <th>Container</th><th>Cost / Use</th><th>Min Stock</th>
+              <th>Stock Level</th><th>Deduction Type</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="stockTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- LANDED COST CALCULATOR -->
+    <div class="view" id="view-landed">
+      <h1 class="pt">Landed Cost <em>Calculator</em></h1>
+      <div class="two-col">
+        <div>
+          <div class="panel" style="margin-bottom:1rem">
+            <div class="ph"><span class="pt-sm">Order Details</span></div>
+            <div style="padding:1.1rem">
+              <div class="receive-form">
+                <div class="rf-row">
+                  <div class="form-field">
+                    <label class="form-label">Item Name</label>
+                    <select class="form-select" id="lc-item" onchange="lcRefill()">
+                      <option value="">— Select item —</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Supplier Invoice Price ($)</label>
+                    <input class="form-input" id="lc-invoice" type="number" step="0.01" placeholder="e.g. 24.00" oninput="calcLanded()">
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Units / Case Qty</label>
+                    <input class="form-input" id="lc-qty" type="number" step="1" placeholder="e.g. 12" oninput="calcLanded()">
+                  </div>
+                </div>
+                <div class="rf-row">
+                  <div class="form-field">
+                    <label class="form-label">Shipping Cost ($)</label>
+                    <input class="form-input" id="lc-ship" type="number" step="0.01" placeholder="0.00" oninput="calcLanded()">
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Duties / Import Fees ($)</label>
+                    <input class="form-input" id="lc-duties" type="number" step="0.01" placeholder="0.00" oninput="calcLanded()">
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Waste Factor (%)</label>
+                    <input class="form-input" id="lc-waste" type="number" step="0.5" placeholder="5" oninput="calcLanded()">
+                  </div>
+                </div>
+                <div class="rf-row">
+                  <div class="form-field">
+                    <label class="form-label">Container Volume / Size</label>
+                    <input class="form-input" id="lc-volume" type="number" step="0.1" placeholder="e.g. 15 (ml per bottle)" oninput="calcLanded()">
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Unit of Measure</label>
+                    <select class="form-select" id="lc-unit" onchange="calcLanded()">
+                      <option value="ml">ml (liquid)</option>
+                      <option value="g">g (powder/paste)</option>
+                      <option value="wipe">wipe / pc (count)</option>
+                      <option value="bottle">bottle (whole unit)</option>
+                      <option value="set">set / kit (whole unit)</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Typical Use Per Service</label>
+                    <input class="form-input" id="lc-useper" type="number" step="0.1" placeholder="e.g. 1 ml per service" oninput="calcLanded()">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Suggested retail pricing -->
+          <div class="panel">
+            <div class="ph"><span class="pt-sm">Retail Pricing Suggestion</span></div>
+            <div style="padding:1.1rem">
+              <div class="rf-row" style="margin-bottom:.85rem">
+                <div class="form-field">
+                  <label class="form-label">Target Retail Markup</label>
+                  <select class="form-select" id="lc-markup" onchange="calcLanded()">
+                    <option value="2.0">2.0× (100% margin)</option>
+                    <option value="2.5" selected>2.5× (~60% margin)</option>
+                    <option value="3.0">3.0× (67% margin)</option>
+                    <option value="3.5">3.5× (71% margin)</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label class="form-label">Student Discount</label>
+                  <select class="form-select" id="lc-student-disc" onchange="calcLanded()">
+                    <option value="0">No discount</option>
+                    <option value="0.10">10% off</option>
+                    <option value="0.20" selected>20% off</option>
+                    <option value="0.25">25% off</option>
+                  </select>
+                </div>
+                <div></div>
+              </div>
+              <div id="lcRetailSuggestion"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Results -->
+        <div>
+          <div class="panel" style="margin-bottom:1rem">
+            <div class="ph"><span class="pt-sm">Landed Cost Breakdown</span></div>
+            <div style="padding:1.1rem" id="lcResultPanel">
+              <div style="font-size:.72rem;color:var(--tm);text-align:center;padding:1.5rem">Fill in the form to calculate landed cost</div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ph"><span class="pt-sm">Cost Per Use Breakdown</span></div>
+            <div style="padding:1.1rem" id="lcCostPerUse">
+              <div style="font-size:.72rem;color:var(--tm);text-align:center;padding:1rem">Cost per use appears once you enter volume and use amount</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECEIVE ORDER -->
+    <div class="view" id="view-receive">
+      <h1 class="pt">Receive <em>Order</em></h1>
+      <div class="two-col">
+        <div class="panel">
+          <div class="ph"><span class="pt-sm">Add Items to Receive</span><button class="btn" onclick="addReceiveLine()">+ Add Line</button></div>
+          <div style="padding:1.1rem">
+            <div id="receiveLines" style="display:flex;flex-direction:column;gap:.75rem"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--b)">
+              <div class="form-field">
+                <label class="form-label">Supplier / Vendor</label>
+                <input class="form-input sm" id="ro-supplier" type="text" placeholder="e.g. ProNail Supply Co.">
+              </div>
+              <div class="form-field">
+                <label class="form-label">PO / Invoice Number</label>
+                <input class="form-input sm" id="ro-po" type="text" placeholder="INV-2026-0042">
+              </div>
+            </div>
+            <div style="margin-top:.75rem">
+              <div class="form-field">
+                <label class="form-label">Notes</label>
+                <input class="form-input sm" id="ro-notes" type="text" placeholder="Any notes about this order…">
+              </div>
+            </div>
+            <button class="btn pri" style="width:100%;margin-top:1.1rem;padding:.75rem" onclick="receiveOrder()">Receive & Update Inventory →</button>
+          </div>
+        </div>
+        <div>
+          <div class="panel" style="margin-bottom:1rem">
+            <div class="ph"><span class="pt-sm">Order Summary</span></div>
+            <div style="padding:1rem" id="receiveSummary">
+              <div style="font-size:.72rem;color:var(--tm);text-align:center;padding:1rem">Add items above</div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ph"><span class="pt-sm">Recent Receipts</span></div>
+            <div id="recentReceipts" style="padding:.75rem 1rem">
+              <div style="font-size:.72rem;color:var(--tm)">No orders received today.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COST PER USE -->
+    <div class="view" id="view-costperuse">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.65rem">
+        <h1 class="pt">Cost Per <em>Use</em></h1>
+        <div style="font-size:.68rem;color:var(--ts)">Landed cost ÷ uses per container — accurate deduction for partial-use ingredients</div>
+      </div>
+      <div id="costPerUseList"></div>
+      <div style="margin-top:1.25rem;background:var(--bg3);border:1px solid var(--b)">
+        <div style="padding:.85rem 1.1rem;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:.54rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ts)">Deduction Simulator — Service Recipe</span>
+        </div>
+        <div style="padding:1.1rem;display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:.85rem">
+          <div style="flex:1;min-width:160px">
+            <div style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);margin-bottom:.3rem">Simulate Service</div>
+            <select id="deductSimSvc" style="width:100%;background:var(--bg4);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.78rem;padding:.45rem .65rem;outline:none;-webkit-appearance:none" onchange="runDeductSim()">
+              <option value="">— Select service —</option>
+            </select>
+          </div>
+          <div style="flex:1;min-width:120px">
+            <div style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);margin-bottom:.3rem">Quantity</div>
+            <select id="deductSimQty" style="width:100%;background:var(--bg4);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.78rem;padding:.45rem .65rem;outline:none;-webkit-appearance:none" onchange="runDeductSim()">
+              <option value="1">1 service</option>
+              <option value="5">5 services</option>
+              <option value="10">10 services</option>
+              <option value="20">20 services</option>
+            </select>
+          </div>
+        </div>
+        <div id="deductSimResult" style="padding:0 1.1rem 1.1rem;font-size:.72rem;color:var(--tm)">Select a service to simulate ingredient deductions.</div>
+      </div>
+    </div>
+
+    <!-- SERVICE MARGINS -->
+    <div class="view" id="view-margins">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.65rem">
+        <h1 class="pt">Service <em>Margins</em></h1>
+        <div style="font-size:.68rem;color:var(--ts)">Price − COGS − commission = clinic margin per service</div>
+      </div>
+      <div id="serviceMarginsList"></div>
+    </div>
+
+    <!-- RETAIL PRICING -->
+    <div class="view" id="view-retail">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.65rem">
+        <h1 class="pt">Retail <em>Pricing</em></h1>
+        <div style="font-size:.68rem;color:var(--ts)">Landed cost → markup → retail and student pricing</div>
+      </div>
+      <div class="panel">
+        <div style="overflow-x:auto">
+          <table class="inv-tbl">
+            <thead><tr><th>Product</th><th>Landed Cost</th><th>Markup</th><th>Retail Price</th><th>Student Price</th><th>Margin $</th><th>Margin %</th><th>Edit</th></tr></thead>
+            <tbody id="retailPricingTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ═══ KPI DASHBOARD ═══ -->
+    <div class="view" id="view-kpi">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.65rem">
+        <h1 class="pt">Inventory <em>KPIs</em></h1>
+        <div style="font-size:.68rem;color:var(--ts)">Real-time performance metrics · updated on every checkout</div>
+      </div>
+      <!-- Stat strip -->
+      <div class="ss" style="grid-template-columns:repeat(6,1fr);margin-bottom:1.25rem" id="kpiStats"></div>
+      <!-- Two column layout -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem">
+        <!-- Usage rate chart -->
+        <div class="panel">
+          <div class="ph"><span class="pt-sm">Top Products by Usage Rate</span><span style="font-family:var(--fm);font-size:.62rem;color:var(--tm)">units / week</span></div>
+          <div style="padding:1rem 1.1rem" id="kpiUsageChart"></div>
+        </div>
+        <!-- Stock health -->
+        <div class="panel">
+          <div class="ph"><span class="pt-sm">Stock Health Distribution</span></div>
+          <div style="padding:1rem 1.1rem" id="kpiStockHealth"></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+        <!-- Cost per service trend -->
+        <div class="panel">
+          <div class="ph"><span class="pt-sm">COGS per Service (This Week)</span></div>
+          <div style="padding:1rem 1.1rem" id="kpiCogsTable"></div>
+        </div>
+        <!-- Waste/expiry KPI -->
+        <div class="panel">
+          <div class="ph"><span class="pt-sm">Waste & Shrinkage</span></div>
+          <div style="padding:1rem 1.1rem" id="kpiWaste"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ USAGE EXPERIMENTS ═══ -->
+    <div class="view" id="view-experiments">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:.6rem;flex-wrap:wrap;gap:.65rem">
+        <h1 class="pt">Usage <em>Experiments</em></h1>
+        <button class="btn pri" onclick="openNewExpModal()">+ New Experiment</button>
+      </div>
+      <div style="background:rgba(201,169,110,.08);border:1px solid var(--bg-);padding:.85rem 1.1rem;margin-bottom:1.25rem;font-size:.76rem;color:var(--ts);line-height:1.75">
+        <strong style="color:var(--tp)">What is this?</strong> Some products — especially gel polishes and acrylics — can't be measured per-application without weighing. Usage experiments let you precisely track consumption over a defined number of services to establish an accurate cost-per-use, which then updates that item's deduction and pricing data. Weigh the container before and after the experiment period, then log the result.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:1.25rem;align-items:start">
+        <div>
+          <div class="panel" style="margin-bottom:1rem">
+            <div class="ph"><span class="pt-sm">Active Experiments</span><span style="font-family:var(--fm);font-size:.62rem;color:var(--tm)" id="activeExpCount">3 running</span></div>
+            <div id="activeExperiments"></div>
+          </div>
+          <div class="panel">
+            <div class="ph"><span class="pt-sm">Completed Experiments</span></div>
+            <div id="completedExperiments"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><span class="pt-sm">How to Run an Experiment</span></div>
+          <div style="padding:1rem 1.1rem;font-size:.74rem;color:var(--ts);line-height:1.9">
+            <div style="display:flex;flex-direction:column;gap:.75rem">
+              <div style="display:flex;gap:.65rem;align-items:flex-start"><span style="font-family:var(--fm);font-size:.68rem;color:var(--gold);flex-shrink:0;margin-top:.1rem">01</span><div><strong style="color:var(--tp)">Weigh before.</strong> Use a gram scale to weigh the product container at the start of your experiment period.</div></div>
+              <div style="display:flex;gap:.65rem;align-items:flex-start"><span style="font-family:var(--fm);font-size:.68rem;color:var(--gold);flex-shrink:0;margin-top:.1rem">02</span><div><strong style="color:var(--tp)">Track services.</strong> Count exactly how many services use this product during the experiment window.</div></div>
+              <div style="display:flex;gap:.65rem;align-items:flex-start"><span style="font-family:var(--fm);font-size:.68rem;color:var(--gold);flex-shrink:0;margin-top:.1rem">03</span><div><strong style="color:var(--tp)">Weigh after.</strong> At the end of the period, weigh the container again. The difference ÷ services = use per service.</div></div>
+              <div style="display:flex;gap:.65rem;align-items:flex-start"><span style="font-family:var(--fm);font-size:.68rem;color:var(--gold);flex-shrink:0;margin-top:.1rem">04</span><div><strong style="color:var(--tp)">Log result.</strong> Enter the weights here. The system updates the item's usePer value and recalculates all cost-per-use and margin figures.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ WASTE & EXPIRY ═══ -->
+    <div class="view" id="view-waste">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.65rem">
+        <h1 class="pt">Waste & <em>Expiry</em></h1>
+        <div style="display:flex;gap:.6rem"><button class="btn" onclick="openWasteModal()">Log Waste/Writeoff</button><button class="btn pri" onclick="openExpiredModal()">Mark Expired →</button></div>
+      </div>
+      <!-- Stats -->
+      <div class="ss" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.25rem" id="wasteStats"></div>
+      <!-- Table + pending expirations -->
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:1.25rem">
+        <div class="panel">
+          <div class="ph"><span class="pt-sm">Waste & Writeoff Log</span><button class="btn" style="font-size:.54rem;padding:.28rem .65rem" onclick="openWasteModal()">+ Log</button></div>
+          <div style="overflow-x:auto"><table class="inv-tbl"><thead><tr><th>Date</th><th>Item</th><th>Qty</th><th>Reason</th><th>Cost</th><th>Reported By</th></tr></thead><tbody id="wasteTbody"></tbody></table></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div class="panel">
+            <div class="ph"><span class="pt-sm">Expiring Soon</span></div>
+            <div id="expiringSoon"></div>
+          </div>
+          <div class="panel">
+            <div class="ph"><span class="pt-sm">Waste by Category</span></div>
+            <div style="padding:1rem 1.1rem" id="wasteByCategory"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- CONTAINER TRACKER VIEW (injected before modals) -->
+<div class="view" id="view-containers">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.65rem">
+    <h1 class="pt">Container <em style="color:var(--gold);font-style:italic">Tracker</em></h1>
+    <div style="font-size:.68rem;color:var(--ts)">Fractional container state · tracks ml/g/wipe remaining in open containers</div>
+  </div>
+  <div id="containerGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.85rem"></div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-ov" id="itemDetailModal" onclick="if(event.target===this)closeModal('itemDetailModal')">
+  <div class="modal">
+    <div class="mh"><div class="m-title" id="idm-title">Item Details</div><button class="m-cls" onclick="closeModal('itemDetailModal')">✕</button></div>
+    <div class="mb" id="idm-body"></div>
+    <div class="mfoot"><button class="mbtn" onclick="closeModal('itemDetailModal')">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-ov" id="addItemModal" onclick="if(event.target===this)closeModal('addItemModal')">
+  <div class="modal">
+    <div class="mh"><div class="m-title">Add Inventory Item</div><button class="m-cls" onclick="closeModal('addItemModal')">✕</button></div>
+    <div class="mb">
+      <div class="mrow">
+        <div class="mf"><label>Item Name</label><input type="text" id="ai-name" placeholder="e.g. Gel Polish — 15ml"></div>
+        <div class="mf"><label>Category</label>
+          <select id="ai-cat">
+            <option>Gel Products</option><option>Polish & Base</option><option>Tools & Equipment</option>
+            <option>Consumables</option><option>Bulk Ingredients</option><option>Retail</option>
+          </select>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="section-lbl">Purchasing Details</div>
+      <div class="mrow">
+        <div class="mf"><label>Invoice Price ($)</label><input type="number" step="0.01" id="ai-invoice" placeholder="24.00"></div>
+        <div class="mf"><label>Case / Order Qty</label><input type="number" id="ai-caseqty" placeholder="12"></div>
+      </div>
+      <div class="mrow">
+        <div class="mf"><label>Shipping ($)</label><input type="number" step="0.01" id="ai-ship" placeholder="0.00"></div>
+        <div class="mf"><label>Waste Factor (%)</label><input type="number" id="ai-waste" placeholder="5"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="section-lbl">Container & Usage</div>
+      <div class="mrow">
+        <div class="mf"><label>Container Volume / Size</label><input type="number" step="0.1" id="ai-volume" placeholder="15"></div>
+        <div class="mf"><label>Unit of Measure</label>
+          <select id="ai-unit"><option value="ml">ml</option><option value="g">g</option><option value="wipe">wipe/pc</option><option value="bottle">bottle (whole)</option><option value="set">set (whole)</option></select>
+        </div>
+      </div>
+      <div class="mrow">
+        <div class="mf"><label>Use Per Service</label><input type="number" step="0.1" id="ai-useper" placeholder="1"></div>
+        <div class="mf"><label>Deduction Type</label>
+          <select id="ai-deduct">
+            <option value="partial">Partial (ml/g/wipe count)</option>
+            <option value="whole">Whole Unit (retail/kits)</option>
+          </select>
+        </div>
+      </div>
+      <div class="mrow">
+        <div class="mf"><label>Initial Stock Qty</label><input type="number" id="ai-stock" placeholder="e.g. 12"></div>
+        <div class="mf"><label>Minimum Stock Alert</label><input type="number" id="ai-minstock" placeholder="e.g. 3"></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="mbtn" onclick="closeModal('addItemModal')">Cancel</button><button class="mbtn ok" onclick="saveNewItem()">Add Item →</button></div>
+  </div>
+</div>
+
+<!-- New Experiment Modal -->
+<div class="modal-ov" id="newExpModal" onclick="if(event.target===this)closeModal('newExpModal')">
+  <div class="modal">
+    <div class="mh"><div class="m-title">New Usage Experiment</div><button class="m-cls" onclick="closeModal('newExpModal')">✕</button></div>
+    <div class="mb">
+      <div class="mrow"><div class="mf"><label>Product / Item</label><select id="exp-item"></select></div><div class="mf"><label>Start Date</label><input type="date" id="exp-start" value="2026-03-24"></div></div>
+      <div class="mrow"><div class="mf"><label>Start Weight (g)</label><input type="number" step="0.01" id="exp-wt-before" placeholder="e.g. 15.42"></div><div class="mf"><label>Services per week (estimate)</label><input type="number" id="exp-svcs-week" placeholder="e.g. 12"></div></div>
+      <div class="mrow"><div class="mf full"><label>Notes / Context</label><input type="text" id="exp-notes" placeholder="e.g. Gel color used for full sets only, 5-day run"></div></div>
+    </div>
+    <div class="mfoot"><button class="mbtn" onclick="closeModal('newExpModal')">Cancel</button><button class="mbtn ok" onclick="startExperiment()">Start Experiment →</button></div>
+  </div>
+</div>
+<!-- Complete Experiment Modal -->
+<div class="modal-ov" id="completeExpModal" onclick="if(event.target===this)closeModal('completeExpModal')">
+  <div class="modal">
+    <div class="mh"><div class="m-title">Complete Experiment</div><button class="m-cls" onclick="closeModal('completeExpModal')">✕</button></div>
+    <div class="mb">
+      <div id="completeExpSummary" style="background:var(--bg3);border:1px solid var(--b);padding:.85rem 1rem;font-size:.76rem;color:var(--ts);line-height:1.7;margin-bottom:.75rem"></div>
+      <div class="mrow">
+        <div class="mf"><label>End Weight (g)</label><input type="number" step="0.01" id="exp-wt-after" placeholder="e.g. 8.15" oninput="calcExpResult()"></div>
+        <div class="mf"><label>Total Services Performed</label><input type="number" id="exp-svcs-actual" placeholder="e.g. 18" oninput="calcExpResult()"></div>
+      </div>
+      <div id="expResultCalc" style="background:var(--bg4);border:1px solid var(--bg-);padding:1rem;display:none;margin-top:.5rem"></div>
+    </div>
+    <div class="mfoot"><button class="mbtn" onclick="closeModal('completeExpModal')">Cancel</button><button class="mbtn ok" id="applyExpBtn" onclick="applyExperiment()">Apply Result & Update Item →</button></div>
+  </div>
+</div>
+<!-- Log Waste Modal -->
+<div class="modal-ov" id="wasteModal" onclick="if(event.target===this)closeModal('wasteModal')">
+  <div class="modal">
+    <div class="mh"><div class="m-title">Log Waste / Writeoff</div><button class="m-cls" onclick="closeModal('wasteModal')">✕</button></div>
+    <div class="mb">
+      <div class="mrow"><div class="mf"><label>Item</label><select id="waste-item"></select></div><div class="mf"><label>Quantity Lost</label><input type="number" step="0.1" id="waste-qty" placeholder="e.g. 5" oninput="calcWasteCost()"></div></div>
+      <div class="mrow">
+        <div class="mf"><label>Reason</label>
+          <select id="waste-reason">
+            <option value="expired">Expired — past use-by date</option>
+            <option value="contaminated">Contaminated / cross-contaminated</option>
+            <option value="spilled">Spilled / dropped</option>
+            <option value="overuse">Over-application (usage overage)</option>
+            <option value="student_error">Student technique error</option>
+            <option value="equipment">Equipment malfunction</option>
+            <option value="opened_unused">Opened but unused</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="mf"><label>Reported By</label>
+          <select id="waste-reporter">
+            <option>Instructor (self-report)</option>
+            <option>Maya Okonkwo</option>
+            <option>Jordyn Rivera</option>
+            <option>Tara Mensah</option>
+            <option>Camille Dubois</option>
+            <option>Aaliyah Torres</option>
+          </select>
+        </div>
+      </div>
+      <div id="wasteCostCalc" style="background:var(--bg4);border:1px solid var(--b);padding:.75rem 1rem;font-size:.74rem;color:var(--ts);margin-top:.5rem;display:none"></div>
+      <div class="mf" style="margin-top:.5rem"><label>Notes</label><input type="text" id="waste-notes" placeholder="Any additional context…"></div>
+    </div>
+    <div class="mfoot"><button class="mbtn" onclick="closeModal('wasteModal')">Cancel</button><button class="mbtn ok" onclick="logWaste()">Log Writeoff →</button></div>
+  </div>
+</div>
+<div class="toast-c" id="toastC"></div>
+
+<script>
+/* ════════════════════════════════════════
+   INVENTORY DATA — with full landed cost fields
+════════════════════════════════════════ */
+const INV_ITEMS=[
+  // id, name, cat, qty, unit, containerVol, usePer, deductType, invoicePer, caseQty, shipping, duties, wastePct, minStock, reorderQty
+  {id:'i01',name:'Acetone',          cat:'Consumables',    qty:500, unit:'ml', cv:500,  up:5,   dt:'partial',inv:4.50, cq:1,  sh:0.50, du:0, wst:3,  min:100, ro:500},
+  {id:'i02',name:'Cuticle Oil',      cat:'Polish & Base',  qty:120, unit:'ml', cv:30,   up:2,   dt:'partial',inv:3.20, cq:6,  sh:1.20, du:0, wst:3,  min:30,  ro:200},
+  {id:'i03',name:'Base Coat',        cat:'Polish & Base',  qty:8,   unit:'bottle',cv:15,up:1,   dt:'whole',  inv:18.00,cq:12, sh:3.00, du:0, wst:2,  min:3,   ro:12},
+  {id:'i04',name:'Top Coat',         cat:'Polish & Base',  qty:6,   unit:'bottle',cv:15,up:1,   dt:'whole',  inv:18.00,cq:12, sh:3.00, du:0, wst:2,  min:3,   ro:12},
+  {id:'i05',name:'Nail Polish',      cat:'Polish & Base',  qty:45,  unit:'bottle',cv:15,up:1,   dt:'whole',  inv:24.00,cq:12, sh:2.50, du:0, wst:4,  min:10,  ro:30,expiryDate:'2026-05-15'},
+  {id:'i06',name:'Gel Base Coat',    cat:'Gel Products',   qty:4,   unit:'bottle',cv:15,up:1,   dt:'whole',  inv:72.00,cq:6,  sh:4.50, du:0, wst:5,  min:2,   ro:6},
+  {id:'i07',name:'Gel Color',        cat:'Gel Products',   qty:32,  unit:'bottle',cv:15,up:1,   dt:'whole',  inv:54.00,cq:12, sh:4.00, du:0, wst:5,  min:8,   ro:24},
+  {id:'i08',name:'Gel Top Coat',     cat:'Gel Products',   qty:3,   unit:'bottle',cv:15,up:0.5, dt:'whole',  inv:66.00,cq:6,  sh:4.50, du:0, wst:5,  min:2,   ro:6},
+  {id:'i09',name:'Slip Solution',    cat:'Gel Products',   qty:280, unit:'ml', cv:60,   up:5,   dt:'partial',inv:11.40,cq:6,  sh:2.00, du:0, wst:3,  min:50,  ro:300},
+  {id:'i10',name:'IPA Wipes',        cat:'Consumables',    qty:85,  unit:'wipe',cv:1,   up:3,   dt:'partial',inv:9.60, cq:200,sh:2.50, du:0, wst:0,  min:30,  ro:200},
+  {id:'i11',name:'Gel-X Tips (set)', cat:'Gel Products',   qty:14,  unit:'set', cv:120, up:1,   dt:'whole',  inv:36.00,cq:10, sh:5.00, du:0, wst:2,  min:5,   ro:20},
+  {id:'i12',name:'Nail Glue',        cat:'Consumables',    qty:18,  unit:'ml', cv:5,    up:1,   dt:'partial',inv:7.20, cq:12, sh:1.50, du:0, wst:8,  min:5,   ro:20},
+  {id:'i13',name:'Foot Soak Salts',  cat:'Bulk Ingredients',qty:800,unit:'g',  cv:500,  up:20,  dt:'partial',inv:12.00,cq:2,  sh:3.50, du:0, wst:2,  min:200, ro:1000},
+  {id:'i14',name:'Exfoliant Scrub',  cat:'Bulk Ingredients',qty:400,unit:'g',  cv:400,  up:10,  dt:'partial',inv:14.50,cq:1,  sh:2.00, du:0, wst:5,  min:100, ro:500},
+  {id:'i15',name:'Paraffin Wax',     cat:'Bulk Ingredients',qty:1200,unit:'g', cv:1000, up:50,  dt:'partial',inv:8.50, cq:2,  sh:4.00, du:0, wst:1,  min:300, ro:2000,expiryDate:'2026-12-01'},
+  {id:'i16',name:'Nail Art Polish',  cat:'Polish & Base',  qty:28,  unit:'bottle',cv:10,up:2,   dt:'whole',  inv:30.00,cq:12, sh:3.00, du:0, wst:6,  min:6,   ro:24},
+  {id:'i17',name:'Chrome Powder',    cat:'Gel Products',   qty:22,  unit:'pc', cv:1,    up:1,   dt:'whole',  inv:14.40,cq:12, sh:2.50, du:2.80,wst:0, min:5,   ro:24},
+  {id:'i18',name:'IPA Cleanse 99%',  cat:'Consumables',    qty:850, unit:'ml', cv:500,  up:8,   dt:'partial',inv:12.00,cq:2,  sh:3.00, du:0, wst:2,  min:100, ro:1000},
+];
+
+// Retail products with landed cost
+const RETAIL_PRODUCTS=[
+  {id:'r01',name:'Gel Polish — Single Color',  cat:'Retail',  landed:4.20, retail:14.99, studentPrice:11.99, stock:38, markup:3.57},
+  {id:'r02',name:'Cuticle Oil 15ml Retail',    cat:'Retail',  landed:2.85, retail:10.99, studentPrice:8.79,  stock:22, markup:3.86},
+  {id:'r03',name:'Top Coat Pro Retail',        cat:'Retail',  landed:3.10, retail:12.99, studentPrice:10.39, stock:16, markup:4.19},
+  {id:'r04',name:'Hand Cream AO Signature',    cat:'Retail',  landed:6.80, retail:22.00, studentPrice:17.60, stock:24, markup:3.24},
+  {id:'r05',name:'IPA Wipes 50pk Retail',      cat:'Retail',  landed:2.40, retail:8.99,  studentPrice:7.19,  stock:30, markup:3.75},
+  {id:'r06',name:'Nail Art Brushes 6pk',       cat:'Supplies',landed:4.80, retail:16.99, studentPrice:13.59, stock:18, markup:3.54},
+  {id:'r07',name:'AO Starter Kit',             cat:'Kits',    landed:68.00,retail:189.99,studentPrice:151.99,stock:5,  markup:2.79},
+  {id:'r08',name:'Gel Specialist Kit',         cat:'Kits',    landed:94.00,retail:249.99,studentPrice:199.99,stock:3,  markup:2.66},
+  {id:'r09',name:'AO Apron — Black',           cat:'Apparel', landed:14.50,retail:45.00, studentPrice:36.00, stock:18, markup:3.10},
+];
+
+// Service definitions with recipe COG
+const SERVICES_FULL=[
+  {id:'s1',name:'Classic Manicure',  price:35,commission:.40,cog:1.82,recipe:{'Acetone':5,'Cuticle Oil':2,'Base Coat':1,'Top Coat':1,'Nail Polish':1}},
+  {id:'s2',name:'Gel Manicure',      price:55,commission:.40,cog:2.94,recipe:{'Gel Base Coat':1,'Gel Color':1,'Gel Top Coat':0.5,'Slip Solution':5,'IPA Wipes':3}},
+  {id:'s3',name:'Gel-X Extensions',  price:85,commission:.40,cog:5.18,recipe:{'Gel-X Tips (set)':1,'Gel Base Coat':1,'Gel Color':1,'Gel Top Coat':0.5,'Slip Solution':8,'IPA Wipes':4,'Nail Glue':2}},
+  {id:'s4',name:'Classic Pedicure',  price:45,commission:.40,cog:2.15,recipe:{'Foot Soak Salts':15,'Cuticle Oil':3,'Base Coat':1,'Top Coat':1,'Nail Polish':1}},
+  {id:'s5',name:'Spa Pedicure',       price:65,commission:.40,cog:3.72,recipe:{'Foot Soak Salts':20,'Exfoliant Scrub':10,'Cuticle Oil':3,'Base Coat':1,'Top Coat':1,'Nail Polish':1}},
+  {id:'s6',name:'Nail Art — Simple', price:25,commission:.40,cog:1.44,recipe:{'Nail Art Polish':2,'Top Coat':1}},
+  {id:'s7',name:'Nail Art — Complex',price:55,commission:.40,cog:3.85,recipe:{'Nail Art Polish':4,'Gel Top Coat':0.5,'Chrome Powder':1}},
+  {id:'s8',name:'Paraffin Wax',       price:15,commission:.40,cog:0.62,recipe:{'Paraffin Wax':50}},
+];
+
+/* ── LANDED COST ENGINE ── */
+function calcLandedCost(invoiceTotal, caseQty, shipping, duties, wastePct){
+  if(!invoiceTotal||!caseQty)return null;
+  const totalLanded = parseFloat(invoiceTotal) + parseFloat(shipping||0) + parseFloat(duties||0);
+  const perUnit = totalLanded / caseQty;
+  const withWaste = perUnit * (1 + (parseFloat(wastePct||0)/100));
+  return { totalLanded, perUnit, withWaste, caseQty };
+}
+function calcCostPerUse(landedPerUnit, containerVol, usePer, unit){
+  if(!landedPerUnit||!containerVol||!usePer)return null;
+  // How many uses per container?
+  const usesPerContainer = containerVol / usePer;
+  const costPerUse = landedPerUnit / usesPerContainer;
+  return { usesPerContainer, costPerUse };
+}
+
+/* ── INVENTORY HELPERS ── */
+function getLandedPerUnit(item){
+  const total = item.inv + (item.sh||0) + (item.du||0);
+  const perUnit = total / item.cq;
+  return perUnit * (1 + (item.wst||0)/100);
+}
+function getCostPerUse(item){
+  const landed = getLandedPerUnit(item);
+  if(item.dt==='whole') return landed; // whole-unit deduction
+  const uses = item.cv / item.up;
+  return landed / uses;
+}
+
+/* ── NAV ── */
+function showView(name,el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.ni-btn').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+  const lbl={stock:'Stock Levels',landed:'Landed Cost Calc',receive:'Receive Order',costperuse:'Cost Per Use',margins:'Service Margins',retail:'Retail Pricing'};
+  document.getElementById('bcCur').textContent=lbl[name]||name;
+  if(name==='costperuse')renderCostPerUse();
+  if(name==='margins')renderServiceMargins();
+  if(name==='retail')renderRetailPricing();
+  if(name==='containers')renderContainerTracker();
+}
+
+/* ── STOCK VIEW ── */
+let stockSort='name',stockSearch='';
+function filterStock(q){stockSearch=q;renderStockTable();}
+function sortStock(s){stockSort=s;renderStockTable();}
+function renderStockStats(){
+  let total=INV_ITEMS.length,low=0,crit=0,totalVal=0;
+  INV_ITEMS.forEach(i=>{if(i.qty<=i.min)i.qty<=i.min*0.5?crit++:low++;totalVal+=getLandedPerUnit(i)*i.qty;});
+  document.getElementById('stockStats').innerHTML=
+    [['Total Items',total,''],['Low Stock',low,'warn'],['Critical',crit,'err'],['Inventory Value','$'+totalVal.toFixed(0),'gold'],['Alerts',(low+crit),'err']].map(([l,v,c])=>`<div class="sc"><div class="sc-l">${l}</div><div class="sc-v ${c}">${v}</div></div>`).join('');
+  document.getElementById('alertBadge').textContent=low+crit;
+  document.getElementById('alertBadge').style.display=(low+crit)?'inline':'none';
+}
+function renderStockTable(){
+  let items=[...INV_ITEMS];
+  if(stockSearch)items=items.filter(i=>i.name.toLowerCase().includes(stockSearch.toLowerCase())||i.cat.toLowerCase().includes(stockSearch.toLowerCase()));
+  if(stockSort==='stock')items.sort((a,b)=>(a.qty/a.min)-(b.qty/b.min));
+  else if(stockSort==='cost')items.sort((a,b)=>getLandedPerUnit(b)-getLandedPerUnit(a));
+  else if(stockSort==='alert')items.sort((a,b)=>(a.qty<=a.min?0:1)-(b.qty<=b.min?0:1));
+  else items.sort((a,b)=>a.name.localeCompare(b.name));
+  const pct=i=>Math.min(100,(i.qty/Math.max(i.ro,i.min*3))*100);
+  const color=i=>i.qty<=i.min*0.5?'var(--err)':i.qty<=i.min?'var(--amber)':'var(--ok)';
+  document.getElementById('stockTbody').innerHTML=items.map(i=>{
+    const landed=getLandedPerUnit(i);const cpu=getCostPerUse(i);
+    const stockPct=pct(i);const c=color(i);
+    return`<tr>
+      <td class="bold">${i.name}</td>
+      <td><span style="font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;color:var(--tm)">${i.cat}</span></td>
+      <td class="mono ${i.qty<=i.min?'err':i.qty<=i.min*1.5?'warn':''}">${i.qty.toFixed(i.unit==='ml'||i.unit==='g'?1:0)} ${i.unit}</td>
+      <td class="mono">$${landed.toFixed(3)}</td>
+      <td style="font-size:.66rem;color:var(--tm)">${i.cv} ${i.unit} / ${i.unit==='bottle'||i.unit==='set'?'unit':'container'}</td>
+      <td class="mono gold">$${cpu.toFixed(4)} / ${i.up} ${i.unit}</td>
+      <td class="mono">${i.min} ${i.unit}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:.55rem">
+          <div class="stock-bar"><div class="sb-fill" style="width:${stockPct}%;background:${c}"></div></div>
+          <span style="font-family:var(--fm);font-size:.6rem;color:${c}">${Math.round(stockPct)}%</span>
+        </div>
+      </td>
+      <td><span class="mbadge ${i.dt==='partial'?'mid':'high'}" style="${i.dt==='partial'?'border-color:var(--blue);color:var(--blue);background:rgba(122,154,196,.1)':''}">${i.dt==='partial'?'Partial '+i.up+' '+i.unit:'Whole Unit'}</span></td>
+      <td><div style="display:flex;gap:.35rem">
+        <button style="font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;padding:.26rem .55rem;border:1px solid var(--b);background:none;color:var(--ts);cursor:pointer;transition:all .18s" onmouseover="this.style.borderColor='var(--bg-)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--b)';this.style.color='var(--ts)'" onclick="showItemDetail('${i.id}')">Detail</button>
+        <button style="font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;padding:.26rem .55rem;border:1px solid var(--b);background:none;color:var(--ts);cursor:pointer;transition:all .18s" onmouseover="this.style.borderColor='var(--bg-)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--b)';this.style.color='var(--ts)'" onclick="quickAdjust('${i.id}')">Adjust</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── ITEM DETAIL ── */
+function showItemDetail(id){
+  const item=INV_ITEMS.find(x=>x.id===id);if(!item)return;
+  const landed=getLandedPerUnit(item);const cpu=getCostPerUse(item);
+  const uses=item.dt==='whole'?1:item.cv/item.up;
+  document.getElementById('idm-title').textContent=item.name;
+  document.getElementById('idm-body').innerHTML=`
+    <div class="lcc-panel">
+      <div style="font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ts);margin-bottom:.65rem">Landed Cost Breakdown</div>
+      <div class="lcc-row"><span class="lcc-lbl">Invoice (${item.cq} units)</span><span class="lcc-val">$${item.inv.toFixed(2)}</span></div>
+      <div class="lcc-row"><span class="lcc-lbl">Shipping</span><span class="lcc-val">$${(item.sh||0).toFixed(2)}</span></div>
+      ${item.du?`<div class="lcc-row"><span class="lcc-lbl">Duties/Fees</span><span class="lcc-val">$${item.du.toFixed(2)}</span></div>`:''}
+      <div class="lcc-row"><span class="lcc-lbl">Waste Factor</span><span class="lcc-val">${item.wst}%</span></div>
+      <div class="lcc-row total-row"><span class="lcc-lbl">True Landed / Unit</span><span class="lcc-val">$${landed.toFixed(4)}</span></div>
+    </div>
+    <div style="background:var(--bg4);border:1px solid var(--b);padding:1rem;margin-bottom:.85rem">
+      <div style="font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ts);margin-bottom:.65rem">Cost Per Use</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.65rem;text-align:center">
+        <div><div style="font-family:var(--fm);font-size:1rem;color:var(--tp);line-height:1">${item.cv} ${item.unit}</div><div style="font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.12rem">Per Container</div></div>
+        <div><div style="font-family:var(--fd);font-size:1rem;color:var(--gold);line-height:1">${uses.toFixed(1)}</div><div style="font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.12rem">Uses/Container</div></div>
+        <div><div style="font-family:var(--fd);font-size:1.25rem;color:var(--ok);line-height:1">$${cpu.toFixed(4)}</div><div style="font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.12rem">Per Service Use</div></div>
+      </div>
+    </div>
+    <div style="background:var(--bg4);border:1px solid var(--b);padding:1rem">
+      <div style="font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ts);margin-bottom:.55rem">Deduction Logic</div>
+      <div style="font-size:.74rem;color:var(--ts);line-height:1.75">
+        ${item.dt==='partial'
+          ? `<strong style="color:var(--tp)">Partial deduction:</strong> Each service use deducts <strong style="color:var(--gold)">${item.up} ${item.unit}</strong> from the running total. The system tracks fractional units (e.g. "14.3ml remaining") and only flags low stock when the total drops below ${item.min} ${item.unit}.`
+          : `<strong style="color:var(--tp)">Whole unit deduction:</strong> Each use deducts 1 complete unit. Partial uses within a container are absorbed. Ideal for retail bottles and kits.`
+        }
+      </div>
+    </div>`;
+  openModal('itemDetailModal');
+}
+function quickAdjust(id){const item=INV_ITEMS.find(x=>x.id===id);if(!item)return;const n=prompt(`Adjust ${item.name} stock. Current: ${item.qty} ${item.unit}. Enter new quantity:`);if(n===null)return;const v=parseFloat(n);if(isNaN(v)){showToast('Invalid quantity.','error');return;}item.qty=v;renderStockTable();renderStockStats();showToast(`${item.name} adjusted to ${v} ${item.unit}.`,'success');}
+
+/* ── LANDED COST CALCULATOR ── */
+function lcRefill(){
+  const sel=document.getElementById('lc-item').value;
+  if(!sel)return;
+  const item=INV_ITEMS.find(i=>i.id===sel);if(!item)return;
+  document.getElementById('lc-invoice').value=item.inv;
+  document.getElementById('lc-qty').value=item.cq;
+  document.getElementById('lc-ship').value=item.sh||0;
+  document.getElementById('lc-duties').value=item.du||0;
+  document.getElementById('lc-waste').value=item.wst||0;
+  document.getElementById('lc-volume').value=item.cv;
+  document.getElementById('lc-unit').value=item.unit;
+  document.getElementById('lc-useper').value=item.up;
+  calcLanded();
+}
+function calcLanded(){
+  const inv=parseFloat(document.getElementById('lc-invoice').value)||0;
+  const cq=parseFloat(document.getElementById('lc-qty').value)||0;
+  const sh=parseFloat(document.getElementById('lc-ship').value)||0;
+  const du=parseFloat(document.getElementById('lc-duties').value)||0;
+  const wst=parseFloat(document.getElementById('lc-waste').value)||0;
+  const vol=parseFloat(document.getElementById('lc-volume').value)||0;
+  const up=parseFloat(document.getElementById('lc-useper').value)||0;
+  const unit=document.getElementById('lc-unit').value;
+  const markup=parseFloat(document.getElementById('lc-markup').value)||2.5;
+  const stuDisc=parseFloat(document.getElementById('lc-student-disc').value)||0.2;
+  if(!inv||!cq){document.getElementById('lcResultPanel').innerHTML='<div style="font-size:.72rem;color:var(--tm);text-align:center;padding:1.5rem">Enter invoice price and quantity to calculate</div>';return;}
+  const totalLanded=inv+sh+du;
+  const perUnit=totalLanded/cq;
+  const withWaste=perUnit*(1+wst/100);
+  document.getElementById('lcResultPanel').innerHTML=`
+    <div class="lcc-panel">
+      <div class="lcc-row"><span class="lcc-lbl">Invoice Total</span><span class="lcc-val">$${inv.toFixed(2)}</span></div>
+      <div class="lcc-row"><span class="lcc-lbl">Shipping</span><span class="lcc-val">$${sh.toFixed(2)}</span></div>
+      ${du?`<div class="lcc-row"><span class="lcc-lbl">Duties/Fees</span><span class="lcc-val">$${du.toFixed(2)}</span></div>`:''}
+      <div class="lcc-row"><span class="lcc-lbl">Total Landed (before waste)</span><span class="lcc-val">$${totalLanded.toFixed(2)}</span></div>
+      <div class="lcc-row"><span class="lcc-lbl">Per Unit (${cq} units)</span><span class="lcc-val">$${perUnit.toFixed(4)}</span></div>
+      ${wst?`<div class="lcc-row"><span class="lcc-lbl">Waste Adjustment (+${wst}%)</span><span class="lcc-val" style="color:var(--err)">+$${(withWaste-perUnit).toFixed(4)}</span></div>`:''}
+      <div class="lcc-row total-row"><span class="lcc-lbl">✓ True Landed Cost / Unit</span><span class="lcc-val">$${withWaste.toFixed(4)}</span></div>
+    </div>`;
+  // Cost per use
+  if(vol&&up){
+    const isWholeUnit=unit==='bottle'||unit==='set';
+    const cpu=isWholeUnit?withWaste:(withWaste/(vol/up));
+    const uses=isWholeUnit?1:vol/up;
+    document.getElementById('lcCostPerUse').innerHTML=`
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:.85rem">
+        <div style="background:var(--bg4);border:1px solid var(--b);padding:.75rem;text-align:center"><div style="font-family:var(--fm);font-size:.88rem;color:var(--tp);line-height:1">${vol} ${unit}</div><div style="font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.15rem">Container Size</div></div>
+        <div style="background:var(--bg4);border:1px solid var(--b);padding:.75rem;text-align:center"><div style="font-family:var(--fd);font-size:.95rem;color:var(--gold);line-height:1">${uses.toFixed(1)}</div><div style="font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.15rem">${isWholeUnit?'Whole Unit':'Uses per Container'}</div></div>
+      </div>
+      <div style="background:var(--bg4);border:1px solid var(--bg-);padding:1rem;text-align:center">
+        <div style="font-size:.5rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ts);margin-bottom:.35rem">${isWholeUnit?'Cost per Whole Unit':'Cost per Service Use ('+up+' '+unit+')'}</div>
+        <div style="font-family:var(--fd);font-size:2rem;color:var(--ok);line-height:1">$${cpu.toFixed(4)}</div>
+        <div style="font-size:.64rem;color:var(--tm);margin-top:.3rem">${isWholeUnit?'Retail item — deduct whole unit':'Partial deduction — tracked at ingredient level'}</div>
+      </div>`;
+    // Retail suggestion
+    const retailPrice=withWaste*markup;const stuPrice=retailPrice*(1-stuDisc);
+    const retailMargin=((retailPrice-withWaste)/retailPrice*100).toFixed(1);
+    const stuMargin=((stuPrice-withWaste)/stuPrice*100).toFixed(1);
+    document.getElementById('lcRetailSuggestion').innerHTML=`
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+        <div style="background:var(--bg4);border:1px solid var(--b);padding:.85rem">
+          <div style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);margin-bottom:.3rem">Retail Price</div>
+          <div style="font-family:var(--fd);font-size:1.5rem;color:var(--gold);line-height:1">$${retailPrice.toFixed(2)}</div>
+          <div style="font-size:.64rem;color:var(--ok);margin-top:.3rem">${retailMargin}% margin</div>
+        </div>
+        <div style="background:var(--bg4);border:1px solid var(--b);padding:.85rem">
+          <div style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);margin-bottom:.3rem">Student Price</div>
+          <div style="font-family:var(--fd);font-size:1.5rem;color:var(--ts);line-height:1">$${stuPrice.toFixed(2)}</div>
+          <div style="font-size:.64rem;color:var(--ok);margin-top:.3rem">${stuMargin}% margin</div>
+        </div>
+      </div>`;
+  }
+}
+
+/* ── RECEIVE ORDER ── */
+let receiveLines=[];
+function addReceiveLine(){
+  receiveLines.push({id:Date.now(),itemId:'',qty:0,invoiceCost:0,ship:0});
+  renderReceiveLines();
+}
+function renderReceiveLines(){
+  if(!receiveLines.length){document.getElementById('receiveLines').innerHTML='<div style="font-size:.72rem;color:var(--tm);text-align:center;padding:1rem">Click "+ Add Line" to begin</div>';updateReceiveSummary();return;}
+  document.getElementById('receiveLines').innerHTML=receiveLines.map((l,idx)=>`
+    <div style="display:grid;grid-template-columns:1fr 100px 110px 110px auto;gap:.55rem;align-items:end">
+      <div class="form-field">
+        ${idx===0?'<label class="form-label">Item</label>':''}
+        <select class="form-select" onchange="receiveLines[${idx}].itemId=this.value;renderReceiveLines()">
+          <option value="">— Select —</option>
+          ${INV_ITEMS.map(i=>`<option value="${i.id}" ${l.itemId===i.id?'selected':''}>${i.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-field">
+        ${idx===0?'<label class="form-label">Qty</label>':''}
+        <input class="form-input" type="number" step="0.1" value="${l.qty||''}" placeholder="Qty" oninput="receiveLines[${idx}].qty=parseFloat(this.value)||0;updateReceiveSummary()">
+      </div>
+      <div class="form-field">
+        ${idx===0?'<label class="form-label">Invoice ($)</label>':''}
+        <input class="form-input" type="number" step="0.01" value="${l.invoiceCost||''}" placeholder="0.00" oninput="receiveLines[${idx}].invoiceCost=parseFloat(this.value)||0;updateReceiveSummary()">
+      </div>
+      <div class="form-field">
+        ${idx===0?'<label class="form-label">Shipping ($)</label>':''}
+        <input class="form-input" type="number" step="0.01" value="${l.ship||''}" placeholder="0.00" oninput="receiveLines[${idx}].ship=parseFloat(this.value)||0;updateReceiveSummary()">
+      </div>
+      <button style="padding:.5rem .65rem;background:none;border:1px solid var(--b);color:var(--tm);cursor:pointer;transition:all .18s;align-self:flex-end;${idx===0?'margin-top:1.35rem':''}" onmouseover="this.style.color='var(--err)'" onmouseout="this.style.color='var(--tm)'" onclick="receiveLines.splice(${idx},1);renderReceiveLines()">✕</button>
+    </div>`).join('');
+  updateReceiveSummary();
+}
+function updateReceiveSummary(){
+  const valid=receiveLines.filter(l=>l.itemId&&l.qty>0);
+  let totalCost=0;
+  const rows=valid.map(l=>{
+    const item=INV_ITEMS.find(i=>i.id===l.itemId);if(!item)return'';
+    const landedPer=(l.invoiceCost+l.ship)/Math.max(l.qty,1);
+    const total=(l.invoiceCost||0)+(l.ship||0);totalCost+=total;
+    return`<div style="display:flex;justify-content:space-between;font-size:.74rem;padding:.4rem 0;border-bottom:1px solid var(--b);gap:.5rem"><span style="color:var(--ts);flex:1">${item.name}</span><span style="font-family:var(--fm);font-size:.68rem;color:var(--tm)">+${l.qty} ${item.unit}</span><span style="color:var(--gold)">$${total.toFixed(2)}</span></div>`;
+  }).join('');
+  document.getElementById('receiveSummary').innerHTML=valid.length?rows+`<div style="display:flex;justify-content:space-between;font-size:.82rem;padding:.55rem 0;margin-top:.3rem;border-top:1px solid var(--bg-)"><span style="color:var(--tp)">Total Order</span><span style="font-family:var(--fd);font-size:1.1rem;color:var(--gold)">$${totalCost.toFixed(2)}</span></div>`:'<div style="font-size:.72rem;color:var(--tm);text-align:center;padding:1rem">Add items above</div>';
+}
+function receiveOrder(){
+  const valid=receiveLines.filter(l=>l.itemId&&l.qty>0);
+  if(!valid.length){showToast('Add at least one item to receive.','warn');return;}
+  valid.forEach(l=>{
+    const item=INV_ITEMS.find(i=>i.id===l.itemId);if(!item)return;
+    item.qty+=l.qty;
+    // Update landed cost
+    if(l.invoiceCost>0){
+      const newLanded=(l.invoiceCost+l.ship)/l.qty;
+      item.inv=l.invoiceCost; item.cq=l.qty; item.sh=l.ship||0;
+    }
+  });
+  const sup=document.getElementById('ro-supplier').value||'Unknown';
+  const po=document.getElementById('ro-po').value||'—';
+  const receipt={date:new Date().toLocaleString(),supplier:sup,po,lines:[...valid],totalCost:valid.reduce((a,l)=>a+(l.invoiceCost||0)+(l.ship||0),0)};
+  document.getElementById('recentReceipts').innerHTML=`<div style="background:var(--bg4);border:1px solid var(--ok2);padding:.75rem 1rem;margin-bottom:.65rem"><div style="font-size:.68rem;color:var(--ok)">${receipt.date} · ${sup} · ${po}</div><div style="font-size:.72rem;color:var(--ts);margin-top:.3rem">${valid.length} item(s) received · Total: $${receipt.totalCost.toFixed(2)}</div></div>`;
+  receiveLines=[];renderReceiveLines();renderStockTable();renderStockStats();
+  showToast(`${valid.length} item(s) received. Stock updated.`,'success');
+}
+
+/* ── COST PER USE VIEW ── */
+/* ── DEDUCTION SIMULATOR ── */
+function initDeductSim(){
+  const sel = document.getElementById('deductSimSvc');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— Select service —</option>' +
+    SERVICES_FULL.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+}
+function runDeductSim(){
+  const svcId = document.getElementById('deductSimSvc')?.value;
+  const qty = parseInt(document.getElementById('deductSimQty')?.value) || 1;
+  const result = document.getElementById('deductSimResult');
+  if (!result) return;
+  if (!svcId) { result.innerHTML = '<span style="color:var(--tm)">Select a service to simulate.</span>'; return; }
+  const svc = SERVICES_FULL.find(s => s.id === svcId);
+  if (!svc) return;
+  const rows = Object.entries(svc.recipe).map(([name, useQty]) => {
+    const item = INV_ITEMS.find(i => i.name === name);
+    if (!item) return '';
+    const totalDeduct = useQty * qty;
+    const isPartial = item.dt === 'partial';
+    const unitsUsed = isPartial ? totalDeduct : qty; // partial = raw qty, whole = 1 bottle per service
+    const remainAfter = Math.max(0, item.qty - unitsUsed);
+    const willLowStock = remainAfter <= item.min;
+    const cpu = getCostPerUse(item);
+    const lineCost = cpu * useQty * qty;
+    const typeColor = isPartial ? 'var(--blue)' : 'var(--gold)';
+    return `<div style="display:flex;align-items:center;gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--b)">
+      <div style="flex:1">
+        <div style="font-size:.76rem;color:var(--tp)">${name}</div>
+        <div style="font-size:.6rem;color:var(--tm)">${isPartial ? 'Partial deduction' : 'Whole unit'} · ${useQty} ${item.unit}/service</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--fm);font-size:.72rem;color:${typeColor}">−${unitsUsed.toFixed(isPartial?1:0)} ${item.unit}</div>
+        <div style="font-size:.6rem;color:var(--tm)">→ ${remainAfter.toFixed(isPartial?1:0)} remaining</div>
+      </div>
+      <div style="text-align:right;min-width:60px">
+        <div style="font-size:.72rem;color:var(--ok)">$${lineCost.toFixed(3)}</div>
+        <div style="font-size:.58rem;color:var(--tm)">COGS</div>
+      </div>
+      ${willLowStock ? '<div style="font-size:.58rem;color:var(--err);white-space:nowrap">⚠ Low</div>' : '<div style="width:30px"></div>'}
+    </div>`;
+  }).filter(Boolean).join('');
+  const totalCog = svc.cog * qty;
+  result.innerHTML = `<div style="margin-bottom:.5rem;font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ts)">Simulating ${qty}× ${svc.name}</div>${rows}<div style="display:flex;justify-content:space-between;margin-top:.65rem;padding-top:.65rem;border-top:1px solid var(--bg-);font-size:.78rem"><span style="color:var(--ts)">Total COGS for ${qty} service(s)</span><span style="color:var(--ok);font-family:var(--fm)">$${totalCog.toFixed(4)}</span></div>`;
+}
+
+function renderCostPerUse(){
+  document.getElementById('costPerUseList').innerHTML=INV_ITEMS.sort((a,b)=>a.name.localeCompare(b.name)).map(item=>{
+    const landed=getLandedPerUnit(item);const cpu=getCostPerUse(item);
+    const isPartial=item.dt==='partial';const uses=isPartial?item.cv/item.up:1;
+    const usedIn=SERVICES_FULL.filter(s=>s.recipe[item.name]!==undefined);
+    return`<div class="cost-card" onclick="showItemDetail('${item.id}')">
+      <div class="cc-header">
+        <div><div class="cc-name">${item.name}</div><div class="cc-cat">${item.cat} · ${item.unit}</div></div>
+        <div class="cc-price"><div class="cc-sell">$${cpu.toFixed(4)}</div><div class="cc-cost">per ${isPartial?item.up+' '+item.unit:'whole unit'}</div></div>
+      </div>
+      <div class="cc-breakdown">
+        <div class="ccd-item"><div class="ccd-val">$${landed.toFixed(4)}</div><div class="ccd-lbl">Landed/Unit</div></div>
+        <div class="ccd-item"><div class="ccd-val">${item.cv} ${item.unit}</div><div class="ccd-lbl">Container</div></div>
+        <div class="ccd-item"><div class="ccd-val">${isPartial?uses.toFixed(1):'1'}</div><div class="ccd-lbl">Uses/Container</div></div>
+        <div class="ccd-item"><div class="ccd-val" style="color:${item.qty<=item.min?'var(--err)':'var(--ok)'}">${item.qty} ${item.unit}</div><div class="ccd-lbl">On Hand</div></div>
+      </div>
+      ${usedIn.length?`<div style="font-size:.62rem;color:var(--tm)">Used in: ${usedIn.map(s=>s.name).join(' · ')}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+/* ── SERVICE MARGINS VIEW ── */
+function renderServiceMargins(){
+  document.getElementById('serviceMarginsList').innerHTML=SERVICES_FULL.map(svc=>{
+    const comm=svc.price*svc.commission;const margin=svc.price-svc.cog-comm;const marginPct=(margin/svc.price*100).toFixed(1);
+    const mColor=marginPct>=50?'var(--ok)':marginPct>=35?'var(--gold)':'var(--err)';
+    const recipeRows=Object.entries(svc.recipe).map(([n,qty])=>{
+      const item=INV_ITEMS.find(i=>i.name===n);const cpu=item?getCostPerUse(item):0;const lineCost=cpu*qty;
+      const isPartial=item&&item.dt==='partial';
+      return`<div class="recipe-row">
+        <div class="rr-name">${n}</div>
+        <div class="rr-qty">${qty} ${item?item.unit:''}</div>
+        <div class="rr-cost">$${lineCost.toFixed(4)}</div>
+        <div class="rr-deduct ${isPartial?'partial':'whole'}">${isPartial?'Partial':'Whole'}</div>
+      </div>`;
+    }).join('');
+    return`<div class="svc-margin-card">
+      <div class="smc-top">
+        <div><div class="smc-name">${svc.name}</div></div>
+        <div><div class="smc-price">$${svc.price}</div><div class="smc-price-lbl">Service Price</div></div>
+      </div>
+      <div class="waterfall">
+        <div class="wf-row"><div class="wf-label">Service Price</div><div class="wf-amount">$${svc.price.toFixed(2)}</div><div class="wf-bar-wrap"><div class="wf-bar"><div class="wf-fill" style="width:100%;background:var(--tp)"></div></div></div></div>
+        <div class="wf-row"><div class="wf-label">COGS (ingredients at landed cost)</div><div class="wf-amount minus">−$${svc.cog.toFixed(2)}</div><div class="wf-bar-wrap"><div class="wf-bar"><div class="wf-fill" style="width:${(svc.cog/svc.price*100).toFixed(1)}%;background:var(--err)"></div></div></div></div>
+        <div class="wf-row"><div class="wf-label">Student Commission (${(svc.commission*100).toFixed(0)}%)</div><div class="wf-amount minus">−$${comm.toFixed(2)}</div><div class="wf-bar-wrap"><div class="wf-bar"><div class="wf-fill" style="width:${(comm/svc.price*100).toFixed(1)}%;background:var(--amber)"></div></div></div></div>
+        <div class="wf-row net"><div class="wf-label" style="color:var(--ok)">Clinic Net Margin</div><div class="wf-amount result">$${margin.toFixed(2)}</div><div class="wf-bar-wrap"><div class="wf-bar"><div class="wf-fill" style="width:${marginPct}%;background:${mColor}"></div></div></div></div>
+      </div>
+      <div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--b)">
+        <div style="font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ts);margin-bottom:.55rem">Ingredient Breakdown</div>
+        ${recipeRows}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── RETAIL PRICING VIEW ── */
+function renderRetailPricing(){
+  document.getElementById('retailPricingTbody').innerHTML=RETAIL_PRODUCTS.map(p=>{
+    const margin=p.retail-p.landed;const marginPct=((margin/p.retail)*100).toFixed(1);
+    const stuMargin=p.studentPrice-p.landed;const stuMarginPct=((stuMargin/p.studentPrice)*100).toFixed(1);
+    const mCls=marginPct>=60?'high':marginPct>=40?'mid':'low';
+    return`<tr>
+      <td class="bold">${p.name}</td>
+      <td class="mono">$${p.landed.toFixed(2)}</td>
+      <td class="mono">${p.markup.toFixed(2)}×</td>
+      <td class="gold">$${p.retail.toFixed(2)}</td>
+      <td class="mono">$${p.studentPrice.toFixed(2)}</td>
+      <td class="ok">$${margin.toFixed(2)}</td>
+      <td><span class="mbadge ${mCls}">${marginPct}%</span></td>
+      <td><button style="font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;padding:.26rem .55rem;border:1px solid var(--b);background:none;color:var(--ts);cursor:pointer;transition:all .18s" onmouseover="this.style.borderColor='var(--bg-)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--b)';this.style.color='var(--ts)'" onclick="editRetailPrice('${p.id}')">Edit</button></td>
+    </tr>`;
+  }).join('');
+}
+function editRetailPrice(id){const p=RETAIL_PRODUCTS.find(x=>x.id===id);if(!p)return;const n=prompt(`Edit retail price for ${p.name}.\nCurrent: $${p.retail}\nEnter new retail price:`);if(!n)return;const v=parseFloat(n);if(isNaN(v)||v<p.landed){showToast('Price must be greater than landed cost ($'+p.landed+').','error');return;}p.retail=v;p.markup=v/p.landed;renderRetailPricing();showToast(`${p.name} updated to $${v.toFixed(2)}.`,'success');}
+
+/* ── ADD ITEM MODAL ── */
+/* ── CONTAINER TRACKER ── */
+function renderContainerTracker(){
+  document.getElementById('containerGrid').innerHTML = INV_ITEMS.map(item => {
+    const landed = getLandedPerUnit(item);
+    const cpu = getCostPerUse(item);
+    const isPartial = item.dt === 'partial';
+    // Simulate current "open container" state
+    // In production this would be the actual running qty within the open container
+    const openContainerPct = isPartial
+      ? Math.max(5, (item.qty % item.cv) / item.cv * 100) || 100
+      : (item.qty > 0 ? 100 : 0);
+    const minPct = (item.min / Math.max(item.ro, item.min * 3)) * 100;
+    const fillColor = openContainerPct < 20 ? 'var(--err)' : openContainerPct < 40 ? 'var(--amber)' : 'var(--ok)';
+    const remainInContainer = isPartial
+      ? ((item.qty % item.cv) || (item.qty > 0 ? item.cv : 0)).toFixed(1)
+      : item.qty;
+    const usesLeft = isPartial
+      ? Math.floor(remainInContainer / item.up)
+      : item.qty;
+    const containersOnHand = isPartial
+      ? Math.floor(item.qty / item.cv)
+      : item.qty;
+    const usedIn = SERVICES_FULL.filter(s => s.recipe[item.name] !== undefined).map(s => s.name);
+    const typeTag = isPartial ? 'ct-partial' : 'ct-whole';
+    const typeLbl = isPartial ? `Partial — ${item.up} ${item.unit}/use` : 'Whole Unit';
+    return `<div class="container-card" onclick="showItemDetail('${item.id}')">
+      <div class="cc-top">
+        <div><div class="cc-nm">${item.name}</div><div class="cc-cat-tag">${item.cat}</div></div>
+        <span class="cc-type-badge ${typeTag}">${isPartial ? 'Partial' : 'Whole'}</span>
+      </div>
+      <!-- Visual container fill -->
+      <div class="container-visual">
+        <div class="cv-fill" style="height:${openContainerPct}%;background:${fillColor};opacity:.35"></div>
+        <div class="cv-label" style="color:${fillColor}">${remainInContainer} ${item.unit}</div>
+        <div class="cv-marker" style="bottom:${Math.min(35,minPct)}%">
+          <span class="cv-marker-lbl">min</span>
+        </div>
+      </div>
+      <!-- Stats strip -->
+      <div class="cc-stats">
+        <div class="ccs-cell"><div class="ccs-val">${containersOnHand}</div><div class="ccs-lbl">Containers</div></div>
+        <div class="ccs-cell"><div class="ccs-val" style="color:var(--gold)">${usesLeft}</div><div class="ccs-lbl">Uses Left</div></div>
+        <div class="ccs-cell"><div class="ccs-val" style="color:var(--ok)">$${cpu.toFixed(3)}</div><div class="ccs-lbl">$/Use</div></div>
+      </div>
+      <div style="font-size:.62rem;color:var(--tm);margin-bottom:.5rem">${typeLbl}</div>
+      ${usedIn.length ? `<div class="cc-used-in">Used in: ${usedIn.slice(0,3).join(' · ')}${usedIn.length > 3 ? ' +' + (usedIn.length - 3) : ''}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function openAddItemModal(){
+  document.querySelectorAll('#addItemModal input').forEach(i=>i.value='');
+  openModal('addItemModal');
+}
+function saveNewItem(){
+  const name=document.getElementById('ai-name').value.trim();if(!name){showToast('Enter an item name.','warn');return;}
+  const item={
+    id:'i'+Date.now(), name, cat:document.getElementById('ai-cat').value,
+    qty:parseFloat(document.getElementById('ai-stock').value)||0,
+    unit:document.getElementById('ai-unit').value,
+    cv:parseFloat(document.getElementById('ai-volume').value)||1,
+    up:parseFloat(document.getElementById('ai-useper').value)||1,
+    dt:document.getElementById('ai-deduct').value,
+    inv:parseFloat(document.getElementById('ai-invoice').value)||0,
+    cq:parseFloat(document.getElementById('ai-caseqty').value)||1,
+    sh:parseFloat(document.getElementById('ai-ship').value)||0,
+    du:0, wst:parseFloat(document.getElementById('ai-waste').value)||0,
+    min:parseFloat(document.getElementById('ai-minstock').value)||1, ro:10
+  };
+  INV_ITEMS.push(item);closeModal('addItemModal');renderStockTable();renderStockStats();showToast(`${name} added to inventory.`,'success');
+}
+
+/* ── MODAL / UTILS ── */
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function showToast(msg,type='success'){const tc=document.getElementById('toastC');const t=document.createElement('div');t.className=`toast ${type}`;t.innerHTML=`<span>${{success:'✓',warn:'◈',error:'✕'}[type]}</span>${msg}`;tc.appendChild(t);setTimeout(()=>{t.classList.add('removing');setTimeout(()=>t.remove(),250);},3200);}
+
+/* ── INIT ── */
+
+
+/* ════════════════════════════════════════════════════════
+   KPI DASHBOARD
+════════════════════════════════════════════════════════ */
+function renderKPI(){
+  // Stats strip
+  const totalVal=INV_ITEMS.reduce((a,i)=>a+getLandedPerUnit(i)*i.qty,0);
+  const lowCount=INV_ITEMS.filter(i=>i.qty<=i.min).length;
+  const wasteTotal=WASTE_LOG.reduce((a,w)=>a+w.cost,0);
+  const expCount=INV_ITEMS.filter(i=>i.expiryDate&&new Date(i.expiryDate)<new Date(Date.now()+30*86400000)).length;
+  const activeExp=EXPERIMENTS.filter(e=>e.status==='active').length;
+  const avgCOGS=SERVICES_FULL.reduce((a,s)=>a+s.cog,0)/SERVICES_FULL.length;
+  document.getElementById('kpiStats').innerHTML=[
+    ['Inventory Value','$'+totalVal.toFixed(0),'gold'],
+    ['Low Stock Alerts',lowCount,'err'],
+    ['Active Experiments',activeExp,'gold'],
+    ['Waste Cost (MTD)','$'+wasteTotal.toFixed(2),'err'],
+    ['Expiring in 30d',expCount,'warn'],
+    ['Avg COGS/Service','$'+avgCOGS.toFixed(2),''],
+  ].map(([l,v,c])=>`<div class="sc"><div class="sc-l">${l}</div><div class="sc-v ${c}">${v}</div></div>`).join('');
+
+  // Top usage rate
+  const usageRates=INV_ITEMS.map(i=>{
+    const usedInSvcs=SERVICES_FULL.filter(s=>s.recipe[i.name]!==undefined).length;
+    const weeklyUse=usedInSvcs*12*(i.up||1)/(i.dt==='whole'?1:1);
+    return {name:i.name,unit:i.unit,weekly:weeklyUse,dt:i.dt};
+  }).sort((a,b)=>b.weekly-a.weekly).slice(0,8);
+  const maxU=usageRates[0]?.weekly||1;
+  document.getElementById('kpiUsageChart').innerHTML=usageRates.map(r=>{
+    const pct=(r.weekly/maxU*100).toFixed(1);
+    return`<div style="margin-bottom:.65rem">
+      <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--ts);margin-bottom:.28rem"><span>${r.name}</span><span style="font-family:var(--fm);color:var(--tp)">${r.weekly.toFixed(1)} ${r.unit}/wk</span></div>
+      <div style="height:6px;background:var(--b);border-radius:3px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${r.dt==='partial'?'var(--blue)':'var(--gold)'};border-radius:3px"></div></div>
+    </div>`;
+  }).join('');
+
+  // Stock health donut (simulated)
+  const ok=INV_ITEMS.filter(i=>i.qty>i.min*1.5).length;
+  const warn=INV_ITEMS.filter(i=>i.qty>i.min&&i.qty<=i.min*1.5).length;
+  const low=INV_ITEMS.filter(i=>i.qty<=i.min&&i.qty>i.min*.5).length;
+  const crit=INV_ITEMS.filter(i=>i.qty<=i.min*.5).length;
+  const total=INV_ITEMS.length;
+  document.getElementById('kpiStockHealth').innerHTML=`
+    <div style="display:flex;gap:.5rem;flex-direction:column">
+      ${[['Healthy',ok,'var(--ok)'],['Monitor',warn,'var(--amber)'],['Low Stock',low,'var(--err)'],['Critical',crit,'#ff4444']].map(([l,n,c])=>`
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--ts);margin-bottom:.25rem"><span>${l}</span><span style="font-family:var(--fm);color:var(--tp)">${n} items (${(n/total*100).toFixed(0)}%)</span></div>
+            <div style="height:8px;background:var(--b);border-radius:4px;overflow:hidden"><div style="height:100%;width:${(n/total*100).toFixed(1)}%;background:${c};border-radius:4px"></div></div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+
+  // COGS per service
+  document.getElementById('kpiCogsTable').innerHTML=SERVICES_FULL.map(s=>{
+    const margin=((s.price-s.cog-s.price*s.commission)/s.price*100).toFixed(1);
+    const mCls=margin>=50?'ok':margin>=35?'warn':'err';
+    return`<div style="display:flex;align-items:center;gap:.65rem;padding:.5rem 0;border-bottom:1px solid var(--b)">
+      <div style="flex:1"><div style="font-size:.74rem;color:var(--ts)">${s.name}</div></div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-family:var(--fm);font-size:.7rem;color:var(--err)">COGS $${s.cog.toFixed(2)}</div>
+        <div style="font-family:var(--fm);font-size:.62rem;color:var(--${mCls})">${margin}% margin</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Waste KPI
+  const reasonTotals={};
+  WASTE_LOG.forEach(w=>{reasonTotals[w.reason]=(reasonTotals[w.reason]||0)+w.cost;});
+  document.getElementById('kpiWaste').innerHTML=`
+    <div style="font-size:.72rem;color:var(--ts);margin-bottom:.65rem">Month-to-date writeoffs: <strong style="color:var(--err)">$${wasteTotal.toFixed(2)}</strong> across ${WASTE_LOG.length} events</div>
+    ${Object.entries(reasonTotals).slice(0,5).map(([r,c])=>`<div style="display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid var(--b);font-size:.72rem"><span style="color:var(--ts)">${r}</span><span style="font-family:var(--fm);font-size:.7rem;color:var(--err)">$${c.toFixed(2)}</span></div>`).join('')||'<div style="font-size:.72rem;color:var(--tm)">No waste recorded this month.</div>'}`;
+}
+
+/* ════════════════════════════════════════════════════════
+   USAGE EXPERIMENTS
+════════════════════════════════════════════════════════ */
+let EXPERIMENTS=[
+  {id:'exp1',itemId:'i07',itemName:'Gel Color',status:'active',  startDate:'2026-03-10',wtBefore:14.82,svcsPW:12,notes:'Full set gel color only — 5-day run',svcsActual:null,wtAfter:null},
+  {id:'exp2',itemId:'i08',itemName:'Gel Top Coat',status:'active',startDate:'2026-03-15',wtBefore:13.95,svcsPW:18,notes:'Top coat application both mani+pedi',svcsActual:null,wtAfter:null},
+  {id:'exp3',itemId:'i06',itemName:'Gel Base Coat',status:'active',startDate:'2026-03-18',wtBefore:14.10,svcsPW:15,notes:'All gel services',svcsActual:null,wtAfter:null},
+  {id:'exp4',itemId:'i07',itemName:'Gel Color',status:'complete',startDate:'2026-02-20',endDate:'2026-03-05',wtBefore:15.00,wtAfter:7.20,svcsPW:12,svcsActual:48,usePer:0.163,notes:'Color application — established baseline'},
+];
+let activeExpId=null;
+
+function openNewExpModal(){
+  document.getElementById('exp-item').innerHTML=INV_ITEMS.filter(i=>i.dt==='whole').map(i=>`<option value="${i.id}">${i.name}</option>`).join('');
+  ['exp-start','exp-wt-before','exp-svcs-week','exp-notes'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=id==='exp-start'?'2026-03-24':'';});
+  openModal('newExpModal');
+}
+function startExperiment(){
+  const itemId=document.getElementById('exp-item').value;
+  const item=INV_ITEMS.find(i=>i.id===itemId);if(!item)return;
+  const wtBefore=parseFloat(document.getElementById('exp-wt-before').value)||0;
+  const svcsPW=parseFloat(document.getElementById('exp-svcs-week').value)||10;
+  const notes=document.getElementById('exp-notes').value;
+  if(!wtBefore){showToast('Enter start weight.','warn');return;}
+  const exp={id:'exp'+Date.now(),itemId,itemName:item.name,status:'active',startDate:'2026-03-24',wtBefore,svcsPW,notes,svcsActual:null,wtAfter:null};
+  EXPERIMENTS.push(exp);
+  closeModal('newExpModal');renderExperiments();
+  showToast(`Experiment started — ${item.name}. Weigh after your target services.`,'success');
+  document.getElementById('expBadge').textContent=EXPERIMENTS.filter(e=>e.status==='active').length;
+}
+function openCompleteExpModal(id){
+  const exp=EXPERIMENTS.find(e=>e.id===id);if(!exp)return;
+  activeExpId=id;
+  document.getElementById('completeExpSummary').innerHTML=`<strong style="color:var(--tp)">${exp.itemName}</strong> · Started ${exp.startDate}<br>Start weight: <strong style="color:var(--gold)">${exp.wtBefore}g</strong> · Estimated ~${exp.svcsPW} svcs/week`;
+  ['exp-wt-after','exp-svcs-actual'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('expResultCalc').style.display='none';
+  document.getElementById('applyExpBtn').disabled=true;
+  openModal('completeExpModal');
+}
+function calcExpResult(){
+  if(!activeExpId)return;
+  const exp=EXPERIMENTS.find(e=>e.id===activeExpId);if(!exp)return;
+  const wtAfter=parseFloat(document.getElementById('exp-wt-after').value)||0;
+  const svcs=parseFloat(document.getElementById('exp-svcs-actual').value)||0;
+  if(!wtAfter||!svcs){document.getElementById('expResultCalc').style.display='none';return;}
+  const used=exp.wtBefore-wtAfter;
+  if(used<=0){document.getElementById('expResultCalc').innerHTML='<div style="color:var(--err)">End weight must be less than start weight.</div>';document.getElementById('expResultCalc').style.display='block';document.getElementById('applyExpBtn').disabled=true;return;}
+  const usePer=(used/svcs);
+  const item=INV_ITEMS.find(i=>i.id===exp.itemId);
+  const landed=item?getLandedPerUnit(item):0;
+  const cpu=landed/(item?.cv||15)*usePer;
+  document.getElementById('expResultCalc').style.display='block';
+  document.getElementById('expResultCalc').innerHTML=`
+    <div style="font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ts);margin-bottom:.65rem">Experiment Result</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.65rem;text-align:center;margin-bottom:.75rem">
+      <div style="background:var(--bg3);border:1px solid var(--b);padding:.7rem"><div style="font-family:var(--fm);font-size:.88rem;color:var(--tp)">${used.toFixed(2)}g</div><div style="font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.1rem">Total Used</div></div>
+      <div style="background:var(--bg3);border:1px solid var(--b);padding:.7rem"><div style="font-family:var(--fd);font-size:.95rem;color:var(--gold)">${usePer.toFixed(3)}g</div><div style="font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.1rem">Per Service</div></div>
+      <div style="background:var(--bg3);border:1px solid var(--bg-);padding:.7rem"><div style="font-family:var(--fd);font-size:.95rem;color:var(--ok)">$${cpu.toFixed(4)}</div><div style="font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.1rem">Cost/Use</div></div>
+    </div>
+    ${item&&Math.abs(usePer-(item.up||1))>0.05?`<div style="font-size:.72rem;color:var(--gold);background:var(--gold3);border:1px solid var(--bg-);padding:.55rem .75rem">⚠ This differs from current setting (${(item.up||1)}g/use). Applying will update item deduction and cost calculations.</div>`:''}`;
+  document.getElementById('applyExpBtn').disabled=false;
+  document.getElementById('applyExpBtn').dataset.usePer=usePer;
+}
+function applyExperiment(){
+  if(!activeExpId)return;
+  const exp=EXPERIMENTS.find(e=>e.id===activeExpId);if(!exp)return;
+  const btn=document.getElementById('applyExpBtn');
+  const usePer=parseFloat(btn.dataset.usePer)||0;if(!usePer)return;
+  const item=INV_ITEMS.find(i=>i.id===exp.itemId);
+  if(item){item.up=parseFloat(usePer.toFixed(3));item.dt='partial';}// update to fractional gram tracking
+  exp.status='complete';exp.endDate='2026-03-24';
+  exp.wtAfter=parseFloat(document.getElementById('exp-wt-after').value);
+  exp.svcsActual=parseFloat(document.getElementById('exp-svcs-actual').value);
+  exp.usePer=parseFloat(usePer.toFixed(3));
+  closeModal('completeExpModal');renderExperiments();renderStockTable();renderStockStats();
+  document.getElementById('expBadge').textContent=EXPERIMENTS.filter(e=>e.status==='active').length;
+  showToast(`${exp.itemName} updated — ${usePer.toFixed(3)}g per service from experiment.`,'success');
+}
+function renderExperiments(){
+  const active=EXPERIMENTS.filter(e=>e.status==='active');
+  const done=EXPERIMENTS.filter(e=>e.status==='complete');
+  document.getElementById('activeExpCount').textContent=active.length+' running';
+  document.getElementById('activeExperiments').innerHTML=active.length?active.map(exp=>{
+    const item=INV_ITEMS.find(i=>i.id===exp.itemId);const days=Math.floor((Date.now()-new Date(exp.startDate))/(86400000));
+    const estSvcs=Math.round(days/7*exp.svcsPW);
+    return`<div style="border-bottom:1px solid var(--b);padding:1rem 1.1rem">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.65rem;flex-wrap:wrap;gap:.5rem">
+        <div><div style="font-size:.82rem;color:var(--tp);margin-bottom:.12rem">${exp.itemName}</div><div style="font-size:.62rem;color:var(--tm)">Started ${exp.startDate} · Day ${days} · ~${estSvcs} services elapsed</div></div>
+        <button style="font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;padding:.3rem .75rem;border:1px solid var(--bg-);color:var(--gold);background:none;cursor:pointer;transition:all .18s;white-space:nowrap" onclick="openCompleteExpModal('${exp.id}')">Complete →</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;font-size:.68rem">
+        <div style="background:var(--bg4);border:1px solid var(--b);padding:.5rem .65rem"><div style="color:var(--tm);font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.15rem">Start Wt</div><div style="font-family:var(--fm);color:var(--tp)">${exp.wtBefore}g</div></div>
+        <div style="background:var(--bg4);border:1px solid var(--b);padding:.5rem .65rem"><div style="color:var(--tm);font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.15rem">Current Est.</div><div style="font-family:var(--fm);color:var(--gold)">${exp.svcsPW} svcs/wk</div></div>
+        <div style="background:var(--bg4);border:1px solid var(--b);padding:.5rem .65rem"><div style="color:var(--tm);font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.15rem">Current usePer</div><div style="font-family:var(--fm);color:var(--ts)">${item?item.up:'-'}g</div></div>
+      </div>
+      ${exp.notes?`<div style="font-size:.64rem;color:var(--tm);margin-top:.5rem">${exp.notes}</div>`:''}
+    </div>`;
+  }).join(''):'<div style="padding:2rem;text-align:center;font-size:.74rem;color:var(--tm)">No active experiments. Start one to calibrate a product.</div>';
+  document.getElementById('completedExperiments').innerHTML=done.length?done.map(exp=>`
+    <div style="border-bottom:1px solid var(--b);padding:.85rem 1.1rem;display:flex;align-items:center;gap:.75rem">
+      <div style="flex:1"><div style="font-size:.78rem;color:var(--tp)">${exp.itemName}</div><div style="font-size:.62rem;color:var(--tm)">${exp.startDate} → ${exp.endDate||'—'} · ${exp.svcsActual} services</div></div>
+      <div style="text-align:right;flex-shrink:0"><div style="font-family:var(--fm);font-size:.74rem;color:var(--ok)">${exp.usePer}g/use</div><div style="font-size:.58rem;color:var(--tm)">applied ✓</div></div>
+    </div>`).join(''):'<div style="padding:1.5rem;text-align:center;font-size:.72rem;color:var(--tm)">No completed experiments yet.</div>';
+}
+
+/* ════════════════════════════════════════════════════════
+   WASTE & EXPIRY
+════════════════════════════════════════════════════════ */
+let WASTE_LOG=[
+  {id:'w1',date:'2026-03-23',itemId:'i09',itemName:'Slip Solution',qty:30,unit:'ml',reason:'spilled',cost:0.90,reporter:'Maya Okonkwo',notes:'Knocked off station during service'},
+  {id:'w2',date:'2026-03-21',itemId:'i07',itemName:'Gel Color',qty:1,unit:'bottle',reason:'contaminated',cost:6.00,reporter:'Instructor (self-report)',notes:'Cross-contamination — disposed'},
+  {id:'w3',date:'2026-03-18',itemId:'i05',itemName:'Nail Polish',qty:1,unit:'bottle',reason:'expired',cost:2.00,reporter:'Instructor (self-report)',notes:'Thickened beyond use — expired'},
+  {id:'w4',date:'2026-03-15',itemId:'i13',itemName:'Foot Soak Salts',qty:50,unit:'g',reason:'overuse',cost:0.50,reporter:'Jordyn Rivera',notes:'Over-poured — approx 50g excess'},
+];
+
+function renderWaste(){
+  const totalCost=WASTE_LOG.reduce((a,w)=>a+w.cost,0);
+  const totalEvents=WASTE_LOG.length;
+  const byReason={};WASTE_LOG.forEach(w=>{byReason[w.reason]=(byReason[w.reason]||0)+w.cost;});
+  const topReason=Object.entries(byReason).sort((a,b)=>b[1]-a[1])[0];
+  // Stats
+  document.getElementById('wasteStats').innerHTML=[
+    ['Waste Events (MTD)',totalEvents,''],
+    ['Total Cost Written Off','$'+totalCost.toFixed(2),'err'],
+    ['Top Cause',topReason?topReason[0]:'—','warn'],
+    ['Expiring Items (30d)',INV_ITEMS.filter(i=>i.expiryDate&&new Date(i.expiryDate)<new Date(Date.now()+30*86400000)).length,'warn'],
+  ].map(([l,v,c])=>`<div class="sc"><div class="sc-l">${l}</div><div class="sc-v ${c}">${v}</div></div>`).join('');
+  // Log table
+  document.getElementById('wasteTbody').innerHTML=WASTE_LOG.map(w=>`<tr>
+    <td style="font-family:var(--fm);font-size:.65rem;color:var(--tm)">${w.date}</td>
+    <td style="font-size:.76rem;color:var(--tp)">${w.itemName}</td>
+    <td style="font-family:var(--fm);font-size:.7rem">${w.qty} ${w.unit}</td>
+    <td><span style="font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;padding:.16rem .45rem;border:1px solid var(--b);color:var(--amber)">${w.reason}</span></td>
+    <td style="font-family:var(--fm);font-size:.7rem;color:var(--err)">$${w.cost.toFixed(2)}</td>
+    <td style="font-size:.68rem;color:var(--ts)">${w.reporter}</td>
+  </tr>`).join('');
+  // Expiring soon
+  const expiring=INV_ITEMS.filter(i=>i.expiryDate).sort((a,b)=>new Date(a.expiryDate)-new Date(b.expiryDate)).slice(0,5);
+  document.getElementById('expiringSoon').innerHTML=expiring.length?expiring.map(i=>{
+    const daysLeft=Math.ceil((new Date(i.expiryDate)-Date.now())/86400000);
+    const c=daysLeft<7?'var(--err)':daysLeft<30?'var(--amber)':'var(--ts)';
+    return`<div style="display:flex;align-items:center;gap:.75rem;padding:.65rem 1.1rem;border-bottom:1px solid var(--b)">
+      <div style="flex:1"><div style="font-size:.74rem;color:var(--tp)">${i.name}</div><div style="font-size:.62rem;color:var(--tm)">${i.qty} ${i.unit} remaining</div></div>
+      <div style="text-align:right;flex-shrink:0"><div style="font-family:var(--fm);font-size:.7rem;color:${c}">${daysLeft}d</div><div style="font-size:.56rem;color:var(--tm)">${i.expiryDate}</div></div>
+    </div>`;
+  }).join(''):'<div style="padding:1.25rem;text-align:center;font-size:.72rem;color:var(--tm)">No expiry dates set. Add them when receiving orders.</div>';
+  // By category
+  const catTotals={};WASTE_LOG.forEach(w=>{const item=INV_ITEMS.find(i=>i.id===w.itemId);const cat=item?item.cat:'Other';catTotals[cat]=(catTotals[cat]||0)+w.cost;});
+  const maxCat=Math.max(...Object.values(catTotals));
+  document.getElementById('wasteByCategory').innerHTML=Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`
+    <div style="margin-bottom:.6rem"><div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--ts);margin-bottom:.25rem"><span>${c}</span><span style="font-family:var(--fm);color:var(--err)">$${v.toFixed(2)}</span></div><div style="height:5px;background:var(--b);border-radius:3px;overflow:hidden"><div style="height:100%;width:${(v/maxCat*100).toFixed(1)}%;background:var(--err);border-radius:3px"></div></div></div>`
+  ).join('');
+}
+function openWasteModal(){
+  document.getElementById('waste-item').innerHTML=INV_ITEMS.map(i=>`<option value="${i.id}">${i.name} (${i.qty} ${i.unit} on hand)</option>`).join('');
+  document.getElementById('waste-qty').value='';document.getElementById('waste-notes').value='';
+  document.getElementById('wasteCostCalc').style.display='none';
+  openModal('wasteModal');
+}
+function openExpiredModal(){
+  const expired=INV_ITEMS.filter(i=>i.expiryDate&&new Date(i.expiryDate)<new Date());
+  if(!expired.length){showToast('No expired items on record.','warn');return;}
+  expired.forEach(i=>{WASTE_LOG.push({id:'w'+Date.now(),date:new Date().toISOString().slice(0,10),itemId:i.id,itemName:i.name,qty:i.qty,unit:i.unit,reason:'expired',cost:getLandedPerUnit(i)*i.qty,reporter:'Instructor (self-report)',notes:'Auto-logged: expired product writeoff'});i.qty=0;});
+  renderWaste();renderStockStats();renderStockTable();
+  showToast(`${expired.length} expired items written off and zeroed.`,'success');
+}
+function calcWasteCost(){
+  const itemId=document.getElementById('waste-item').value;
+  const qty=parseFloat(document.getElementById('waste-qty').value)||0;
+  const item=INV_ITEMS.find(i=>i.id===itemId);if(!item||!qty){document.getElementById('wasteCostCalc').style.display='none';return;}
+  const cpu=getCostPerUse(item);
+  const landed=getLandedPerUnit(item);
+  const costEst=item.dt==='partial'?cpu*qty:landed*qty;
+  document.getElementById('wasteCostCalc').style.display='block';
+  document.getElementById('wasteCostCalc').innerHTML=`Cost at landed price: <strong style="color:var(--err)">$${costEst.toFixed(4)}</strong> · <span style="color:var(--tm)">${item.dt==='partial'?`${qty} ${item.unit} at $${cpu.toFixed(4)}/${item.unit}`:`${qty} whole unit(s) at $${landed.toFixed(4)}/unit`}</span>`;
+}
+function logWaste(){
+  const itemId=document.getElementById('waste-item').value;
+  const qty=parseFloat(document.getElementById('waste-qty').value)||0;
+  const reason=document.getElementById('waste-reason').value;
+  const reporter=document.getElementById('waste-reporter').value;
+  const notes=document.getElementById('waste-notes').value;
+  if(!itemId||!qty){showToast('Select an item and enter a quantity.','warn');return;}
+  const item=INV_ITEMS.find(i=>i.id===itemId);if(!item)return;
+  const cpu=getCostPerUse(item);const landed=getLandedPerUnit(item);
+  const cost=item.dt==='partial'?cpu*qty:landed*qty;
+  item.qty=Math.max(0,item.qty-qty);
+  WASTE_LOG.unshift({id:'w'+Date.now(),date:new Date().toISOString().slice(0,10),itemId,itemName:item.name,qty,unit:item.unit,reason,cost,reporter,notes});
+  closeModal('wasteModal');renderWaste();renderStockStats();renderStockTable();
+  document.getElementById('wasteBadge').textContent=WASTE_LOG.length;
+  showToast(`Waste logged — ${item.name} · $${cost.toFixed(2)} written off.`,'success');
+}
+
+/* ── PATCH showView for new views ── */
+(function(){
+  const orig=showView;
+  window.showView=function(name,el){
+    orig(name,el);
+    if(name==='kpi')renderKPI();
+    if(name==='experiments')renderExperiments();
+    if(name==='waste')renderWaste();
+  };
+})();
+
+document.addEventListener('DOMContentLoaded',()=>{
+  // Populate landed cost item selector
+  document.getElementById('lc-item').innerHTML='<option value="">— Select item to pre-fill —</option>'+INV_ITEMS.map(i=>`<option value="${i.id}">${i.name}</option>`).join('');
+  renderStockStats();renderStockTable();
+  addReceiveLine();
+  initDeductSim();
+});
+</script>
+</body>
+</html>

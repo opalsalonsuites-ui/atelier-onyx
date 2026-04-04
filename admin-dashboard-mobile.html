@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Admin — Atelier Onyx</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Mono:wght@300;400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   DESIGN SYSTEM
+═══════════════════════════════════════ */
+:root {
+  --bg-base:     #0E0C0A;
+  --bg-raised:   #151210;
+  --bg-surface:  #1C1916;
+  --bg-hover:    #221F1B;
+  --bg-active:   #2A2520;
+  --border:      rgba(255,255,255,0.07);
+  --border-gold: rgba(201,169,110,0.3);
+  --gold:        #C9A96E;
+  --gold-dim:    rgba(201,169,110,0.45);
+  --cream:       #F7F3EE;
+  --tp:          #EDE8E2;
+  --ts:          rgba(237,232,226,0.52);
+  --tm:          rgba(237,232,226,0.26);
+  --s-pending:   #8B9ED4; --s-pending-bg:   rgba(139,158,212,0.12);
+  --s-review:    #C9A96E; --s-review-bg:    rgba(201,169,110,0.12);
+  --s-short:     #84B8A4; --s-short-bg:     rgba(132,184,164,0.12);
+  --s-interview: #B8A4C9; --s-interview-bg: rgba(184,164,201,0.12);
+  --s-enrolled:  #84B89A; --s-enrolled-bg:  rgba(132,184,154,0.14);
+  --s-waitlist:  #C4A87A; --s-waitlist-bg:  rgba(196,168,122,0.12);
+  --s-declined:  #C48A7A; --s-declined-bg:  rgba(196,138,122,0.09);
+  --s-docs:      #D4A5C9; --s-docs-bg:      rgba(212,165,201,0.12);
+  --nav-w: 220px;
+  --topbar-h: 52px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:14px;-webkit-text-size-adjust:100%}
+body{background:var(--bg-base);color:var(--tp);font-family:'Jost',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.07);border-radius:2px}
+button{font-family:'Jost',sans-serif}
+a{text-decoration:none;color:inherit}
+
+/* ═══════════ LAYOUT ═══════════ */
+.shell{display:flex;min-height:100vh}
+
+/* ═══════════ SIDENAV ═══════════ */
+.sidenav{
+  width:var(--nav-w);flex-shrink:0;
+  background:var(--bg-raised);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;z-index:60;
+  transition:transform .3s cubic-bezier(.25,.46,.45,.94);
+  overflow-y:auto;overflow-x:hidden;
+}
+.sidenav-logo{padding:1.4rem 1.4rem .9rem;border-bottom:1px solid var(--border);flex-shrink:0}
+.logo-word{font-family:'Cormorant Garamond',serif;font-size:1.05rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cream);display:block}
+.logo-badge{font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-top:.2rem;display:block}
+.nav-section{padding:1rem .6rem .4rem}
+.nav-section-lbl{font-size:.52rem;letter-spacing:.28em;text-transform:uppercase;color:var(--tm);padding:.1rem .7rem .6rem;display:block}
+.nav-item{display:flex;align-items:center;gap:.7rem;padding:.62rem .75rem;border-radius:2px;cursor:pointer;transition:all .18s;color:var(--ts);font-size:.78rem;letter-spacing:.02em;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--bg-hover);color:var(--tp)}
+.nav-item.active{background:var(--bg-active);color:var(--cream)}
+.nav-item.active .ni{color:var(--gold)}
+.ni{font-size:.82rem;width:15px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--gold);color:var(--bg-base);font-size:.52rem;font-weight:500;padding:.12rem .38rem;border-radius:10px;font-family:'DM Mono',monospace;line-height:1.4}
+.nav-badge.red{background:var(--s-declined)}
+.sidenav-footer{margin-top:auto;padding:.9rem 1.4rem;border-top:1px solid var(--border);font-size:.68rem;color:var(--tm)}
+.sidenav-footer .admin-lbl{color:var(--ts);font-size:.72rem}
+
+/* ═══════════ MOBILE OVERLAY ═══════════ */
+.nav-overlay{display:none;position:fixed;inset:0;z-index:55;background:rgba(14,12,10,.65);backdrop-filter:blur(3px)}
+.nav-overlay.show{display:block}
+
+/* ═══════════ TOPBAR ═══════════ */
+.topbar{
+  height:var(--topbar-h);padding:0 1.4rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg-raised);position:sticky;top:0;z-index:40;gap:1rem;
+}
+.topbar-left{display:flex;align-items:center;gap:.75rem;min-width:0}
+.hamburger{display:none;background:none;border:none;cursor:pointer;flex-direction:column;gap:4px;padding:.3rem;flex-shrink:0}
+.hamburger span{display:block;width:18px;height:1px;background:var(--ts);transition:all .25s}
+.breadcrumb{font-size:.68rem;color:var(--tm);display:flex;align-items:center;gap:.35rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb .cur{color:var(--tp)}
+.topbar-right{display:flex;align-items:center;gap:.65rem;flex-shrink:0}
+.tb-btn{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;padding:.42rem .9rem;border:1px solid var(--border-gold);color:var(--gold);background:transparent;cursor:pointer;transition:all .2s;border-radius:1px;white-space:nowrap}
+.tb-btn:hover{background:rgba(201,169,110,.09)}
+.tb-btn.pri{background:var(--gold);color:var(--bg-base);border-color:var(--gold)}
+.tb-btn.pri:hover{background:#D4B87A}
+.sync-wrap{display:flex;align-items:center;gap:.35rem;font-size:.62rem;color:var(--tm)}
+.sync-dot{width:5px;height:5px;border-radius:50%;background:#84B89A;flex-shrink:0}
+
+/* ═══════════ MAIN ═══════════ */
+.main{margin-left:var(--nav-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.content{padding:1.5rem;flex:1}
+
+/* ═══════════ VIEWS ═══════════ */
+.view{display:none}
+.view.active{display:block;animation:vIn .22s ease}
+@keyframes vIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════ TYPE ═══════════ */
+.page-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.5rem,3vw,1.9rem);font-weight:400;color:var(--cream);line-height:1.1}
+.page-title em{color:var(--gold);font-style:italic}
+.section-lbl{font-size:.52rem;letter-spacing:.26em;text-transform:uppercase;color:var(--tm);display:block}
+.mono{font-family:'DM Mono',monospace}
+
+/* ═══════════ STAT CARDS ═══════════ */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);margin-bottom:1.5rem}
+.stat-card{background:var(--bg-surface);padding:1.1rem 1.25rem;transition:background .18s;cursor:default}
+.stat-card.click{cursor:pointer}
+.stat-card.click:hover{background:var(--bg-hover)}
+.stat-card.click:hover .stat-num{color:var(--gold)}
+.stat-lbl{font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;color:var(--tm);margin-bottom:.45rem}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--cream);line-height:1}
+.stat-delta{font-size:.62rem;color:var(--tm);margin-top:.22rem}
+.stat-delta.up{color:#84B89A}
+.stat-delta.warn{color:var(--gold)}
+
+/* ═══════════ TOOLBAR ═══════════ */
+.toolbar{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:.45rem;background:var(--bg-surface);border:1px solid var(--border);padding:.48rem .8rem;flex:1;min-width:180px;max-width:300px;transition:border-color .2s}
+.search-box:focus-within{border-color:var(--border-gold)}
+.search-box input{background:none;border:none;outline:none;font-family:'Jost',sans-serif;font-size:.78rem;font-weight:300;color:var(--tp);width:100%}
+.search-box input::placeholder{color:var(--tm)}
+.search-icon{font-size:.7rem;color:var(--tm)}
+.filter-group{display:flex;border:1px solid var(--border);overflow:hidden;flex-wrap:nowrap}
+.flt-btn{font-size:.58rem;letter-spacing:.13em;text-transform:uppercase;padding:.48rem .82rem;background:none;border:none;border-right:1px solid var(--border);color:var(--ts);cursor:pointer;transition:all .18s;white-space:nowrap}
+.flt-btn:last-child{border-right:none}
+.flt-btn:hover{background:var(--bg-hover);color:var(--tp)}
+.flt-btn.active{background:var(--bg-active);color:var(--cream)}
+.sort-sel{background:var(--bg-surface);border:1px solid var(--border);color:var(--ts);font-family:'Jost',sans-serif;font-size:.68rem;padding:.48rem 1.5rem .48rem .7rem;outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='rgba(237,232,226,0.25)'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .5rem center}
+.bulk-btn{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;padding:.42rem .85rem;border:1px solid var(--border);background:none;color:var(--ts);cursor:pointer;transition:all .2s;white-space:nowrap}
+.bulk-btn:hover{border-color:var(--border-gold);color:var(--gold)}
+.bulk-btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* ═══════════ TABLE ═══════════ */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.app-tbl{width:100%;border-collapse:collapse;min-width:700px}
+.app-tbl thead th{font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tm);padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--border);background:var(--bg-raised);white-space:nowrap}
+.app-tbl tbody tr{border-bottom:1px solid var(--border);transition:background .14s;cursor:pointer}
+.app-tbl tbody tr:hover{background:var(--bg-hover)}
+.app-tbl tbody tr.selected{background:var(--bg-active)}
+.app-tbl tbody tr.row-checked{background:rgba(201,169,110,.05)}
+.app-tbl td{padding:.82rem .9rem;font-size:.78rem;color:var(--ts);vertical-align:middle}
+.app-tbl td.pri{color:var(--tp);font-weight:400}
+.td-sub{font-size:.66rem;color:var(--tm);margin-top:.12rem}
+.td-id{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--tm)}
+.row-check{width:16px;height:16px;accent-color:var(--gold);cursor:pointer;flex-shrink:0}
+
+/* status pill */
+.spill{display:inline-flex;align-items:center;gap:.3rem;font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;padding:.22rem .6rem;border-radius:20px;white-space:nowrap;font-weight:400}
+.spill::before{content:'';width:4px;height:4px;border-radius:50%;background:currentColor;flex-shrink:0}
+.sp-pending  {color:var(--s-pending);  background:var(--s-pending-bg)}
+.sp-review   {color:var(--s-review);   background:var(--s-review-bg)}
+.sp-short    {color:var(--s-short);    background:var(--s-short-bg)}
+.sp-interview{color:var(--s-interview);background:var(--s-interview-bg)}
+.sp-enrolled {color:var(--s-enrolled); background:var(--s-enrolled-bg)}
+.sp-waitlist {color:var(--s-waitlist); background:var(--s-waitlist-bg)}
+.sp-declined {color:var(--s-declined); background:var(--s-declined-bg)}
+.sp-docs     {color:var(--s-docs);     background:var(--s-docs-bg)}
+
+/* score bar */
+.score-bar{display:flex;align-items:center;gap:.45rem}
+.score-track{width:52px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.score-fill{height:100%;border-radius:2px;background:var(--gold)}
+.score-val{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--tm)}
+
+/* doc status icons */
+.doc-icons{display:flex;gap:.3rem;flex-wrap:wrap}
+.doc-ico{font-size:.65rem;padding:.18rem .45rem;border-radius:2px;border:1px solid var(--border);white-space:nowrap;font-size:.56rem;letter-spacing:.08em}
+.doc-ico.ok{color:var(--s-enrolled);border-color:rgba(132,184,154,.3);background:rgba(132,184,154,.07)}
+.doc-ico.miss{color:var(--s-declined);border-color:rgba(196,138,122,.3);background:rgba(196,138,122,.06)}
+.doc-ico.pend{color:var(--gold);border-color:var(--border-gold);background:rgba(201,169,110,.06)}
+
+/* cohort tag */
+.ctag{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--tm);background:var(--bg-raised);padding:.18rem .48rem;border:1px solid var(--border);white-space:nowrap}
+
+/* row actions */
+.row-acts{display:flex;gap:.4rem;opacity:0;transition:opacity .18s}
+.app-tbl tbody tr:hover .row-acts{opacity:1}
+.row-btn{font-size:.58rem;padding:.28rem .55rem;border:1px solid var(--border);background:none;color:var(--ts);cursor:pointer;transition:all .18s}
+.row-btn:hover{border-color:var(--border-gold);color:var(--gold)}
+.row-btn.danger:hover{border-color:var(--s-declined);color:var(--s-declined)}
+
+/* empty */
+.empty-st{text-align:center;padding:3.5rem 2rem;color:var(--tm)}
+.empty-icon{font-size:1.8rem;margin-bottom:.75rem;opacity:.35}
+
+/* pagination */
+.pag{display:flex;align-items:center;justify-content:space-between;margin-top:.9rem;flex-wrap:wrap;gap:.5rem}
+.pag-info{font-size:.66rem;color:var(--tm)}
+.pag-btns{display:flex}
+.pg-btn{font-family:'DM Mono',monospace;font-size:.68rem;padding:.38rem .68rem;border:1px solid var(--border);border-right:none;background:none;color:var(--ts);cursor:pointer;transition:all .18s}
+.pg-btn:last-child{border-right:1px solid var(--border)}
+.pg-btn:hover{background:var(--bg-hover);color:var(--tp)}
+.pg-btn.active{background:var(--bg-active);color:var(--cream)}
+.pg-btn:disabled{opacity:.3;cursor:not-allowed}
+
+/* ═══════════ DRAWER ═══════════ */
+.drw-overlay{position:fixed;inset:0;z-index:80;background:rgba(14,12,10,.72);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s}
+.drw-overlay.open{opacity:1;pointer-events:all}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;
+  width:min(680px,100vw);z-index:90;
+  background:var(--bg-raised);border-left:1px solid var(--border);
+  transform:translateX(100%);
+  transition:transform .32s cubic-bezier(.25,.46,.45,.94);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.drawer.open{transform:translateX(0)}
+.drw-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0;gap:1rem}
+.drw-close{background:none;border:none;color:var(--tm);cursor:pointer;font-size:1.1rem;line-height:1;padding:.2rem;transition:color .2s;flex-shrink:0;margin-top:-1px}
+.drw-close:hover{color:var(--tp)}
+.drw-name{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--cream);line-height:1.1}
+.drw-meta{display:flex;align-items:center;gap:.65rem;margin-top:.45rem;flex-wrap:wrap}
+.drw-id{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--tm)}
+.drw-tabs{display:flex;border-bottom:1px solid var(--border);padding:0 1.5rem;flex-shrink:0;overflow-x:auto}
+.drw-tab{font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;padding:.8rem 0;margin-right:1.75rem;cursor:pointer;color:var(--tm);border-bottom:1px solid transparent;transition:all .18s;background:none;border-top:none;border-left:none;border-right:none;white-space:nowrap;flex-shrink:0}
+.drw-tab:hover{color:var(--ts)}
+.drw-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.drw-body{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+.drw-tc{display:none;padding:1.4rem 1.5rem}
+.drw-tc.active{display:block}
+
+/* detail fields */
+.det-section{margin-bottom:1.75rem}
+.det-sec-title{font-size:.52rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);padding-bottom:.65rem;border-bottom:1px solid var(--border);margin-bottom:.9rem}
+.det-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.det-f .df-lbl{font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);margin-bottom:.25rem}
+.det-f .df-val{font-size:.8rem;color:var(--tp);line-height:1.6}
+.det-f.full{grid-column:1/-1}
+.essay-val{font-size:.8rem;color:var(--ts);line-height:1.85;padding:.9rem 1rem;background:var(--bg-surface);border-left:2px solid var(--border-gold)}
+
+/* doc upload zone */
+.doc-zone{display:flex;flex-direction:column;gap:.75rem}
+.doc-req{border:1px solid var(--border);background:var(--bg-surface);padding:1rem 1.1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.doc-req-info{display:flex;align-items:flex-start;gap:.75rem}
+.doc-req-icon{font-size:1.1rem;flex-shrink:0;margin-top:.1rem}
+.doc-req-name{font-size:.78rem;color:var(--tp);margin-bottom:.2rem}
+.doc-req-desc{font-size:.68rem;color:var(--tm);line-height:1.5}
+.doc-req-actions{display:flex;gap:.5rem;flex-shrink:0;align-items:center}
+.doc-req-status{font-size:.56rem;letter-spacing:.14em;text-transform:uppercase}
+.doc-upload-btn{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;padding:.4rem .85rem;border:1px solid var(--border-gold);color:var(--gold);background:transparent;cursor:pointer;transition:all .2s}
+.doc-upload-btn:hover{background:rgba(201,169,110,.09)}
+.doc-upload-btn.uploaded{border-color:rgba(132,184,154,.4);color:var(--s-enrolled);background:rgba(132,184,154,.06)}
+.doc-note{font-size:.68rem;color:var(--tm);padding:.75rem 1rem;background:rgba(201,169,110,.04);border:1px solid rgba(201,169,110,.12);line-height:1.7}
+
+/* status changer */
+.status-changer{padding:1.1rem 1.5rem;border-top:1px solid var(--border);flex-shrink:0;background:var(--bg-surface)}
+.sc-label{font-size:.52rem;letter-spacing:.24em;text-transform:uppercase;color:var(--tm);margin-bottom:.65rem;display:block}
+.status-opts{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.85rem}
+.st-opt{font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;padding:.38rem .8rem;border:1px solid var(--border);background:none;cursor:pointer;transition:all .2s;color:var(--ts)}
+.st-opt:hover{border-color:var(--border-gold);color:var(--tp)}
+.st-opt.cur{border-color:var(--gold);color:var(--gold);background:rgba(201,169,110,.08)}
+.note-row{display:flex;gap:.65rem}
+.note-inp{flex:1;background:var(--bg-raised);border:1px solid var(--border);color:var(--tp);font-family:'Jost',sans-serif;font-size:.78rem;font-weight:300;padding:.55rem .8rem;outline:none;transition:border-color .2s}
+.note-inp:focus{border-color:var(--border-gold)}
+.note-inp::placeholder{color:var(--tm)}
+.note-save{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;padding:0 1.1rem;background:var(--gold);color:var(--bg-base);border:none;cursor:pointer;transition:background .2s;white-space:nowrap;flex-shrink:0}
+.note-save:hover{background:#D4B87A}
+
+/* timeline */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:.9rem;padding:.8rem 0;border-bottom:1px solid var(--border)}
+.tl-item:last-child{border-bottom:none}
+.tl-dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--gold);flex-shrink:0;margin-top:4px;background:transparent;transition:background .2s}
+.tl-dot.fill{background:var(--gold)}
+.tl-txt{font-size:.76rem;color:var(--ts);line-height:1.6}
+.tl-txt strong{color:var(--tp);font-weight:400}
+.tl-time{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--tm);margin-top:.18rem}
+
+/* ═══════════ SCHEDULING ═══════════ */
+.cal-shell{display:grid;grid-template-columns:1fr 300px;gap:1.5rem;align-items:start}
+.cal-panel{background:var(--bg-surface);border:1px solid var(--border)}
+.cal-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.cal-nav{display:flex;align-items:center;gap:.75rem}
+.cal-nav-btn{background:none;border:1px solid var(--border);color:var(--ts);padding:.3rem .7rem;cursor:pointer;font-size:.75rem;transition:all .18s}
+.cal-nav-btn:hover{border-color:var(--border-gold);color:var(--gold)}
+.cal-month{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--cream)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border)}
+.cal-day-hdr{background:var(--bg-raised);padding:.55rem .3rem;text-align:center;font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tm)}
+.cal-day{background:var(--bg-surface);min-height:80px;padding:.45rem;cursor:pointer;transition:background .16s;position:relative;vertical-align:top}
+.cal-day:hover{background:var(--bg-hover)}
+.cal-day.other{opacity:.35}
+.cal-day.today{background:var(--bg-active)}
+.cal-day.today .cal-day-num{color:var(--gold)}
+.cal-day-num{font-family:'DM Mono',monospace;font-size:.68rem;color:var(--ts);display:block;margin-bottom:.3rem}
+.cal-events{display:flex;flex-direction:column;gap:2px}
+.cal-event{font-size:.58rem;padding:.15rem .35rem;border-radius:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.cal-event.type-interview{background:rgba(184,164,201,.2);color:var(--s-interview);border-left:2px solid var(--s-interview)}
+.cal-event.type-tour{background:rgba(201,169,110,.15);color:var(--gold);border-left:2px solid var(--gold)}
+.cal-event.type-cohort{background:rgba(132,184,154,.15);color:var(--s-enrolled);border-left:2px solid var(--s-enrolled)}
+.cal-event.type-deadline{background:rgba(196,138,122,.15);color:var(--s-declined);border-left:2px solid var(--s-declined)}
+/* sidebar */
+.sched-sidebar{display:flex;flex-direction:column;gap:1rem}
+.side-panel{background:var(--bg-surface);border:1px solid var(--border)}
+.side-panel-hdr{padding:.85rem 1.1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.side-panel-title{font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ts)}
+.side-panel-body{padding:1rem 1.1rem}
+.event-list{display:flex;flex-direction:column;gap:.5rem}
+.event-item{padding:.7rem .85rem;border:1px solid var(--border);display:flex;align-items:flex-start;gap:.7rem;cursor:pointer;transition:background .16s}
+.event-item:hover{background:var(--bg-hover)}
+.event-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:.25rem}
+.event-item-name{font-size:.76rem;color:var(--tp);margin-bottom:.18rem}
+.event-item-meta{font-size:.66rem;color:var(--tm)}
+.add-event-btn{width:100%;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;padding:.62rem;border:1px dashed var(--border);background:none;color:var(--tm);cursor:pointer;transition:all .2s;margin-top:.5rem}
+.add-event-btn:hover{border-color:var(--border-gold);color:var(--gold)}
+/* mini calendar */
+.mini-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;margin-top:.65rem}
+.mc-hdr{text-align:center;font-size:.5rem;letter-spacing:.15em;text-transform:uppercase;color:var(--tm);padding:.3rem 0}
+.mc-day{text-align:center;font-family:'DM Mono',monospace;font-size:.62rem;color:var(--ts);padding:.3rem;cursor:pointer;transition:all .16s;border-radius:2px}
+.mc-day:hover{background:var(--bg-hover);color:var(--tp)}
+.mc-day.today{background:var(--bg-active);color:var(--gold)}
+.mc-day.has-event{color:var(--cream);font-weight:400}
+.mc-day.other{opacity:.3}
+
+/* ═══════════ BULK EMAIL ═══════════ */
+.email-shell{display:grid;grid-template-columns:1fr 320px;gap:1.5rem;align-items:start}
+.email-compose{background:var(--bg-surface);border:1px solid var(--border)}
+.compose-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border)}
+.compose-title{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--cream)}
+.compose-body{padding:1.25rem}
+.compose-field{margin-bottom:1.1rem}
+.compose-lbl{font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tm);margin-bottom:.4rem;display:block}
+.compose-input{width:100%;background:var(--bg-raised);border:1px solid var(--border);color:var(--tp);font-family:'Jost',sans-serif;font-size:.82rem;font-weight:300;padding:.58rem .8rem;outline:none;transition:border-color .2s}
+.compose-input:focus{border-color:var(--border-gold)}
+.compose-input::placeholder{color:var(--tm)}
+.compose-textarea{width:100%;background:var(--bg-raised);border:1px solid var(--border);color:var(--tp);font-family:'Jost',sans-serif;font-size:.82rem;font-weight:300;padding:.7rem .8rem;outline:none;transition:border-color .2s;resize:vertical;min-height:200px;line-height:1.75}
+.compose-textarea:focus{border-color:var(--border-gold)}
+.recipients-wrap{background:var(--bg-raised);border:1px solid var(--border);padding:.65rem .8rem;min-height:52px}
+.recip-tag{display:inline-flex;align-items:center;gap:.4rem;background:rgba(201,169,110,.1);border:1px solid var(--border-gold);color:var(--gold);font-size:.62rem;padding:.18rem .55rem;margin:.18rem;border-radius:1px}
+.recip-tag .rtx{cursor:pointer;opacity:.6;transition:opacity .2s;font-size:.75rem}
+.recip-tag .rtx:hover{opacity:1}
+.template-tabs{display:flex;gap:.4rem;margin-bottom:1rem;flex-wrap:wrap}
+.tmpl-tab{font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;padding:.38rem .82rem;border:1px solid var(--border);background:none;color:var(--ts);cursor:pointer;transition:all .2s}
+.tmpl-tab:hover{border-color:var(--border-gold);color:var(--tp)}
+.tmpl-tab.active{border-color:var(--gold);color:var(--gold);background:rgba(201,169,110,.06)}
+.send-bar{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.25rem;border-top:1px solid var(--border);flex-wrap:wrap;gap:.75rem}
+.send-count{font-size:.7rem;color:var(--ts)}
+.send-count strong{color:var(--cream)}
+.send-actions{display:flex;gap:.6rem}
+.send-btn{font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;padding:.55rem 1.25rem;border:1px solid var(--border);background:none;color:var(--ts);cursor:pointer;transition:all .2s}
+.send-btn:hover{background:var(--bg-hover);color:var(--tp)}
+.send-btn.pri{background:var(--gold);color:var(--bg-base);border-color:var(--gold)}
+.send-btn.pri:hover{background:#D4B87A}
+/* email sidebar */
+.email-sidebar{display:flex;flex-direction:column;gap:1rem}
+.recip-group{border:1px solid var(--border);background:var(--bg-surface)}
+.rg-header{padding:.8rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background .18s}
+.rg-header:hover{background:var(--bg-hover)}
+.rg-title{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ts)}
+.rg-count{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--tm)}
+.rg-body{display:none;padding:.75rem 1rem}
+.rg-body.open{display:block}
+.rg-person{display:flex;align-items:center;justify-content:space-between;padding:.35rem 0;border-bottom:1px solid var(--border);font-size:.74rem;color:var(--ts)}
+.rg-person:last-child{border-bottom:none}
+.rg-check{accent-color:var(--gold);cursor:pointer}
+.sent-history{background:var(--bg-surface);border:1px solid var(--border)}
+.sent-item{padding:.7rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:.65rem}
+.sent-item:last-child{border-bottom:none}
+.sent-info .si-subject{font-size:.74rem;color:var(--tp);margin-bottom:.15rem}
+.sent-info .si-meta{font-size:.62rem;color:var(--tm)}
+.sent-badge{font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;padding:.18rem .5rem;border-radius:10px;flex-shrink:0}
+.sent-badge.sent{color:var(--s-enrolled);background:var(--s-enrolled-bg)}
+.sent-badge.draft{color:var(--gold);background:var(--s-review-bg)}
+
+/* ═══════════ COHORT SETTINGS ═══════════ */
+.settings-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:1.5rem;align-items:start}
+.set-panel{background:var(--bg-surface);border:1px solid var(--border)}
+.set-ph{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.set-pt{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ts)}
+.set-body{padding:1.1rem 1.25rem}
+.cohort-row{display:grid;grid-template-columns:1fr auto auto auto;gap:.9rem;align-items:center;padding:.9rem 0;border-bottom:1px solid var(--border)}
+.cohort-row:last-child{border-bottom:none}
+.coh-name{font-family:'Cormorant Garamond',serif;font-size:.95rem;color:var(--cream)}
+.coh-date{font-size:.66rem;color:var(--tm);margin-top:.1rem}
+.seat-ctr .seat-num{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--cream);line-height:1;text-align:center}
+.seat-ctr .seat-lbl{font-size:.5rem;letter-spacing:.15em;text-transform:uppercase;color:var(--tm);text-align:center}
+.c-badge{font-size:.52rem;letter-spacing:.14em;text-transform:uppercase;padding:.22rem .55rem;border-radius:20px}
+.c-open{color:var(--s-enrolled);background:var(--s-enrolled-bg)}
+.c-fill{color:var(--s-review);background:var(--s-review-bg)}
+.c-full{color:var(--s-declined);background:var(--s-declined-bg)}
+.c-up  {color:var(--s-pending);background:var(--s-pending-bg)}
+.edit-coh{font-size:.58rem;padding:.3rem .65rem;border:1px solid var(--border);background:none;color:var(--tm);cursor:pointer;transition:all .18s}
+.edit-coh:hover{border-color:var(--border-gold);color:var(--gold)}
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:.85rem 0;border-bottom:1px solid var(--border);gap:1rem}
+.set-row:last-child{border-bottom:none}
+.set-row-lbl{font-size:.74rem;color:var(--ts)}
+.set-row-sub{font-size:.64rem;color:var(--tm);margin-top:.12rem}
+.set-input{background:var(--bg-raised);border:1px solid var(--border);color:var(--tp);font-family:'Jost',sans-serif;font-size:.78rem;font-weight:300;padding:.42rem .7rem;outline:none;transition:border-color .2s;min-width:100px;text-align:right}
+.set-input:focus{border-color:var(--border-gold)}
+.toggle{width:34px;height:18px;border-radius:10px;background:var(--bg-raised);border:1px solid var(--border);cursor:pointer;position:relative;transition:all .2s;flex-shrink:0}
+.toggle.on{background:rgba(201,169,110,.25);border-color:var(--gold)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--tm);transition:all .2s}
+.toggle.on::after{left:18px;background:var(--gold)}
+
+/* ═══════════ ANALYTICS ═══════════ */
+.anal-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.anal-card{background:var(--bg-surface);border:1px solid var(--border);padding:1.25rem}
+.anal-card-title{font-size:.55rem;letter-spacing:.24em;text-transform:uppercase;color:var(--tm);margin-bottom:1.25rem}
+.bar-chart{display:flex;flex-direction:column;gap:.78rem}
+.bar-row{display:flex;align-items:center;gap:.65rem}
+.bar-lbl{font-size:.7rem;color:var(--ts);min-width:110px}
+.bar-track{flex:1;height:5px;background:var(--bg-raised);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;background:var(--gold);transition:width .7s cubic-bezier(.25,.46,.45,.94)}
+.bar-val{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--tm);min-width:22px;text-align:right}
+.donut-wrap{display:flex;align-items:center;gap:1.5rem}
+.donut-legend{display:flex;flex-direction:column;gap:.55rem}
+.leg-item{display:flex;align-items:center;gap:.45rem;font-size:.7rem;color:var(--ts)}
+.leg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.leg-val{margin-left:auto;font-family:'DM Mono',monospace;font-size:.62rem;color:var(--tm);min-width:20px;text-align:right}
+.funnel{display:flex;flex-direction:column;gap:0}
+.fn-stage{display:flex;align-items:center;gap:.9rem;padding:.55rem 0;border-bottom:1px solid var(--border)}
+.fn-stage:last-child{border-bottom:none}
+.fn-lbl{font-size:.64rem;color:var(--ts);min-width:100px}
+.fn-track{flex:1;height:22px;background:var(--bg-raised);position:relative;overflow:hidden}
+.fn-fill{height:100%;background:linear-gradient(to right,rgba(201,169,110,.38),rgba(201,169,110,.12));transition:width .7s}
+.fn-val{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--tm);min-width:24px;text-align:right}
+.fn-pct{font-size:.58rem;color:var(--tm);min-width:32px}
+
+/* ═══════════ MODAL ═══════════ */
+.modal-ov{position:fixed;inset:0;z-index:100;background:rgba(14,12,10,.88);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .22s;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal-ov.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg-raised);border:1px solid var(--border);width:100%;max-width:480px;transform:scale(.96) translateY(8px);transition:transform .22s cubic-bezier(.25,.46,.45,.94)}
+.modal-ov.open .modal{transform:scale(1) translateY(0)}
+.modal-h{padding:1.25rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--cream)}
+.modal-cls{background:none;border:none;color:var(--tm);cursor:pointer;font-size:1rem;transition:color .2s}
+.modal-cls:hover{color:var(--tp)}
+.modal-b{padding:1.25rem 1.4rem;display:flex;flex-direction:column;gap:1rem}
+.modal-f label{font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.38rem}
+.modal-f input,.modal-f select,.modal-f textarea{width:100%;background:var(--bg-surface);border:1px solid var(--border);color:var(--tp);font-family:'Jost',sans-serif;font-size:.8rem;font-weight:300;padding:.58rem .78rem;outline:none;transition:border-color .2s;appearance:none}
+.modal-f input:focus,.modal-f select:focus,.modal-f textarea:focus{border-color:var(--border-gold)}
+.modal-foot{padding:1.1rem 1.4rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:.65rem}
+.modal-btn{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;padding:.55rem 1.1rem;border:1px solid var(--border);background:none;color:var(--ts);cursor:pointer;transition:all .2s}
+.modal-btn:hover{background:var(--bg-hover);color:var(--tp)}
+.modal-btn.ok{background:var(--gold);color:var(--bg-base);border-color:var(--gold)}
+.modal-btn.ok:hover{background:#D4B87A}
+.modal-btn.danger{border-color:rgba(196,138,122,.4);color:var(--s-declined)}
+
+/* ═══════════ TOAST ═══════════ */
+.toast-c{position:fixed;bottom:1.25rem;right:1.25rem;z-index:200;display:flex;flex-direction:column;gap:.45rem;pointer-events:none}
+.toast{background:var(--bg-raised);border:1px solid var(--border);padding:.7rem 1.1rem;min-width:220px;max-width:340px;display:flex;align-items:center;gap:.65rem;font-size:.76rem;color:var(--tp);box-shadow:0 8px 32px rgba(0,0,0,.45);animation:tIn .28s ease;pointer-events:all}
+.toast.success{border-left:2px solid var(--s-enrolled)}
+.toast.warn   {border-left:2px solid var(--gold)}
+.toast.error  {border-left:2px solid var(--s-declined)}
+.toast.removing{animation:tOut .28s ease forwards}
+.t-icon{font-size:.82rem;flex-shrink:0}
+@keyframes tIn {from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes tOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(16px)}}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE — FULL MOBILE + IPAD SYSTEM
+═══════════════════════════════════════ */
+
+/* ── Mobile card view (replaces table on small screens) ── */
+.app-card {
+  display:none; /* shown only on mobile */
+  background:var(--bg-surface);
+  border:1px solid var(--border);
+  border-radius:0;
+  padding:1rem 1.1rem;
+  cursor:pointer;
+  transition:background .15s;
+  margin-bottom:1px;
+  position:relative;
+}
+.app-card:hover { background:var(--bg-hover); }
+.app-card.selected { background:rgba(201,169,110,.05); }
+.app-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem; margin-bottom:.6rem; }
+.app-card-name { font-size:.9rem; color:var(--tp); font-weight:400; line-height:1.2; }
+.app-card-email { font-size:.68rem; color:var(--tm); margin-top:.1rem; }
+.app-card-row { display:flex; align-items:center; gap:.65rem; flex-wrap:wrap; }
+.app-card-meta { font-size:.66rem; color:var(--tm); display:flex; align-items:center; gap:.3rem; }
+.app-card-meta::before { content:'·'; opacity:.4; }
+.app-card-meta:first-child::before { display:none; }
+.app-card-check { position:absolute; top:1rem; right:1rem; }
+.app-card-score-bar { display:flex; align-items:center; gap:.4rem; margin-top:.55rem; }
+.app-card-score-track { flex:1; height:2px; background:var(--border); border-radius:1px; overflow:hidden; }
+.app-card-score-fill { height:100%; border-radius:1px; background:var(--gold); }
+.app-card-score-val { font-family:'DM Mono',monospace; font-size:.58rem; color:var(--tm); min-width:20px; }
+
+/* ── Swipe-hint on filter bar ── */
+.filter-scroll-wrap { position:relative; }
+.filter-scroll-wrap::after {
+  content:''; position:absolute; right:0; top:0; bottom:0; width:28px;
+  background:linear-gradient(to right, transparent, var(--bg-base));
+  pointer-events:none;
+}
+
+/* ── Touch-friendly toolbar ── */
+.toolbar-row { display:flex; gap:.65rem; align-items:center; }
+
+/* ── Bottom sheet drawer (mobile) ── */
+.drawer-sheet-handle {
+  display:none; width:36px; height:3px; background:var(--border);
+  border-radius:2px; margin:0.75rem auto 0; flex-shrink:0;
+}
+
+/* ── Mobile FAB (floating action) ── */
+.mob-fab {
+  display:none; position:fixed; bottom:1.5rem; right:1.5rem; z-index:50;
+  width:48px; height:48px; border-radius:50%; background:var(--gold);
+  color:var(--bg-base); border:none; font-size:1.2rem; cursor:pointer;
+  box-shadow:0 4px 20px rgba(0,0,0,.45); transition:transform .2s;
+  align-items:center; justify-content:center;
+}
+.mob-fab:hover { transform:scale(1.08); }
+
+/* ── iPad landscape (1024–1366) ── */
+@media (max-width:1300px) {
+  .stats-row { grid-template-columns: repeat(3,1fr); }
+  .cal-shell  { grid-template-columns: 1fr; }
+  .email-shell{ grid-template-columns: 1fr; }
+  .settings-grid { grid-template-columns: 1fr; }
+  .anal-grid  { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── iPad 11" / Air landscape ── */
+@media (max-width:1100px) {
+  :root { --nav-w: 196px; }
+  .stat-num { font-size:1.7rem; }
+  .content  { padding:1.1rem; }
+}
+
+/* ── iPad portrait (768–1024) ── */
+@media (max-width:1024px) {
+  :root { --nav-w: 200px; }
+  .anal-grid { grid-template-columns:1fr; }
+  .cohort-row { grid-template-columns:1fr auto auto; gap:.65rem; }
+}
+
+/* ── iPad mini portrait / large phones landscape (768–900) ── */
+@media (max-width:900px) {
+  :root { --nav-w: 220px; }
+  /* Sidenav becomes an off-canvas overlay */
+  .sidenav {
+    transform:translateX(-100%);
+    box-shadow: 4px 0 32px rgba(0,0,0,.55);
+  }
+  .sidenav.open  { transform:translateX(0); }
+  .main          { margin-left:0; }
+  .hamburger     { display:flex; }
+  .stats-row     { grid-template-columns:repeat(3,1fr); }
+  .content       { padding:1rem; }
+  .toolbar       { flex-direction:column; align-items:stretch; gap:.6rem; }
+  .toolbar-row   { width:100%; }
+  .search-box    { max-width:100%; flex:1; }
+  .filter-group  { overflow-x:auto; width:100%; -webkit-overflow-scrolling:touch; }
+  .filter-group::-webkit-scrollbar { display:none; }
+  .flt-btn       { flex-shrink:0; }
+  .sort-sel      { flex-shrink:0; }
+  .bulk-btn      { flex:1; text-align:center; }
+  /* Drawer: full screen on small iPad */
+  .drawer        { width:100vw; }
+  .drw-tabs      { padding:0 1rem; }
+  .det-grid      { grid-template-columns:1fr; }
+  /* Calendar */
+  .cal-shell     { grid-template-columns:1fr; }
+  .cal-day       { min-height:58px; }
+  /* Email */
+  .email-shell   { grid-template-columns:1fr; }
+  /* Settings */
+  .settings-grid { grid-template-columns:1fr; }
+  /* Topbar */
+  .topbar-right .sync-wrap { display:none; }
+  .topbar-right .tb-btn:not(.pri) { display:none; }
+  /* Analytics */
+  .anal-grid     { grid-template-columns:1fr; }
+  /* Table: hide secondary columns */
+  .app-tbl .score-col,
+  .app-tbl .doc-col { display:none; }
+}
+
+/* ── Mobile (< 640px): card layout ── */
+@media (max-width:640px) {
+  :root { --topbar-h: 50px; }
+  .content { padding:.85rem; }
+
+  /* Stats: 2-up */
+  .stats-row { grid-template-columns:1fr 1fr; gap:1px; }
+  .stat-lbl  { font-size:.5rem; }
+  .stat-num  { font-size:1.55rem; }
+  .stat-delta{ font-size:.58rem; }
+  /* Hide 5th stat card or show it full-width */
+  .stats-row .stat-card:last-child { grid-column:1/-1; }
+
+  /* Toolbar: search full width, filters scroll */
+  .toolbar { gap:.5rem; }
+  .search-box { max-width:100%; }
+
+  /* Bulk action buttons: smaller */
+  .bulk-btn { font-size:.56rem; padding:.4rem .65rem; }
+
+  /* TABLE → CARDS switch */
+  .tbl-wrap  { display:none; }
+  .app-cards { display:block; }
+  .app-card  { display:flex; flex-direction:column; }
+
+  /* Show FAB for adding applications */
+  .mob-fab   { display:flex; }
+
+  /* Drawer: full screen bottom sheet style */
+  .drawer {
+    width:100vw; top:auto; bottom:0; height:92vh;
+    border-left:none; border-top:1px solid var(--border);
+    border-radius:0; transform:translateY(100%);
+  }
+  .drawer.open     { transform:translateY(0); }
+  .drw-overlay     { /* same */ }
+  .drawer-sheet-handle { display:block; }
+
+  /* Drawer internals */
+  .drw-header { padding:1rem; }
+  .drw-name   { font-size:1.3rem; }
+  .drw-tabs   { padding:0 1rem; overflow-x:auto; }
+  .drw-tab    { padding:.7rem 0; margin-right:1.4rem; font-size:.58rem; }
+  .drw-tc     { padding:1rem; }
+
+  /* Status changer: compact */
+  .status-changer { padding:.9rem 1rem; }
+  .status-opts    { gap:.3rem; overflow-x:auto; flex-wrap:nowrap; padding-bottom:.25rem; }
+  .status-opts::-webkit-scrollbar { display:none; }
+  .st-opt    { flex-shrink:0; font-size:.56rem; padding:.35rem .7rem; }
+  .note-row  { gap:.5rem; }
+  .note-inp  { font-size:.78rem; }
+  .note-save { padding:0 .85rem; }
+
+  /* Calendar: compact cells */
+  .cal-day     { min-height:44px; padding:.3rem; }
+  .cal-day-num { font-size:.62rem; }
+  .cal-event   { font-size:.5rem; padding:.1rem .25rem; }
+  .cal-header  { flex-direction:column; gap:.65rem; align-items:flex-start; }
+
+  /* Analytics */
+  .donut-wrap  { flex-direction:column; align-items:flex-start; gap:1rem; }
+  .bar-lbl     { min-width:80px; font-size:.65rem; }
+
+  /* Email compose */
+  .compose-textarea { min-height:140px; }
+  .send-bar { flex-direction:column; align-items:stretch; }
+  .send-actions { justify-content:flex-end; }
+
+  /* Settings */
+  .set-row { gap:.6rem; }
+  .set-input { min-width:75px; font-size:.74rem; }
+  .cohort-row { grid-template-columns:1fr auto; }
+  .cohort-row .seat-ctr,
+  .cohort-row .c-badge { display:none; }
+
+  /* Modals: full-width bottom sheet */
+  .modal-ov  { align-items:flex-end; padding:0; }
+  .modal {
+    max-width:100%; width:100%; border-radius:0;
+    border-left:none; border-right:none; border-bottom:none;
+    animation:modalUp .3s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes modalUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+
+  /* Pagination */
+  .pag { flex-direction:column; align-items:center; gap:.4rem; }
+  .pg-btn { padding:.35rem .6rem; font-size:.64rem; }
+
+  /* Topbar */
+  .topbar    { padding:0 .85rem; }
+  .breadcrumb span:first-child { display:none; }
+  .breadcrumb span:nth-child(2){ display:none; }
+}
+
+/* ── Very small phones (< 375px) ── */
+@media (max-width:375px) {
+  .stats-row .stat-card:nth-child(3) { display:none; }
+  .stat-num  { font-size:1.4rem; }
+  .tb-btn.pri { font-size:.56rem; padding:.38rem .7rem; }
+}
+</style>
+</head>
+<body>
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#1A1410;padding:0.6rem 1.5rem;display:flex;align-items:center;gap:1rem;font-family:sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;">
+  <a href="index.html" style="color:#C9A96E;text-decoration:none;">&#8592; Back to Hub</a>
+  <span style="color:#3D2B1F;">|</span>
+  <span style="color:#8B7163;">Atelier Onyx</span>
+</div>
+
+<div class="shell">
+
+<!-- ══════ SIDENAV ══════ -->
+<nav class="sidenav" id="sidenav">
+  <div class="sidenav-logo">
+    <span class="logo-word">Atelier Onyx</span>
+    <span class="logo-badge">◈ Admin Console</span>
+  </div>
+  <div class="nav-section">
+    <span class="nav-section-lbl">Applications</span>
+    <button class="nav-item active" onclick="showView('applications',this)">
+      <span class="ni">◈</span>All Applications
+      <span class="nav-badge" id="pendingBadge" style="display:none">0</span>
+    </button>
+    <button class="nav-item" onclick="showView('documents',this)">
+      <span class="ni">◇</span>Documents
+      <span class="nav-badge red" id="docsBadge" style="display:none">0</span>
+    </button>
+    <button class="nav-item" onclick="showView('analytics',this)">
+      <span class="ni">◉</span>Analytics
+    </button>
+  </div>
+  <div class="nav-section">
+    <span class="nav-section-lbl">Operations</span>
+    <button class="nav-item" onclick="showView('scheduling',this)">
+      <span class="ni">◈</span>Scheduling
+    </button>
+    <button class="nav-item" onclick="showView('email',this)">
+      <span class="ni">◇</span>Bulk Email
+    </button>
+  </div>
+  <div class="nav-section">
+    <span class="nav-section-lbl">Academy</span>
+    <button class="nav-item" onclick="showView('cohorts',this)">
+      <span class="ni">◉</span>Cohort Settings
+    </button>
+    <button class="nav-item" onclick="showView('tuition',this)">
+      <span class="ni">◈</span>Tuition & Plans
+    </button>
+    <button class="nav-item" onclick="showView('site',this)">
+      <span class="ni">◇</span>Site Content
+    </button>
+  </div>
+  <div class="sidenav-footer">
+    <div class="admin-lbl">Academy Director</div>
+    <div style="margin-top:.18rem">Atelier Onyx</div>
+  </div>
+</nav>
+<div class="nav-overlay" id="navOverlay" onclick="closeMobileNav()"></div>
+
+<!-- ══════ TOPBAR ══════ -->
+<div class="main">
+<div class="topbar">
+  <div class="topbar-left">
+    <button class="hamburger" id="hamburger" onclick="toggleMobileNav()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="breadcrumb">
+      <span>Atelier Onyx</span>
+      <span style="opacity:.3">›</span>
+      <span class="cur" id="bcCurrent">Applications</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="sync-wrap"><div class="sync-dot"></div><span id="syncTime">Live</span></div>
+    <button class="tb-btn" onclick="exportCSV()">↓ CSV</button>
+    <a href="application-form.html" target="_blank" class="tb-btn pri">+ Application</a>
+  </div>
+</div>
+
+<!-- ════════ CONTENT ════════ -->
+<div class="content">
+
+<!-- ── VIEW: APPLICATIONS ── -->
+<div class="view active" id="view-applications">
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card click" onclick="filterByStatus('all')">
+      <div class="stat-lbl">Total</div>
+      <div class="stat-num" id="s-total">0</div>
+    </div>
+    <div class="stat-card click" onclick="filterByStatus('pending_review')">
+      <div class="stat-lbl">Pending Review</div>
+      <div class="stat-num" id="s-pending">0</div>
+    </div>
+    <div class="stat-card click" onclick="filterByStatus('shortlisted')">
+      <div class="stat-lbl">Shortlisted</div>
+      <div class="stat-num" id="s-short">0</div>
+    </div>
+    <div class="stat-card click" onclick="filterByStatus('enrolled')">
+      <div class="stat-lbl">Enrolled</div>
+      <div class="stat-num" id="s-enrolled">0</div>
+      <div class="stat-delta warn" id="s-seats">— / 12 seats</div>
+    </div>
+    <div class="stat-card click" onclick="showView('documents',document.querySelector(\'.nav-item:nth-child(2)\'))">
+      <div class="stat-lbl">Docs Pending</div>
+      <div class="stat-num" id="s-docs">0</div>
+      <div class="stat-delta" style="color:var(--s-docs)">Awaiting upload</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="toolbar-row" style="display:flex;gap:.65rem;align-items:center">
+      <div class="search-box" style="flex:1">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="searchInput" placeholder="Search name, email, cohort, ID…" oninput="applyFilters()">
+      </div>
+      <select class="sort-sel" id="sortSel" onchange="applyFilters()">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="score-h">Score ↓</option>
+        <option value="score-l">Score ↑</option>
+        <option value="name">Name A→Z</option>
+      </select>
+    </div>
+    <div class="toolbar-row" style="display:flex;gap:.65rem;align-items:center">
+      <div class="filter-scroll-wrap" style="flex:1;min-width:0;overflow:hidden">
+        <div class="filter-group" id="statusFilters" style="overflow-x:auto;display:flex;flex-wrap:nowrap">
+          <button class="flt-btn active" onclick="setFilter('all',this)">All</button>
+          <button class="flt-btn" onclick="setFilter('pending_review',this)">Pending</button>
+          <button class="flt-btn" onclick="setFilter('shortlisted',this)">Shortlisted</button>
+          <button class="flt-btn" onclick="setFilter('interview_scheduled',this)">Interview</button>
+          <button class="flt-btn" onclick="setFilter('enrolled',this)">Enrolled</button>
+          <button class="flt-btn" onclick="setFilter('docs_required',this)">Docs</button>
+          <button class="flt-btn" onclick="setFilter('waitlisted',this)">Waitlist</button>
+          <button class="flt-btn" onclick="setFilter('declined',this)">Declined</button>
+        </div>
+      </div>
+      <button class="bulk-btn" id="bulkEmailBtn" onclick="openBulkFromSelection()" disabled>✉ (<span id="selCount">0</span>)</button>
+      <button class="bulk-btn" id="bulkStatusBtn" onclick="openBulkStatus()" disabled>↻ (<span id="selCount2">0</span>)</button>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="app-tbl">
+      <thead>
+        <tr>
+          <th style="width:32px"><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)" class="row-check"></th>
+          <th>Applicant</th>
+          <th>Status</th>
+          <th>Documents</th>
+          <th>Cohort</th>
+          <th class="score-col">Score</th>
+          <th>Applied</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="appTbody"></tbody>
+    </table>
+    <div class="empty-st" id="emptyState" style="display:none">
+      <div class="empty-icon">◈</div>
+      <p>No applications match your filters.</p>
+    </div>
+  </div>
+
+  <!-- Mobile card list -->
+  <div class="app-cards" id="appCards"></div>
+
+  <div class="pag">
+    <div class="pag-info" id="pagInfo">Showing 0 applications</div>
+    <div class="pag-btns" id="pagBtns"></div>
+  </div>
+</div>
+
+<!-- Mobile FAB -->
+<a href="application-form.html" target="_blank" class="mob-fab" title="New Application">+</a>
+
+<!-- ── VIEW: DOCUMENTS ── -->
+<div class="view" id="view-documents">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem">
+    <h1 class="page-title">Document <em>Verification</em></h1>
+    <div style="font-size:.68rem;color:var(--ts)">Required for enrollment finalization</div>
+  </div>
+  <div id="docsView"></div>
+</div>
+
+<!-- ── VIEW: ANALYTICS ── -->
+<div class="view" id="view-analytics">
+  <div style="margin-bottom:1.25rem"><h1 class="page-title">Application <em>Analytics</em></h1></div>
+  <div class="anal-grid">
+    <div class="anal-card"><div class="anal-card-title">Applications by Source</div><div class="bar-chart" id="sourceChart"></div></div>
+    <div class="anal-card"><div class="anal-card-title">Career Goal Distribution</div><div class="donut-wrap"><svg width="90" height="90" viewBox="0 0 100 100" id="donutSvg" style="flex-shrink:0"></svg><div class="donut-legend" id="donutLeg"></div></div></div>
+    <div class="anal-card"><div class="anal-card-title">Enrollment Funnel</div><div class="funnel" id="funnelChart"></div></div>
+    <div class="anal-card"><div class="anal-card-title">Experience Level</div><div class="bar-chart" id="expChart"></div></div>
+  </div>
+</div>
+
+<!-- ── VIEW: SCHEDULING ── -->
+<div class="view" id="view-scheduling">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem">
+    <h1 class="page-title">Schedule & <em>Calendar</em></h1>
+    <button class="tb-btn pri" onclick="openEventModal()">+ Add Event</button>
+  </div>
+  <div class="cal-shell">
+    <div class="cal-panel">
+      <div class="cal-header">
+        <div class="cal-nav">
+          <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+          <div class="cal-month" id="calMonth">March 2026</div>
+          <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+        </div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <span style="font-size:.58rem;display:flex;align-items:center;gap:.3rem;color:var(--ts)"><span style="background:rgba(184,164,201,.2);color:var(--s-interview);padding:.1rem .35rem;font-size:.52rem">■</span>Interview</span>
+          <span style="font-size:.58rem;display:flex;align-items:center;gap:.3rem;color:var(--ts)"><span style="background:rgba(201,169,110,.15);color:var(--gold);padding:.1rem .35rem;font-size:.52rem">■</span>Tour</span>
+          <span style="font-size:.58rem;display:flex;align-items:center;gap:.3rem;color:var(--ts)"><span style="background:rgba(132,184,154,.15);color:var(--s-enrolled);padding:.1rem .35rem;font-size:.52rem">■</span>Cohort</span>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div class="sched-sidebar">
+      <div class="side-panel">
+        <div class="side-panel-hdr"><span class="side-panel-title">Upcoming Events</span></div>
+        <div class="side-panel-body">
+          <div class="event-list" id="upcomingEvents"></div>
+          <button class="add-event-btn" onclick="openEventModal()">+ Schedule New Event</button>
+        </div>
+      </div>
+      <div class="side-panel">
+        <div class="side-panel-hdr">
+          <span class="side-panel-title" id="miniCalMonthLbl">March 2026</span>
+        </div>
+        <div class="side-panel-body" style="padding-top:.5rem">
+          <div class="mini-cal" id="miniCal"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── VIEW: BULK EMAIL ── -->
+<div class="view" id="view-email">
+  <div style="margin-bottom:1.25rem"><h1 class="page-title">Bulk <em>Email</em></h1></div>
+  <div class="email-shell">
+    <div class="email-compose">
+      <div class="compose-header">
+        <div class="compose-title">Compose Email</div>
+      </div>
+      <div class="compose-body">
+        <div style="margin-bottom:1rem">
+          <span style="font-size:.55rem;letter-spacing:.22em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.6rem">Templates</span>
+          <div class="template-tabs" id="templateTabs">
+            <button class="tmpl-tab active" onclick="loadTemplate('custom',this)">Custom</button>
+            <button class="tmpl-tab" onclick="loadTemplate('shortlist',this)">Shortlisted</button>
+            <button class="tmpl-tab" onclick="loadTemplate('interview',this)">Interview Invite</button>
+            <button class="tmpl-tab" onclick="loadTemplate('enrolled',this)">Enrollment Offer</button>
+            <button class="tmpl-tab" onclick="loadTemplate('docs',this)">Doc Request</button>
+            <button class="tmpl-tab" onclick="loadTemplate('waitlist',this)">Waitlist</button>
+            <button class="tmpl-tab" onclick="loadTemplate('declined',this)">Declined</button>
+          </div>
+        </div>
+        <div class="compose-field">
+          <span class="compose-lbl">To <span style="color:var(--gold)">*</span></span>
+          <div class="recipients-wrap" id="recipWrap" onclick="focusRecipInput()">
+            <span id="recipTags"></span>
+            <input type="text" id="recipInput" placeholder="Add email or select from sidebar…" style="background:none;border:none;outline:none;font-family:'Jost',sans-serif;font-size:.8rem;color:var(--tp);width:200px" onkeydown="handleRecipKey(event)">
+          </div>
+        </div>
+        <div class="compose-field">
+          <span class="compose-lbl">Subject <span style="color:var(--gold)">*</span></span>
+          <input type="text" class="compose-input" id="emailSubject" placeholder="Email subject line…">
+        </div>
+        <div class="compose-field">
+          <span class="compose-lbl">Message <span style="color:var(--gold)">*</span></span>
+          <textarea class="compose-textarea" id="emailBody" placeholder="Write your message here…&#10;&#10;Use {first_name}, {cohort}, {app_id} for personalization."></textarea>
+        </div>
+        <div style="font-size:.68rem;color:var(--tm);padding:.65rem .8rem;background:rgba(201,169,110,.04);border:1px solid rgba(201,169,110,.12);margin-bottom:0">
+          ◈ &nbsp;Personalization tags: <code style="color:var(--gold);font-family:'DM Mono',monospace">{first_name}</code> &nbsp;<code style="color:var(--gold);font-family:'DM Mono',monospace">{last_name}</code> &nbsp;<code style="color:var(--gold);font-family:'DM Mono',monospace">{cohort}</code> &nbsp;<code style="color:var(--gold);font-family:'DM Mono',monospace">{app_id}</code> &nbsp;<code style="color:var(--gold);font-family:'DM Mono',monospace">{status}</code>
+        </div>
+      </div>
+      <div class="send-bar">
+        <div class="send-count">Sending to <strong id="sendCount">0</strong> recipient(s)</div>
+        <div class="send-actions">
+          <button class="send-btn" onclick="saveDraft()">Save Draft</button>
+          <button class="send-btn" onclick="previewEmail()">Preview</button>
+          <button class="send-btn pri" onclick="sendBulkEmail()">Send Now →</button>
+        </div>
+      </div>
+    </div>
+    <div class="email-sidebar">
+      <div style="background:var(--bg-surface);border:1px solid var(--border)">
+        <div class="side-panel-hdr" style="cursor:default">
+          <span class="side-panel-title">Recipient Groups</span>
+          <span style="font-size:.62rem;color:var(--tm)" id="totalRecipSel">0 selected</span>
+        </div>
+        <div style="padding:.75rem 1rem">
+          <div id="recipGroups"></div>
+        </div>
+      </div>
+      <div class="sent-history">
+        <div class="side-panel-hdr" style="cursor:default"><span class="side-panel-title">Sent History</span></div>
+        <div id="sentHistory"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── VIEW: COHORTS ── -->
+<div class="view" id="view-cohorts">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem">
+    <h1 class="page-title">Cohort <em>Settings</em></h1>
+    <button class="tb-btn pri" onclick="openCohortModal('new')">+ Add Cohort</button>
+  </div>
+  <div class="settings-grid">
+    <div class="set-panel">
+      <div class="set-ph"><span class="set-pt">Active & Upcoming Cohorts</span><span style="font-size:.62rem;color:var(--tm)">Click Edit to modify</span></div>
+      <div class="set-body"><div id="cohortList"></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1.25rem">
+      <div class="set-panel">
+        <div class="set-ph"><span class="set-pt">Enrollment Controls</span></div>
+        <div class="set-body">
+          <div class="set-row"><div><div class="set-row-lbl">Max Seats Per Cohort</div><div class="set-row-sub">Applied to new cohorts</div></div><input type="number" class="set-input" value="12" onchange="saveSetting('maxSeats',this.value)"></div>
+          <div class="set-row"><div><div class="set-row-lbl">Accept Applications</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="set-row"><div><div class="set-row-lbl">Show Waitlist Option</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="set-row"><div><div class="set-row-lbl">Auto-Email on Status Change</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="set-row"><div><div class="set-row-lbl">Require Documents Before Enrollment</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+      </div>
+      <div class="set-panel">
+        <div class="set-ph"><span class="set-pt">Application Window</span></div>
+        <div class="set-body">
+          <div class="set-row"><div><div class="set-row-lbl">Next Cohort Opens</div></div><input type="date" class="set-input" value="2026-06-01"></div>
+          <div class="set-row"><div><div class="set-row-lbl">Application Deadline</div></div><input type="date" class="set-input" value="2026-08-15"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── VIEW: TUITION ── -->
+<div class="view" id="view-tuition">
+  <div style="margin-bottom:1.25rem"><h1 class="page-title">Tuition & <em>Payment Plans</em></h1></div>
+  <div class="settings-grid">
+    <div class="set-panel">
+      <div class="set-ph"><span class="set-pt">Program Pricing</span></div>
+      <div class="set-body">
+        <div class="set-row"><div><div class="set-row-lbl">Base Tuition</div><div class="set-row-sub">Full 22-week program</div></div><input type="text" class="set-input" value="$6,800" onchange="saveSetting('baseTuition',this.value)"></div>
+        <div class="set-row"><div><div class="set-row-lbl">Pay-in-Full Discount</div></div><input type="text" class="set-input" value="5%"></div>
+        <div class="set-row"><div><div class="set-row-lbl">Enrollment Deposit</div><div class="set-row-sub">Non-refundable</div></div><input type="text" class="set-input" value="$500"></div>
+        <div class="set-row"><div><div class="set-row-lbl">Materials Kit Value</div></div><input type="text" class="set-input" value="$400+"></div>
+        <div class="set-row"><div><div class="set-row-lbl">Weekend Track Upcharge</div></div><input type="text" class="set-input" value="$0"></div>
+      </div>
+    </div>
+    <div class="set-panel">
+      <div class="set-ph"><span class="set-pt">Scholarship Program</span></div>
+      <div class="set-body">
+        <div class="set-row"><div><div class="set-row-lbl">Scholarship Seats Per Cohort</div></div><input type="number" class="set-input" value="2"></div>
+        <div class="set-row"><div><div class="set-row-lbl">Max Scholarship Award</div></div><input type="text" class="set-input" value="$2,000"></div>
+        <div class="set-row"><div><div class="set-row-lbl">Scholarship Applications Open</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:.9rem;padding:.85rem 1.1rem;background:var(--bg-surface);border:1px solid var(--border-gold);font-size:.7rem;color:var(--gold-dim);line-height:1.65">
+    ◈ &nbsp;Changes save to Firestore and update the live site automatically once Firebase is connected. Test Stripe payment links after updating pricing.
+  </div>
+</div>
+
+<!-- ── VIEW: SITE CONTENT ── -->
+<div class="view" id="view-site">
+  <div style="margin-bottom:1.25rem"><h1 class="page-title">Site <em>Content</em></h1></div>
+  <div class="settings-grid">
+    <div class="set-panel">
+      <div class="set-ph"><span class="set-pt">Hero Section</span></div>
+      <div class="set-body" style="display:flex;flex-direction:column;gap:.9rem">
+        <div class="modal-f"><label>Headline</label><input type="text" value="Where Nail Artists Become Industry Leaders."></div>
+        <div class="modal-f"><label>Subheadline</label><input type="text" value="Atelier Onyx is a private nail arts academy…"></div>
+        <div class="modal-f"><label>Next Cohort Label</label><input type="text" value="Next Cohort Starts September 2026"></div>
+      </div>
+    </div>
+    <div class="set-panel">
+      <div class="set-ph"><span class="set-pt">Hero Stats</span></div>
+      <div class="set-body" style="display:flex;flex-direction:column;gap:.9rem">
+        <div class="modal-f"><label>Stat 1 Number</label><input type="text" value="94%"></div>
+        <div class="modal-f"><label>Stat 1 Label</label><input type="text" value="Graduate Employment"></div>
+        <div class="modal-f"><label>Stat 2 Number</label><input type="text" value="8:1"></div>
+        <div class="modal-f"><label>Stat 2 Label</label><input type="text" value="Student-Mentor Ratio"></div>
+      </div>
+    </div>
+    <div class="set-panel" style="grid-column:1/-1">
+      <div class="set-ph"><span class="set-pt">FAQ Answers</span></div>
+      <div class="set-body" style="display:flex;flex-direction:column;gap:.9rem">
+        <div class="modal-f"><label>Do I need prior experience?</label><textarea style="width:100%;background:var(--bg-raised);border:1px solid var(--border);color:var(--tp);font-family:'Jost',sans-serif;font-size:.78rem;font-weight:300;padding:.58rem .78rem;outline:none;resize:vertical;min-height:60px">No prior experience is required for admission…</textarea></div>
+        <div class="modal-f"><label>Is there job placement assistance?</label><textarea style="width:100%;background:var(--bg-raised);border:1px solid var(--border);color:var(--tp);font-family:'Jost',sans-serif;font-size:.78rem;font-weight:300;padding:.58rem .78rem;outline:none;resize:vertical;min-height:60px">Yes. Atelier Onyx maintains active partnerships…</textarea></div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:1rem;display:flex;justify-content:flex-end">
+    <button class="tb-btn pri" onclick="showToast('Site content saved.','success')">Save All Changes</button>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ══════ APPLICATION DRAWER ══════ -->
+<div class="drw-overlay" id="drwOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="appDrawer">
+  <div class="drawer-sheet-handle" id="drwHandle"></div>
+  <div class="drw-header">
+    <div>
+      <div class="drw-name" id="drwName">—</div>
+      <div class="drw-meta">
+        <span class="spill sp-pending" id="drwStatus">Pending</span>
+        <span class="drw-id" id="drwId">—</span>
+        <span class="ctag" id="drwCohort">—</span>
+      </div>
+    </div>
+    <button class="drw-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drw-tabs">
+    <button class="drw-tab active" onclick="switchTab('overview',this)">Overview</button>
+    <button class="drw-tab" onclick="switchTab('essays',this)">Essays</button>
+    <button class="drw-tab" onclick="switchTab('documents',this)">Documents</button>
+    <button class="drw-tab" onclick="switchTab('timeline',this)">Timeline</button>
+  </div>
+  <div class="drw-body">
+    <div class="drw-tc active" id="drwTab-overview">
+      <div class="det-section"><div class="det-sec-title">Personal Information</div><div class="det-grid" id="drwPersonal"></div></div>
+      <div class="det-section"><div class="det-sec-title">Background</div><div class="det-grid" id="drwBg"></div></div>
+      <div class="det-section"><div class="det-sec-title">Program Preference</div><div class="det-grid" id="drwProg"></div></div>
+    </div>
+    <div class="drw-tc" id="drwTab-essays">
+      <div id="drwEssays"></div>
+    </div>
+    <div class="drw-tc" id="drwTab-documents">
+      <div class="det-section">
+        <div class="det-sec-title">Required Documentation</div>
+        <div class="doc-note">All documents are required before enrollment can be finalized. Accepted formats: JPG, PNG, PDF. Max 10MB per file. Files are stored securely in Firebase Storage.</div>
+        <div class="doc-zone" id="drwDocs" style="margin-top:1rem"></div>
+      </div>
+    </div>
+    <div class="drw-tc" id="drwTab-timeline">
+      <div class="timeline" id="drwTimeline"></div>
+    </div>
+  </div>
+  <div class="status-changer">
+    <span class="sc-label">Update Status</span>
+    <div class="status-opts" id="statusOpts">
+      <button class="st-opt" onclick="updateStatus('pending_review')">Pending</button>
+      <button class="st-opt" onclick="updateStatus('shortlisted')">Shortlist</button>
+      <button class="st-opt" onclick="updateStatus('interview_scheduled')">Interview</button>
+      <button class="st-opt" onclick="updateStatus('docs_required')">Docs Required</button>
+      <button class="st-opt" onclick="updateStatus('enrolled')">Enroll ✓</button>
+      <button class="st-opt" onclick="updateStatus('waitlisted')">Waitlist</button>
+      <button class="st-opt" onclick="updateStatus('declined')">Decline</button>
+    </div>
+    <div class="note-row">
+      <input type="text" class="note-inp" id="noteInp" placeholder="Add a note (saved to timeline)…">
+      <button class="note-save" onclick="saveNote()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MODALS ══════ -->
+<!-- Cohort Modal -->
+<div class="modal-ov" id="cohortModal" onclick="if(event.target===this)closeModal('cohortModal')">
+  <div class="modal">
+    <div class="modal-h"><div class="modal-title" id="cohortModalTitle">Edit Cohort</div><button class="modal-cls" onclick="closeModal('cohortModal')">✕</button></div>
+    <div class="modal-b">
+      <div class="modal-f"><label>Cohort Name</label><input type="text" id="mc-name" placeholder="e.g. September 2026 — Full Time"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="modal-f"><label>Start Date</label><input type="date" id="mc-start"></div>
+        <div class="modal-f"><label>End Date</label><input type="date" id="mc-end"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="modal-f"><label>Track</label><select id="mc-track"><option value="fulltime">Full-Time (Mon–Fri)</option><option value="weekend">Weekend (Fri–Sun)</option></select></div>
+        <div class="modal-f"><label>Total Seats</label><input type="number" id="mc-seats" value="12" min="1" max="20"></div>
+      </div>
+      <div class="modal-f"><label>Status</label><select id="mc-status"><option value="upcoming">Upcoming</option><option value="open">Open — Accepting Applications</option><option value="filling">Filling Fast</option><option value="full">Full</option></select></div>
+    </div>
+    <div class="modal-foot"><button class="modal-btn" onclick="closeModal('cohortModal')">Cancel</button><button class="modal-btn ok" onclick="saveCohort()">Save Cohort</button></div>
+  </div>
+</div>
+
+<!-- Event Modal -->
+<div class="modal-ov" id="eventModal" onclick="if(event.target===this)closeModal('eventModal')">
+  <div class="modal">
+    <div class="modal-h"><div class="modal-title" id="eventModalTitle">Add Event</div><button class="modal-cls" onclick="closeModal('eventModal')">✕</button></div>
+    <div class="modal-b">
+      <div class="modal-f"><label>Event Title</label><input type="text" id="ev-title" placeholder="e.g. Interview — Maya Okonkwo"></div>
+      <div class="modal-f"><label>Event Type</label><select id="ev-type"><option value="interview">Interview</option><option value="tour">Tour / Info Session</option><option value="cohort">Cohort Start / End</option><option value="deadline">Application Deadline</option><option value="other">Other</option></select></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="modal-f"><label>Date</label><input type="date" id="ev-date"></div>
+        <div class="modal-f"><label>Time</label><input type="time" id="ev-time" value="10:00"></div>
+      </div>
+      <div class="modal-f"><label>Notes (optional)</label><textarea id="ev-notes" style="min-height:60px" placeholder="Location, applicant name, link…"></textarea></div>
+    </div>
+    <div class="modal-foot"><button class="modal-btn" onclick="closeModal('eventModal')">Cancel</button><button class="modal-btn ok" onclick="saveEvent()">Save Event</button></div>
+  </div>
+</div>
+
+<!-- Bulk Status Modal -->
+<div class="modal-ov" id="bulkModal" onclick="if(event.target===this)closeModal('bulkModal')">
+  <div class="modal">
+    <div class="modal-h"><div class="modal-title">Bulk Status Update</div><button class="modal-cls" onclick="closeModal('bulkModal')">✕</button></div>
+    <div class="modal-b">
+      <div style="font-size:.78rem;color:var(--ts);margin-bottom:.5rem">Update status for <strong id="bulkCount" style="color:var(--cream)">0</strong> selected applicants:</div>
+      <div class="modal-f"><label>New Status</label><select id="bulk-status"><option value="pending_review">Pending Review</option><option value="shortlisted">Shortlisted</option><option value="interview_scheduled">Interview Scheduled</option><option value="docs_required">Docs Required</option><option value="enrolled">Enrolled</option><option value="waitlisted">Waitlisted</option><option value="declined">Declined</option></select></div>
+      <div class="modal-f"><label>Note (optional — added to all timelines)</label><input type="text" id="bulk-note" placeholder="e.g. Shortlisted for September 2026 cohort"></div>
+    </div>
+    <div class="modal-foot"><button class="modal-btn" onclick="closeModal('bulkModal')">Cancel</button><button class="modal-btn ok" onclick="applyBulkStatus()">Apply to All</button></div>
+  </div>
+</div>
+
+<!-- Email Preview Modal -->
+<div class="modal-ov" id="previewModal" onclick="if(event.target===this)closeModal('previewModal')">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-h"><div class="modal-title">Email Preview</div><button class="modal-cls" onclick="closeModal('previewModal')">✕</button></div>
+    <div class="modal-b">
+      <div style="font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tm);margin-bottom:.3rem">Subject</div>
+      <div style="font-size:.82rem;color:var(--tp);margin-bottom:1.1rem;padding:.6rem .8rem;background:var(--bg-surface);border:1px solid var(--border)" id="previewSubject"></div>
+      <div style="font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tm);margin-bottom:.3rem">Message (sample for first recipient)</div>
+      <div style="font-size:.82rem;color:var(--ts);padding:.8rem;background:var(--bg-surface);border:1px solid var(--border);white-space:pre-wrap;line-height:1.75;max-height:300px;overflow-y:auto" id="previewBody"></div>
+    </div>
+    <div class="modal-foot"><button class="modal-btn" onclick="closeModal('previewModal')">Close</button><button class="modal-btn ok" onclick="sendBulkEmail();closeModal('previewModal')">Send Now →</button></div>
+  </div>
+</div>
+
+<div class="toast-c" id="toastC"></div>
+
+<!-- ════════════════════════════════════
+     SCRIPT
+════════════════════════════════════ -->
+<script>
+/* ── Firebase Config ── */
+const FIREBASE_ENABLED = false;
+const firebaseConfig = { apiKey:"YOUR_KEY", authDomain:"YOUR.firebaseapp.com", projectId:"YOUR_ID" };
+
+/* ── Demo Data ── */
+const DEMO = [
+  { id:'APP-2A4F1C', personal:{firstName:'Maya',lastName:'Okonkwo',email:'maya@email.com',phone:'(212) 555-0101',city:'New York, NY',howHeard:'Instagram',pronouns:'She / Her'}, background:{currentOccupation:'Financial Analyst',education:"Bachelor's Degree",experienceLevel:'hobbyist',backgroundStory:'I spent 10 years in finance and realized I was building someone else\'s dream. I\'ve been doing nails for friends for 3 years and I want to make it my career.'}, goals:{careerGoal:'independent',salaryExpectation:85000,whyOnyx:'The clinic floor model is what sold me. I don\'t want theory. I want to perform.',commitment:'I have restructured my entire schedule. I have 3 months of savings. I am completely ready.'}, program:{schedulePreference:'fulltime',cohortStart:'September 2026',paymentPlan:'Pay in Full (5% discount)',constraints:[]}, status:'shortlisted', score:92, submittedAt:'2026-03-01', docs:{govId:'uploaded',ssn:'uploaded',birthDoc:'pending'}, notes:[], timeline:[{t:'Application submitted',d:'Mar 1, 2026',f:true},{t:'Reviewed by admissions',d:'Mar 3, 2026',f:true},{t:'<strong>Shortlisted</strong> — strong career narrative',d:'Mar 4, 2026',f:true}] },
+  { id:'APP-8B2D3E', personal:{firstName:'Jordyn',lastName:'Rivera',email:'jordyn@email.com',phone:'(646) 555-0188',city:'Brooklyn, NY',howHeard:'Friend Referral',pronouns:'She / Her'}, background:{currentOccupation:'Esthetician',education:'Cosmetology School',experienceLevel:'some',backgroundStory:'I have a cosmetology license but my nail training was minimal. I want to specialize properly.'}, goals:{careerGoal:'salon',salaryExpectation:65000,whyOnyx:'The reputation of the clinic floor training and the small cohort size drew me in.',commitment:'I work part-time and have arranged coverage for the full program duration.'}, program:{schedulePreference:'fulltime',cohortStart:'September 2026',paymentPlan:'2-Part Payment',constraints:['parttime']}, status:'interview_scheduled', score:87, submittedAt:'2026-03-03', docs:{govId:'uploaded',ssn:'pending',birthDoc:'not_submitted'}, notes:['Strong existing foundation.'], timeline:[{t:'Application submitted',d:'Mar 3, 2026',f:true},{t:'Reviewed — flagged for interview',d:'Mar 5, 2026',f:true},{t:'<strong>Interview scheduled</strong> — March 28',d:'Mar 6, 2026',f:true}] },
+  { id:'APP-3C9E5F', personal:{firstName:'Tara',lastName:'Mensah',email:'tara@email.com',phone:'(917) 555-0144',city:'Queens, NY',howHeard:'TikTok',pronouns:'She / Her'}, background:{currentOccupation:'Retail Manager',education:'Associate Degree',experienceLevel:'none',backgroundStory:'Complete beginner but deeply motivated. Two years of consuming nail content and I want to build this into a career.'}, goals:{careerGoal:'editorial',salaryExpectation:55000,whyOnyx:'The editorial angle and portfolio focus is exactly what I\'m looking for.',commitment:'I have given notice at my job. I am 100% committed.'}, program:{schedulePreference:'fulltime',cohortStart:'September 2026',paymentPlan:'Monthly Installment Plan',constraints:[]}, status:'pending_review', score:74, submittedAt:'2026-03-08', docs:{govId:'not_submitted',ssn:'not_submitted',birthDoc:'not_submitted'}, notes:[], timeline:[{t:'Application submitted',d:'Mar 8, 2026',f:true}] },
+  { id:'APP-5D1A7B', personal:{firstName:'Camille',lastName:'Dubois',email:'camille@email.com',phone:'(212) 555-0177',city:'Manhattan, NY',howHeard:'Google Search',pronouns:'She / Her'}, background:{currentOccupation:'Freelance Makeup Artist',education:"Bachelor's Degree",experienceLevel:'hobbyist',backgroundStory:'Four years doing nails alongside makeup. I want to formalize, specialize, and separate the two businesses.'}, goals:{careerGoal:'independent',salaryExpectation:95000,whyOnyx:'The mentorship ratio and the business curriculum. No other program includes that kind of depth.',commitment:'My makeup schedule is flexible. Nails would become primary. I have the financial runway.'}, program:{schedulePreference:'weekend',cohortStart:'January 2027',paymentPlan:'Pay in Full (5% discount)',constraints:['parttime']}, status:'enrolled', score:96, submittedAt:'2026-02-15', docs:{govId:'uploaded',ssn:'uploaded',birthDoc:'uploaded'}, notes:['Exceptional candidate. Existing client base is an asset.'], timeline:[{t:'Application submitted',d:'Feb 15, 2026',f:true},{t:'Shortlisted immediately',d:'Feb 16, 2026',f:true},{t:'Interview — outstanding',d:'Feb 20, 2026',f:true},{t:'<strong>Enrolled</strong> — deposit received',d:'Feb 22, 2026',f:true}] },
+  { id:'APP-7E3B9A', personal:{firstName:'Aaliyah',lastName:'Torres',email:'aaliyah@email.com',phone:'(718) 555-0166',city:'Bronx, NY',howHeard:'Current Student',pronouns:'She / Her'}, background:{currentOccupation:'Nursing Assistant',education:'High School Diploma',experienceLevel:'none',backgroundStory:'Healthcare is draining me. I want work that is creative, mine, and allows me to build something.'}, goals:{careerGoal:'salon',salaryExpectation:50000,whyOnyx:'A former student told me this is the real thing. That\'s enough for me.',commitment:'I work nights. I can attend full days. I am completely available.'}, program:{schedulePreference:'fulltime',cohortStart:'September 2026',paymentPlan:'Scholarship Consideration',constraints:['parttime']}, status:'docs_required', score:68, submittedAt:'2026-03-10', docs:{govId:'pending',ssn:'not_submitted',birthDoc:'pending'}, notes:['Scholarship applicant.'], timeline:[{t:'Application submitted',d:'Mar 10, 2026',f:true},{t:'Flagged for scholarship review',d:'Mar 11, 2026',f:false},{t:'<strong>Docs Required</strong> — email sent',d:'Mar 12, 2026',f:true}] },
+  { id:'APP-9F4C2D', personal:{firstName:'Simone',lastName:'Walsh',email:'simone@email.com',phone:'(212) 555-0199',city:'Harlem, NY',howHeard:'Instagram',pronouns:'She / Her'}, background:{currentOccupation:'Stay-at-home parent',education:'Some College',experienceLevel:'hobbyist',backgroundStory:'My kids are school age now and it\'s time for me to build something for myself.'}, goals:{careerGoal:'independent',salaryExpectation:60000,whyOnyx:'The structured schedule and real-client model means I can learn fast and get to income quickly.',commitment:'Childcare arranged Monday through Friday. I am ready.'}, program:{schedulePreference:'fulltime',cohortStart:'September 2026',paymentPlan:'2-Part Payment',constraints:['childcare']}, status:'waitlisted', score:71, submittedAt:'2026-03-05', docs:{govId:'uploaded',ssn:'not_submitted',birthDoc:'uploaded'}, notes:[], timeline:[{t:'Application submitted',d:'Mar 5, 2026',f:true},{t:'<strong>Waitlisted</strong> — cohort nearing capacity',d:'Mar 7, 2026',f:true}] },
+  { id:'APP-1G5D4E', personal:{firstName:'Priya',lastName:'Nair',email:'priya@email.com',phone:'(646) 555-0133',city:'Jersey City, NJ',howHeard:'TikTok',pronouns:'She / Her'}, background:{currentOccupation:'Software QA Engineer',education:"Bachelor's Degree",experienceLevel:'none',backgroundStory:'I want a complete career change into something tactile and creative.'}, goals:{careerGoal:'editorial',salaryExpectation:70000,whyOnyx:'The portfolio-first approach and clinic floor are unique.',commitment:'Six months savings. Fully available.'}, program:{schedulePreference:'fulltime',cohortStart:'September 2026',paymentPlan:'Monthly Installment Plan',constraints:[]}, status:'declined', score:55, submittedAt:'2026-03-12', docs:{govId:'not_submitted',ssn:'not_submitted',birthDoc:'not_submitted'}, notes:['Career intent unclear.'], timeline:[{t:'Application submitted',d:'Mar 12, 2026',f:true},{t:'<strong>Declined</strong> — encouraged to reapply',d:'Mar 15, 2026',f:true}] },
+];
+
+const COHORTS = [
+  {id:'c1',name:'September 2026 — Full Time', start:'2026-09-08',end:'2027-02-13',track:'fulltime',seats:12,enrolled:3,status:'open'},
+  {id:'c2',name:'September 2026 — Weekend',   start:'2026-09-12',end:'2027-05-01',track:'weekend', seats:12,enrolled:1,status:'filling'},
+  {id:'c3',name:'January 2027 — Full Time',   start:'2027-01-12',end:'2027-06-20',track:'fulltime',seats:12,enrolled:0,status:'upcoming'},
+  {id:'c4',name:'April 2027 — Full Time',     start:'2027-04-07',end:'2027-09-25',track:'fulltime',seats:12,enrolled:0,status:'upcoming'},
+];
+
+const EVENTS = [
+  {id:'e1',title:'Interview — Jordyn Rivera',  type:'interview',date:'2026-03-28',time:'10:00',notes:'Virtual via Google Meet'},
+  {id:'e2',title:'Campus Tour — Group A',      type:'tour',    date:'2026-03-29',time:'14:00',notes:'In-person, lobby entrance'},
+  {id:'e3',title:'Sep 2026 Cohort Begins',     type:'cohort',  date:'2026-09-08',time:'09:00',notes:'Full-time track'},
+  {id:'e4',title:'Application Deadline',       type:'deadline',date:'2026-08-15',time:'23:59',notes:'September 2026 cohort'},
+  {id:'e5',title:'Interview — Maya Okonkwo',   type:'interview',date:'2026-04-05',time:'11:00',notes:'In-person'},
+];
+
+const EMAIL_TEMPLATES = {
+  custom:    {subject:'',body:''},
+  shortlist: {subject:'You\'ve been shortlisted — Atelier Onyx',body:'Dear {first_name},\n\nThank you for your application to Atelier Onyx. After reviewing your submission, we are pleased to let you know that you have been shortlisted for the {cohort} cohort.\n\nOur admissions team will be in touch within the next 3–5 business days to schedule your interview.\n\nIn the meantime, if you have any questions, please don\'t hesitate to reach out.\n\nWarm regards,\nAdmissions Team\nAtelier Onyx Academy'},
+  interview: {subject:'Interview Invitation — Atelier Onyx',body:'Dear {first_name},\n\nCongratulations — we would like to invite you to interview for admission to Atelier Onyx.\n\nPlease use the link below to select a time that works for you:\n[BOOKING LINK]\n\nYour interview will be approximately 30 minutes and can be conducted in-person or virtually. Come prepared to discuss your application and your goals.\n\nWe look forward to meeting you.\n\nWarm regards,\nAdmissions Team\nAtelier Onyx Academy'},
+  enrolled:  {subject:'Welcome to Atelier Onyx — Enrollment Offer',body:'Dear {first_name},\n\nIt is our great pleasure to offer you a place in the {cohort} cohort at Atelier Onyx.\n\nTo secure your seat, please complete your enrollment deposit of $500 within 5 business days using the link below:\n[DEPOSIT LINK]\n\nYou will also be required to submit the following documents before your first day:\n• Government-issued photo ID\n• Social Security Card, Tax ID Card, or DHS Employment Authorization Document\n• Proof of date of birth (birth certificate or passport)\n\nFull enrollment instructions will follow upon receipt of your deposit.\n\nWelcome to the academy.\n\nWarm regards,\nAdmissions Team\nAtelier Onyx Academy'},
+  docs:      {subject:'Action Required: Documents Needed — Atelier Onyx',body:'Dear {first_name},\n\nThank you for your continued interest in Atelier Onyx. To proceed with your enrollment for the {cohort} cohort, we require the following documents:\n\n1. Government-issued photo ID (Driver\'s License, State ID, or Passport)\n2. Social Security Card, Tax ID Card, or Department of Homeland Security Employment Authorization Document\n3. Proof of date of birth (Birth Certificate or Passport biographic page)\n\nPlease upload your documents securely through your applicant portal:\n[PORTAL LINK]\n\nDocuments must be submitted within 10 business days. If you have questions about accepted formats or need assistance, reply to this email.\n\nWarm regards,\nAdmissions Team\nAtelier Onyx Academy'},
+  waitlist:  {subject:'Waitlist Confirmation — Atelier Onyx',body:'Dear {first_name},\n\nThank you for applying to Atelier Onyx. After careful review of your application, we have placed you on the waitlist for the {cohort} cohort.\n\nWaitlisted applicants are reviewed when seats become available. We will contact you immediately if a place opens.\n\nYour application remains active. If you would like to be considered for a future cohort, please let us know.\n\nThank you for your patience and your commitment.\n\nWarm regards,\nAdmissions Team\nAtelier Onyx Academy'},
+  declined:  {subject:'Your Application to Atelier Onyx',body:'Dear {first_name},\n\nThank you sincerely for applying to Atelier Onyx. After reviewing your application, we are unable to offer you a place in the {cohort} cohort at this time.\n\nWe encourage you to reapply in a future cycle. We would be happy to speak with you about what might strengthen a future application.\n\nWe appreciate your interest and wish you the very best.\n\nWarm regards,\nAdmissions Team\nAtelier Onyx Academy'},
+};
+
+const DOC_TYPES = [
+  {key:'govId',    name:'Government-Issued Photo ID',     icon:'🪪', desc:'Driver\'s License, State ID, or Passport — must be current and unexpired'},
+  {key:'ssn',      name:'SSN / Tax ID / DHS Document',    icon:'📋', desc:'Social Security Card, Tax ID Card (ITIN), or DHS Employment Authorization Document (I-766 / I-94)'},
+  {key:'birthDoc', name:'Proof of Date of Birth',         icon:'📄', desc:'Birth Certificate or Passport biographic page — required for all enrollments'},
+];
+const DOC_STATUS_LABELS = { uploaded:'Uploaded ✓', pending:'Pending Review', not_submitted:'Not Submitted' };
+const SPILL_MAP = { pending_review:'sp-pending', shortlisted:'sp-short', interview_scheduled:'sp-interview', enrolled:'sp-enrolled', waitlisted:'sp-waitlist', declined:'sp-declined', docs_required:'sp-docs', review:'sp-review' };
+const STATUS_LABELS = { pending_review:'Pending Review', shortlisted:'Shortlisted', interview_scheduled:'Interview Sched.', enrolled:'Enrolled', waitlisted:'Waitlisted', declined:'Declined', docs_required:'Docs Required' };
+const GOAL_LABELS = { salon:'Salon Employment', independent:'Independent / Suite', editorial:'Editorial & Brand', educator:'Educator / Influencer' };
+const SCHED_LABELS = { fulltime:'Full-Time', weekend:'Weekend Extended' };
+const EXP_LABELS = { none:'Complete Beginner', hobbyist:'Hobbyist', some:'Some Training', licensed:'Licensed Pro' };
+
+/* ── STATE ── */
+let allApps = [...DEMO], filteredApps = [...DEMO];
+let statusFilter = 'all', currentPage = 1, selectedIds = new Set();
+const PER_PAGE = 10;
+let activeId = null, cohorts = [...COHORTS], calDate = new Date(2026, 2, 1), events = [...EVENTS], editingCohortId = null;
+let emailRecipients = [];
+
+/* ══════════ INIT ══════════ */
+// Resize: switch table/card view
+window.addEventListener('resize', ()=>{ renderCards(); });
+
+// Swipe down on drawer handle to close (mobile)
+(function(){
+  let startY=0, dragging=false;
+  document.addEventListener('touchstart', e=>{
+    const handle=document.getElementById('drwHandle');
+    if(handle&&handle.contains(e.target)){ startY=e.touches[0].clientY; dragging=true; }
+  },{passive:true});
+  document.addEventListener('touchmove', e=>{
+    if(!dragging) return;
+    const dy=e.touches[0].clientY-startY;
+    if(dy>60){ dragging=false; closeDrawer(); }
+  },{passive:true});
+  document.addEventListener('touchend',()=>{ dragging=false; });
+})();
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderTable(); updateStats(); renderCohorts();
+  renderAnalytics(); renderCalendar(); renderUpcoming();
+  renderEmailSidebar(); renderSentHistory();
+  renderDocsView(); updateSyncTime();
+  setInterval(updateSyncTime, 30000);
+});
+
+function updateSyncTime(){
+  const d=new Date();
+  document.getElementById('syncTime').textContent=`${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`;
+}
+
+/* ══════════ MOBILE NAV ══════════ */
+function toggleMobileNav(){
+  document.getElementById('sidenav').classList.toggle('open');
+  document.getElementById('navOverlay').classList.toggle('show');
+}
+function closeMobileNav(){
+  document.getElementById('sidenav').classList.remove('open');
+  document.getElementById('navOverlay').classList.remove('show');
+}
+
+/* ══════════ VIEW SWITCHING ══════════ */
+function showView(name, el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(el) el.classList.add('active');
+  const lbl={applications:'Applications',documents:'Documents',analytics:'Analytics',scheduling:'Scheduling',email:'Bulk Email',cohorts:'Cohort Settings',tuition:'Tuition & Plans',site:'Site Content'};
+  document.getElementById('bcCurrent').textContent=lbl[name]||name;
+  closeMobileNav();
+}
+
+/* ══════════ STATS ══════════ */
+function updateStats(){
+  const t=allApps.length, p=allApps.filter(a=>a.status==='pending_review').length,
+    s=allApps.filter(a=>a.status==='shortlisted').length,
+    e=allApps.filter(a=>a.status==='enrolled').length,
+    d=allApps.filter(a=>a.status==='docs_required'||hasDocIssue(a)).length;
+  document.getElementById('s-total').textContent=t;
+  document.getElementById('s-pending').textContent=p;
+  document.getElementById('s-short').textContent=s;
+  document.getElementById('s-enrolled').textContent=e;
+  document.getElementById('s-docs').textContent=d;
+  document.getElementById('s-seats').textContent=`${e} / 12 seats`;
+  const pb=document.getElementById('pendingBadge');
+  pb.textContent=p; pb.style.display=p?'inline':'none';
+  const db=document.getElementById('docsBadge');
+  db.textContent=d; db.style.display=d?'inline':'none';
+}
+function hasDocIssue(app){ if(!app.docs) return false; return Object.values(app.docs).some(v=>v==='not_submitted'||v==='pending'); }
+
+/* ══════════ TABLE ══════════ */
+function renderCards(){
+  const isMobile=window.innerWidth<=640;
+  const tblWrap=document.querySelector('.tbl-wrap');
+  const cards=document.getElementById('appCards');
+  if(!tblWrap||!cards) return;
+  if(isMobile){
+    tblWrap.style.display='none';
+    cards.style.display='block';
+  } else {
+    tblWrap.style.display='';
+    cards.style.display='none';
+  }
+  const start=(currentPage-1)*PER_PAGE, paged=filteredApps.slice(start,start+PER_PAGE);
+  const emptyMob=document.getElementById('emptyState');
+  if(!filteredApps.length){
+    cards.innerHTML='';
+    return;
+  }
+  cards.innerHTML=paged.map(a=>{
+    const scoreW=a.score+'%';
+    const docSummary=()=>{
+      if(!a.docs) return '<span class="doc-ico miss">No Docs</span>';
+      const all=Object.values(a.docs);
+      if(all.every(v=>v==='uploaded')) return '<span class="doc-ico ok">All Docs ✓</span>';
+      const miss=all.filter(v=>v==='not_submitted').length;
+      const pend=all.filter(v=>v==='pending').length;
+      let out='';
+      if(miss) out+=`<span class="doc-ico miss">${miss} Missing</span>`;
+      if(pend) out+=`<span class="doc-ico pend">${pend} Pending</span>`;
+      return out||'<span class="doc-ico ok">Docs OK</span>';
+    };
+    return `<div class="app-card ${selectedIds.has(a.id)?'selected':''}" onclick="openDrawer('${a.id}')">
+      <input type="checkbox" class="row-check app-card-check" ${selectedIds.has(a.id)?'checked':''} onclick="event.stopPropagation()" onchange="toggleSelect('${a.id}',this)">
+      <div class="app-card-top">
+        <div>
+          <div class="app-card-name">${a.personal.firstName} ${a.personal.lastName}</div>
+          <div class="app-card-email">${a.personal.email}</div>
+        </div>
+        <span class="spill ${SPILL_MAP[a.status]||'sp-pending'}">${STATUS_LABELS[a.status]||a.status}</span>
+      </div>
+      <div class="app-card-row">
+        <span class="ctag">${a.program.cohortStart}</span>
+        <span class="app-card-meta">${fmtDate(a.submittedAt)}</span>
+        <span class="app-card-meta" style="margin-left:auto">${docSummary()}</span>
+      </div>
+      <div class="app-card-score-bar">
+        <div class="app-card-score-track"><div class="app-card-score-fill" style="width:${scoreW}"></div></div>
+        <div class="app-card-score-val">${a.score}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderTable(){
+  const tbody=document.getElementById('appTbody');
+  const start=(currentPage-1)*PER_PAGE, paged=filteredApps.slice(start,start+PER_PAGE);
+  document.getElementById('emptyState').style.display=filteredApps.length?'none':'block';
+  tbody.innerHTML=paged.map(a=>{
+    const dc=docChip(a);
+    return `<tr onclick="openDrawer('${a.id}')" class="${activeId===a.id?'selected':selectedIds.has(a.id)?'row-checked':''}">
+      <td onclick="event.stopPropagation()"><input type="checkbox" class="row-check" ${selectedIds.has(a.id)?'checked':''} onchange="toggleSelect('${a.id}',this)"></td>
+      <td class="pri">${a.personal.firstName} ${a.personal.lastName}<div class="td-sub">${a.personal.email}</div><div class="td-id">${a.id}</div></td>
+      <td><span class="spill ${SPILL_MAP[a.status]||'sp-pending'}">${STATUS_LABELS[a.status]||a.status}</span></td>
+      <td class="doc-col">${dc}</td>
+      <td><span class="ctag">${a.program.cohortStart}</span></td>
+      <td class="score-col"><div class="score-bar"><div class="score-track"><div class="score-fill" style="width:${a.score}%"></div></div><div class="score-val">${a.score}</div></div></td>
+      <td>${fmtDate(a.submittedAt)}</td>
+      <td><div class="row-acts"><button class="row-btn" onclick="event.stopPropagation();openDrawer('${a.id}')">View</button><button class="row-btn danger" onclick="event.stopPropagation();quickDecline('${a.id}')">✕</button></div></td>
+    </tr>`;
+  }).join('');
+  renderPag();
+  renderCards();
+}
+function docChip(app){
+  if(!app.docs) return '<span class="doc-ico miss">No Docs</span>';
+  const all=Object.values(app.docs);
+  if(all.every(v=>v==='uploaded')) return '<span class="doc-ico ok">All Docs ✓</span>';
+  const miss=all.filter(v=>v==='not_submitted').length;
+  const pend=all.filter(v=>v==='pending').length;
+  let out='';
+  if(miss) out+=`<span class="doc-ico miss">${miss} Missing</span>`;
+  if(pend) out+=`<span class="doc-ico pend">${pend} Pending</span>`;
+  if(!miss&&!pend) out='<span class="doc-ico ok">Docs OK</span>';
+  return `<div class="doc-icons">${out}</div>`;
+}
+function renderPag(){
+  const total=filteredApps.length, pages=Math.ceil(total/PER_PAGE);
+  const s=(currentPage-1)*PER_PAGE+1, e=Math.min(currentPage*PER_PAGE,total);
+  document.getElementById('pagInfo').textContent=total?`Showing ${s}–${e} of ${total}`:'No results';
+  let h=`<button class="pg-btn" onclick="goPage(${currentPage-1})" ${currentPage<=1?'disabled':''}>‹</button>`;
+  for(let i=1;i<=pages;i++) h+=`<button class="pg-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+  h+=`<button class="pg-btn" onclick="goPage(${currentPage+1})" ${currentPage>=pages||!pages?'disabled':''}>›</button>`;
+  document.getElementById('pagBtns').innerHTML=h;
+}
+function goPage(p){ if(p<1||p>Math.ceil(filteredApps.length/PER_PAGE)) return; currentPage=p; renderTable(); }
+
+/* ══════════ FILTERS ══════════ */
+function setFilter(s,btn){
+  statusFilter=s;
+  document.querySelectorAll('.flt-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); currentPage=1; applyFilters();
+}
+function filterByStatus(s){ statusFilter=s; currentPage=1; applyFilters(); }
+function applyFilters(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const sort=document.getElementById('sortSel').value;
+  filteredApps=allApps.filter(a=>{
+    const name=`${a.personal.firstName} ${a.personal.lastName}`.toLowerCase();
+    const matchQ=!q||name.includes(q)||a.personal.email.toLowerCase().includes(q)||a.program.cohortStart.toLowerCase().includes(q)||a.id.toLowerCase().includes(q);
+    const matchS=statusFilter==='all'||a.status===statusFilter;
+    return matchQ&&matchS;
+  }).sort((a,b)=>{
+    if(sort==='newest') return new Date(b.submittedAt)-new Date(a.submittedAt);
+    if(sort==='oldest') return new Date(a.submittedAt)-new Date(b.submittedAt);
+    if(sort==='score-h') return b.score-a.score;
+    if(sort==='score-l') return a.score-b.score;
+    if(sort==='name')   return `${a.personal.lastName}${a.personal.firstName}`.localeCompare(`${b.personal.lastName}${b.personal.firstName}`);
+    return 0;
+  });
+  currentPage=1; renderTable();
+}
+
+/* ══════════ SELECTION ══════════ */
+function toggleSelect(id, cb){
+  if(cb.checked) selectedIds.add(id); else selectedIds.delete(id);
+  updateBulkButtons(); renderTable();
+}
+function toggleSelectAll(cb){
+  if(cb.checked) filteredApps.forEach(a=>selectedIds.add(a.id));
+  else selectedIds.clear();
+  updateBulkButtons(); renderTable();
+}
+function updateBulkButtons(){
+  const n=selectedIds.size;
+  ['bulkEmailBtn','bulkStatusBtn'].forEach(id=>{ document.getElementById(id).disabled=!n; });
+  document.getElementById('selCount').textContent=n;
+  document.getElementById('selCount2').textContent=n;
+}
+function openBulkFromSelection(){
+  emailRecipients=allApps.filter(a=>selectedIds.has(a.id)).map(a=>a.personal.email);
+  renderRecipTags();
+  showView('email', document.querySelectorAll('.nav-item')[4]);
+  document.getElementById('sendCount').textContent=emailRecipients.length;
+}
+function openBulkStatus(){
+  document.getElementById('bulkCount').textContent=selectedIds.size;
+  openModal('bulkModal');
+}
+function applyBulkStatus(){
+  const ns=document.getElementById('bulk-status').value;
+  const note=document.getElementById('bulk-note').value;
+  const now=fmtDate(new Date().toISOString().slice(0,10));
+  selectedIds.forEach(id=>{
+    const a=allApps.find(x=>x.id===id);
+    if(!a) return;
+    a.status=ns;
+    a.timeline=a.timeline||[];
+    a.timeline.push({t:`<strong>${STATUS_LABELS[ns]}</strong>${note?' — '+note:''}`,d:now,f:true});
+  });
+  selectedIds.clear(); updateBulkButtons(); updateStats(); applyFilters(); renderDocsView();
+  closeModal('bulkModal');
+  showToast(`Updated ${selectedIds.size||'selected'} applicants to ${STATUS_LABELS[ns]}.`,'success');
+}
+
+/* ══════════ DRAWER ══════════ */
+function openDrawer(id){
+  const a=allApps.find(x=>x.id===id); if(!a) return;
+  activeId=id;
+  document.getElementById('drwName').textContent=`${a.personal.firstName} ${a.personal.lastName}`;
+  document.getElementById('drwStatus').className=`spill ${SPILL_MAP[a.status]||'sp-pending'}`;
+  document.getElementById('drwStatus').textContent=STATUS_LABELS[a.status]||a.status;
+  document.getElementById('drwId').textContent=a.id;
+  document.getElementById('drwCohort').textContent=a.program.cohortStart;
+  const df=(lbl,val,full=false)=>`<div class="det-f${full?' full':''}"><div class="df-lbl">${lbl}</div><div class="df-val">${val||'—'}</div></div>`;
+  document.getElementById('drwPersonal').innerHTML=
+    df('Email',`<a href="mailto:${a.personal.email}" style="color:var(--gold)">${a.personal.email}</a>`)+df('Phone',a.personal.phone)+df('Location',a.personal.city)+df('How They Found Us',a.personal.howHeard)+df('Pronouns',a.personal.pronouns);
+  document.getElementById('drwBg').innerHTML=
+    df('Occupation',a.background.currentOccupation)+df('Education',a.background.education)+df('Experience',EXP_LABELS[a.background.experienceLevel]||a.background.experienceLevel)+df('App Score',`<span style="color:var(--gold);font-family:'DM Mono',monospace">${a.score} / 100</span>`);
+  document.getElementById('drwProg').innerHTML=
+    df('Schedule',SCHED_LABELS[a.program.schedulePreference])+df('Preferred Cohort',a.program.cohortStart)+df('Payment Plan',a.program.paymentPlan)+df('Career Goal',GOAL_LABELS[a.goals.careerGoal])+df('Salary Expectation',`$${a.goals.salaryExpectation.toLocaleString()}/yr`)+df('Constraints',a.program.constraints.length?a.program.constraints.join(', '):'None');
+  const essay=(q,v)=>`<div class="det-f full" style="margin-bottom:1.25rem"><div class="df-lbl">${q}</div><div class="df-val essay">${v||'No response'}</div></div>`;
+  document.getElementById('drwEssays').innerHTML=
+    `<div class="det-sec-title" style="margin-bottom:1rem">Written Responses</div>`+
+    essay('About You',a.background.backgroundStory)+essay('Why Atelier Onyx?',a.goals.whyOnyx)+essay('On Commitment',a.goals.commitment);
+  // Documents tab
+  const ds={uploaded:'<span class="doc-req-status" style="color:var(--s-enrolled)">✓ Uploaded</span>',pending:'<span class="doc-req-status" style="color:var(--gold)">⏳ Pending Review</span>',not_submitted:'<span class="doc-req-status" style="color:var(--s-declined)">✕ Not Submitted</span>'};
+  document.getElementById('drwDocs').innerHTML=DOC_TYPES.map(dt=>{
+    const st=(a.docs&&a.docs[dt.key])||'not_submitted';
+    const isUploaded=st==='uploaded';
+    return `<div class="doc-req">
+      <div class="doc-req-info"><div class="doc-req-icon">${dt.icon}</div><div><div class="doc-req-name">${dt.name}</div><div class="doc-req-desc">${dt.desc}</div></div></div>
+      <div class="doc-req-actions">${ds[st]||ds.not_submitted}<button class="doc-upload-btn ${isUploaded?'uploaded':''}" onclick="toggleDocStatus('${a.id}','${dt.key}',this)">${isUploaded?'Re-upload':'Upload'}</button></div>
+    </div>`;
+  }).join('');
+  // Timeline
+  document.getElementById('drwTimeline').innerHTML=(a.timeline||[]).map(t=>`<div class="tl-item"><div class="tl-dot ${t.f?'fill':''}"></div><div><div class="tl-txt">${t.t}</div><div class="tl-time">${t.d}</div></div></div>`).join('');
+  // Status opts
+  document.querySelectorAll('.st-opt').forEach(b=>{
+    const sm={pending_review:'Pending',shortlisted:'Shortlist',interview_scheduled:'Interview',docs_required:'Docs Required',enrolled:'Enroll ✓',waitlisted:'Waitlist',declined:'Decline'};
+    b.classList.toggle('cur',sm[a.status]===b.textContent);
+  });
+  switchTab('overview', document.querySelector('.drw-tab'));
+  document.getElementById('drwOverlay').classList.add('open');
+  document.getElementById('appDrawer').classList.add('open');
+  renderTable();
+}
+function closeDrawer(){ activeId=null; document.getElementById('drwOverlay').classList.remove('open'); document.getElementById('appDrawer').classList.remove('open'); renderTable(); }
+function switchTab(name, btn){
+  document.querySelectorAll('.drw-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.drw-tc').forEach(t=>t.classList.remove('active'));
+  if(btn) btn.classList.add('active'); else document.querySelector('.drw-tab').classList.add('active');
+  document.getElementById('drwTab-'+name).classList.add('active');
+}
+function toggleDocStatus(appId, docKey, btn){
+  const a=allApps.find(x=>x.id===appId); if(!a) return;
+  a.docs=a.docs||{};
+  const cur=a.docs[docKey]||'not_submitted';
+  const next=cur==='uploaded'?'pending':cur==='pending'?'not_submitted':'uploaded';
+  a.docs[docKey]=next;
+  const labels={uploaded:'Re-upload',pending:'Upload',not_submitted:'Upload'};
+  btn.textContent=labels[next]; btn.className=`doc-upload-btn ${next==='uploaded'?'uploaded':''}`;
+  const ds={uploaded:'<span class="doc-req-status" style="color:var(--s-enrolled)">✓ Uploaded</span>',pending:'<span class="doc-req-status" style="color:var(--gold)">⏳ Pending Review</span>',not_submitted:'<span class="doc-req-status" style="color:var(--s-declined)">✕ Not Submitted</span>'};
+  btn.parentElement.querySelector('.doc-req-status')?.replaceWith(...new DOMParser().parseFromString(ds[next],'text/html').body.childNodes);
+  updateStats(); renderDocsView();
+  showToast(`Document status updated.`,'success');
+}
+function updateStatus(ns){
+  const a=allApps.find(x=>x.id===activeId); if(!a) return;
+  a.status=ns;
+  const now=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  a.timeline=a.timeline||[];
+  a.timeline.push({t:`Status → <strong>${STATUS_LABELS[ns]}</strong>`,d:now,f:true});
+  document.getElementById('drwStatus').className=`spill ${SPILL_MAP[ns]||'sp-pending'}`;
+  document.getElementById('drwStatus').textContent=STATUS_LABELS[ns]||ns;
+  document.querySelectorAll('.st-opt').forEach(b=>{ const sm={pending_review:'Pending',shortlisted:'Shortlist',interview_scheduled:'Interview',docs_required:'Docs Required',enrolled:'Enroll ✓',waitlisted:'Waitlist',declined:'Decline'}; b.classList.toggle('cur',sm[ns]===b.textContent); });
+  document.getElementById('drwTimeline').innerHTML=(a.timeline||[]).map(t=>`<div class="tl-item"><div class="tl-dot ${t.f?'fill':''}"></div><div><div class="tl-txt">${t.t}</div><div class="tl-time">${t.d}</div></div></div>`).join('');
+  updateStats(); applyFilters(); renderDocsView();
+  showToast(`${a.personal.firstName} — ${STATUS_LABELS[ns]}`,ns==='enrolled'?'success':ns==='declined'?'error':'warn');
+}
+function saveNote(){
+  const a=allApps.find(x=>x.id===activeId), inp=document.getElementById('noteInp');
+  if(!a||!inp.value.trim()) return;
+  const now=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  a.timeline=a.timeline||[];
+  a.timeline.push({t:`Note: ${inp.value.trim()}`,d:now,f:false});
+  document.getElementById('drwTimeline').innerHTML=(a.timeline||[]).map(t=>`<div class="tl-item"><div class="tl-dot ${t.f?'fill':''}"></div><div><div class="tl-txt">${t.t}</div><div class="tl-time">${t.d}</div></div></div>`).join('');
+  inp.value=''; showToast('Note saved.','success');
+}
+function quickDecline(id){ if(confirm('Decline this application?')){ activeId=id; updateStatus('declined'); } }
+
+/* ══════════ DOCUMENTS VIEW ══════════ */
+function renderDocsView(){
+  const incomplete=allApps.filter(a=>a.status!=='declined'&&hasDocIssue(a));
+  if(!incomplete.length){ document.getElementById('docsView').innerHTML=`<div class="empty-st"><div class="empty-icon">◈</div><p>All active applicants have complete documents.</p></div>`; return; }
+  document.getElementById('docsView').innerHTML=incomplete.map(a=>{
+    const ds={uploaded:'ok',pending:'pend',not_submitted:'miss'};
+    const docs=DOC_TYPES.map(dt=>{const st=(a.docs&&a.docs[dt.key])||'not_submitted';return `<div style="display:flex;align-items:center;justify-content:space-between;padding:.65rem 0;border-bottom:1px solid var(--border)"><div style="display:flex;gap:.65rem;align-items:center"><span style="font-size:1rem">${dt.icon}</span><div><div style="font-size:.76rem;color:var(--tp)">${dt.name}</div><div style="font-size:.64rem;color:var(--tm)">${dt.desc}</div></div></div><span class="doc-ico ${ds[st]||'miss'}">${DOC_STATUS_LABELS[st]}</span></div>`;}).join('');
+    return `<div style="background:var(--bg-surface);border:1px solid var(--border);margin-bottom:1rem">
+      <div style="padding:.9rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem">
+        <div><div style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--cream)">${a.personal.firstName} ${a.personal.lastName}</div><div style="font-size:.66rem;color:var(--tm)">${a.personal.email} · ${a.program.cohortStart}</div></div>
+        <div style="display:flex;gap:.5rem;align-items:center"><span class="spill ${SPILL_MAP[a.status]||'sp-pending'}">${STATUS_LABELS[a.status]||a.status}</span><button class="row-btn" onclick="openDrawer('${a.id}');setTimeout(()=>switchTab('documents',null),50)">Manage Docs</button><button class="row-btn" onclick="sendDocRequest('${a.id}')">✉ Request Docs</button></div>
+      </div>
+      <div style="padding:.5rem 1.25rem 1rem">${docs}</div>
+    </div>`;
+  }).join('');
+}
+function sendDocRequest(id){
+  const a=allApps.find(x=>x.id===id); if(!a) return;
+  showToast(`Document request sent to ${a.personal.firstName}.`,'success');
+}
+
+/* ══════════ SCHEDULING ══════════ */
+function renderCalendar(){
+  const year=calDate.getFullYear(), month=calDate.getMonth();
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calMonth').textContent=`${months[month]} ${year}`;
+  document.getElementById('miniCalMonthLbl').textContent=`${months[month]} ${year}`;
+  const firstDay=new Date(year,month,1).getDay(), daysInMonth=new Date(year,month+1,0).getDate();
+  const days=['S','M','T','W','T','F','S'];
+  let html=days.map(d=>`<div class="cal-day-hdr">${d}</div>`).join('');
+  for(let i=0;i<firstDay;i++) html+=`<div class="cal-day other"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday=year===2026&&month===2&&d===22;
+    const dateStr=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayEvents=events.filter(e=>e.date===dateStr);
+    const evHtml=dayEvents.map(e=>`<div class="cal-event type-${e.type}" title="${e.title}">${e.time} ${e.title}</div>`).join('');
+    html+=`<div class="cal-day ${isToday?'today':''}" onclick="openEventModal(null,'${dateStr}')"><span class="cal-day-num">${d}</span><div class="cal-events">${evHtml}</div></div>`;
+  }
+  document.getElementById('calGrid').innerHTML=html;
+  // Mini cal
+  let mh=days.map(d=>`<div class="mc-hdr">${d}</div>`).join('');
+  for(let i=0;i<firstDay;i++) mh+=`<div class="mc-day other">·</div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday=year===2026&&month===2&&d===22;
+    const dateStr=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const hasEv=events.some(e=>e.date===dateStr);
+    mh+=`<div class="mc-day ${isToday?'today':''} ${hasEv?'has-event':''}">${d}</div>`;
+  }
+  document.getElementById('miniCal').innerHTML=mh;
+}
+function changeMonth(dir){ calDate.setMonth(calDate.getMonth()+dir); renderCalendar(); renderUpcoming(); }
+function renderUpcoming(){
+  const now=new Date('2026-03-22'), upcoming=events.filter(e=>new Date(e.date)>=now).sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(0,6);
+  const colors={interview:'var(--s-interview)',tour:'var(--gold)',cohort:'var(--s-enrolled)',deadline:'var(--s-declined)',other:'var(--ts)'};
+  document.getElementById('upcomingEvents').innerHTML=upcoming.map(e=>`<div class="event-item"><div class="event-dot" style="background:${colors[e.type]||colors.other}"></div><div><div class="event-item-name">${e.title}</div><div class="event-item-meta">${fmtDate(e.date)} · ${e.time}${e.notes?' · '+e.notes:''}</div></div></div>`).join('');
+}
+function openEventModal(editId=null, prefillDate=null){
+  document.getElementById('eventModalTitle').textContent=editId?'Edit Event':'Add Event';
+  document.getElementById('ev-title').value='';
+  document.getElementById('ev-date').value=prefillDate||new Date('2026-03-22').toISOString().slice(0,10);
+  document.getElementById('ev-time').value='10:00';
+  document.getElementById('ev-notes').value='';
+  openModal('eventModal');
+}
+function saveEvent(){
+  const title=document.getElementById('ev-title').value.trim();
+  if(!title){showToast('Please enter an event title.','error');return;}
+  events.push({id:'e'+Date.now(),title,type:document.getElementById('ev-type').value,date:document.getElementById('ev-date').value,time:document.getElementById('ev-time').value,notes:document.getElementById('ev-notes').value});
+  renderCalendar(); renderUpcoming(); closeModal('eventModal');
+  showToast('Event added to calendar.','success');
+}
+
+/* ══════════ BULK EMAIL ══════════ */
+function renderEmailSidebar(){
+  const groups=[
+    {label:'All Pending Review', status:'pending_review'},
+    {label:'Shortlisted',        status:'shortlisted'},
+    {label:'Interview Scheduled',status:'interview_scheduled'},
+    {label:'Docs Required',      status:'docs_required'},
+    {label:'Enrolled',           status:'enrolled'},
+    {label:'Waitlisted',         status:'waitlisted'},
+  ];
+  document.getElementById('recipGroups').innerHTML=groups.map((g,i)=>{
+    const members=allApps.filter(a=>a.status===g.status);
+    if(!members.length) return '';
+    const rows=members.map(a=>`<div class="rg-person"><span>${a.personal.firstName} ${a.personal.lastName}</span><input type="checkbox" class="rg-check" onchange="toggleGroupRecip('${a.personal.email}',this)" title="${a.personal.email}"></div>`).join('');
+    return `<div class="recip-group"><div class="rg-header" onclick="toggleGroup(${i})"><span class="rg-title">${g.label}</span><span class="rg-count">${members.length}</span></div><div class="rg-body" id="rg-${i}">${rows}</div></div>`;
+  }).join('');
+}
+function toggleGroup(i){ document.getElementById('rg-'+i).classList.toggle('open'); }
+function toggleGroupRecip(email,cb){
+  if(cb.checked&&!emailRecipients.includes(email)) emailRecipients.push(email);
+  else emailRecipients=emailRecipients.filter(e=>e!==email);
+  renderRecipTags();
+  document.getElementById('sendCount').textContent=emailRecipients.length;
+  document.getElementById('totalRecipSel').textContent=`${emailRecipients.length} selected`;
+}
+function renderRecipTags(){
+  document.getElementById('recipTags').innerHTML=emailRecipients.map(e=>`<span class="recip-tag">${e}<span class="rtx" onclick="removeRecip('${e}')">✕</span></span>`).join('');
+}
+function removeRecip(email){ emailRecipients=emailRecipients.filter(e=>e!==email); renderRecipTags(); document.getElementById('sendCount').textContent=emailRecipients.length; }
+function focusRecipInput(){ document.getElementById('recipInput').focus(); }
+function handleRecipKey(e){
+  if(e.key==='Enter'||e.key===','){
+    e.preventDefault();
+    const val=document.getElementById('recipInput').value.trim().replace(',','');
+    if(val&&val.includes('@')&&!emailRecipients.includes(val)){ emailRecipients.push(val); renderRecipTags(); document.getElementById('recipInput').value=''; document.getElementById('sendCount').textContent=emailRecipients.length; }
+  }
+}
+function loadTemplate(key, btn){
+  document.querySelectorAll('.tmpl-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const t=EMAIL_TEMPLATES[key]||{subject:'',body:''};
+  document.getElementById('emailSubject').value=t.subject;
+  document.getElementById('emailBody').value=t.body;
+}
+function renderSentHistory(){
+  const history=[
+    {subject:'Shortlisted — September 2026', to:3, date:'Mar 4, 2026', status:'sent'},
+    {subject:'Document Request — Missing Files', to:2, date:'Mar 12, 2026', status:'sent'},
+    {subject:'Interview Invitations — Batch 1', to:2, date:'Mar 6, 2026', status:'sent'},
+    {subject:'Welcome to Atelier Onyx', to:1, date:'Feb 22, 2026', status:'sent'},
+  ];
+  document.getElementById('sentHistory').innerHTML=history.map(h=>`<div class="sent-item"><div class="sent-info"><div class="si-subject">${h.subject}</div><div class="si-meta">To ${h.to} recipient${h.to>1?'s':''} · ${h.date}</div></div><span class="sent-badge ${h.status}">${h.status}</span></div>`).join('');
+}
+function previewEmail(){
+  if(!emailRecipients.length){showToast('Add at least one recipient.','warn');return;}
+  const subj=document.getElementById('emailSubject').value;
+  const body=document.getElementById('emailBody').value;
+  if(!subj||!body){showToast('Subject and message are required.','warn');return;}
+  const sample=allApps.find(a=>a.personal.email===emailRecipients[0])||{personal:{firstName:'[First Name]',lastName:'[Last Name]'},program:{cohortStart:'[Cohort]'},id:emailRecipients[0]};
+  const rendered=body.replace(/{first_name}/g,sample.personal.firstName).replace(/{last_name}/g,sample.personal.lastName).replace(/{cohort}/g,sample.program.cohortStart||'[Cohort]').replace(/{app_id}/g,sample.id||'[ID]').replace(/{status}/g,STATUS_LABELS[sample.status]||'[Status]');
+  document.getElementById('previewSubject').textContent=subj;
+  document.getElementById('previewBody').textContent=rendered;
+  openModal('previewModal');
+}
+function saveDraft(){ showToast('Draft saved.','warn'); }
+function sendBulkEmail(){
+  if(!emailRecipients.length){showToast('Add at least one recipient.','warn');return;}
+  const subj=document.getElementById('emailSubject').value;
+  const body=document.getElementById('emailBody').value;
+  if(!subj||!body){showToast('Subject and message are required.','warn');return;}
+  showToast(`Email sent to ${emailRecipients.length} recipient${emailRecipients.length>1?'s':''}.`,'success');
+}
+
+/* ══════════ COHORTS ══════════ */
+function renderCohorts(){
+  const bl={open:'c-open',filling:'c-fill',full:'c-full',upcoming:'c-up'};
+  const ll={open:'Open',filling:'Filling Fast',full:'Full',upcoming:'Upcoming'};
+  document.getElementById('cohortList').innerHTML=cohorts.map(c=>`<div class="cohort-row"><div><div class="coh-name">${c.name}</div><div class="coh-date">${fmtDate(c.start)} — ${fmtDate(c.end)}</div></div><div class="seat-ctr"><div class="seat-num">${c.seats-c.enrolled}</div><div class="seat-lbl">Left</div></div><span class="c-badge ${bl[c.status]||'c-up'}">${ll[c.status]||c.status}</span><button class="edit-coh" onclick="openCohortModal('${c.id}')">Edit</button></div>`).join('');
+}
+function openCohortModal(id){
+  editingCohortId=id;
+  document.getElementById('cohortModalTitle').textContent=id==='new'?'Add Cohort':'Edit Cohort';
+  if(id!=='new'){const c=cohorts.find(x=>x.id===id);if(c){document.getElementById('mc-name').value=c.name;document.getElementById('mc-start').value=c.start;document.getElementById('mc-end').value=c.end;document.getElementById('mc-track').value=c.track;document.getElementById('mc-seats').value=c.seats;document.getElementById('mc-status').value=c.status;}}
+  else{document.getElementById('mc-name').value='';document.getElementById('mc-seats').value=12;}
+  openModal('cohortModal');
+}
+function saveCohort(){
+  const d={name:document.getElementById('mc-name').value,start:document.getElementById('mc-start').value,end:document.getElementById('mc-end').value,track:document.getElementById('mc-track').value,seats:parseInt(document.getElementById('mc-seats').value),status:document.getElementById('mc-status').value};
+  if(!d.name){showToast('Enter a cohort name.','error');return;}
+  if(editingCohortId==='new') cohorts.push({id:'c'+Date.now(),enrolled:0,...d});
+  else{const i=cohorts.findIndex(c=>c.id===editingCohortId);if(i>-1) cohorts[i]={...cohorts[i],...d};}
+  renderCohorts(); closeModal('cohortModal'); showToast('Cohort saved.','success');
+}
+
+/* ══════════ ANALYTICS ══════════ */
+function renderAnalytics(){
+  // Source chart
+  const src={};allApps.forEach(a=>{const s=a.personal.howHeard||'Other';src[s]=(src[s]||0)+1;});
+  const ms=Math.max(...Object.values(src));
+  document.getElementById('sourceChart').innerHTML=Object.entries(src).sort((a,b)=>b[1]-a[1]).map(([l,v])=>`<div class="bar-row"><div class="bar-lbl">${l}</div><div class="bar-track"><div class="bar-fill" style="width:${(v/ms)*100}%"></div></div><div class="bar-val">${v}</div></div>`).join('');
+  // Exp chart
+  const exp={};allApps.forEach(a=>{const e=a.background.experienceLevel||'none';exp[e]=(exp[e]||0)+1;});
+  const me=Math.max(...Object.values(exp));
+  document.getElementById('expChart').innerHTML=Object.entries(exp).map(([k,v])=>`<div class="bar-row"><div class="bar-lbl">${EXP_LABELS[k]||k}</div><div class="bar-track"><div class="bar-fill" style="width:${(v/me)*100}%"></div></div><div class="bar-val">${v}</div></div>`).join('');
+  // Donut
+  const gc={};const gClr={salon:'#C9A96E',independent:'#84B8A4',editorial:'#B8A4C9',educator:'#84B89A'};
+  allApps.forEach(a=>{const g=a.goals.careerGoal||'salon';gc[g]=(gc[g]||0)+1;});
+  const tot=allApps.length;let off=0;const R=35,C=50,circ=2*Math.PI*R;
+  const paths=Object.entries(gc).map(([k,v])=>{const pct=v/tot,dash=pct*circ,gap=circ-dash;const p=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="${gClr[k]||'#888'}" stroke-width="18" stroke-dasharray="${dash} ${gap}" stroke-dashoffset="${-off*circ}" transform="rotate(-90 ${C} ${C})"/>`;off+=pct;return p;});
+  document.getElementById('donutSvg').innerHTML=paths.join('')+`<circle cx="${C}" cy="${C}" r="22" fill="var(--bg-surface)"/>`;
+  document.getElementById('donutLeg').innerHTML=Object.entries(gc).map(([k,v])=>`<div class="leg-item"><div class="leg-dot" style="background:${gClr[k]||'#888'}"></div>${GOAL_LABELS[k]||k}<div class="leg-val">${v}</div></div>`).join('');
+  // Funnel
+  const fn=[{l:'Applications',v:allApps.length},{l:'Reviewed',v:allApps.filter(a=>a.status!=='pending_review').length},{l:'Shortlisted',v:allApps.filter(a=>['shortlisted','interview_scheduled','enrolled'].includes(a.status)).length},{l:'Interviewed',v:allApps.filter(a=>['interview_scheduled','enrolled'].includes(a.status)).length},{l:'Enrolled',v:allApps.filter(a=>a.status==='enrolled').length}];
+  const mf=fn[0].v;
+  document.getElementById('funnelChart').innerHTML=fn.map((s,i)=>`<div class="fn-stage"><div class="fn-lbl">${s.l}</div><div class="fn-track"><div class="fn-fill" style="width:${mf?(s.v/mf)*100:0}%"></div></div><div class="fn-val">${s.v}</div><div class="fn-pct">${i>0&&fn[i-1].v?Math.round((s.v/fn[i-1].v)*100)+'%':''}</div></div>`).join('');
+}
+
+/* ══════════ MODALS ══════════ */
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function saveSetting(k,v){ showToast(`Saved.`,'success'); }
+
+/* ══════════ EXPORT ══════════ */
+function exportCSV(){
+  const h=['ID','First Name','Last Name','Email','Phone','City','Status','Score','Cohort','Schedule','Goal','Payment','Gov ID','SSN Doc','Birth Doc','Applied'];
+  const rows=filteredApps.map(a=>[a.id,a.personal.firstName,a.personal.lastName,a.personal.email,a.personal.phone,a.personal.city,a.status,a.score,a.program.cohortStart,a.program.schedulePreference,a.goals.careerGoal,a.program.paymentPlan,(a.docs&&a.docs.govId)||'not_submitted',(a.docs&&a.docs.ssn)||'not_submitted',(a.docs&&a.docs.birthDoc)||'not_submitted',a.submittedAt]);
+  const csv=[h,...rows].map(r=>r.map(v=>`"${v||''}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const el=document.createElement('a');el.href=url;el.download=`atelier-onyx-${new Date().toISOString().slice(0,10)}.csv`;el.click();URL.revokeObjectURL(url);
+  showToast(`Exported ${filteredApps.length} records.`,'success');
+}
+
+/* ══════════ TOAST ══════════ */
+function showToast(msg,type='success'){
+  const icons={success:'✓',warn:'◈',error:'✕'};
+  const tc=document.getElementById('toastC');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span class="t-icon">${icons[type]||'·'}</span>${msg}`;
+  tc.appendChild(t);
+  setTimeout(()=>{t.classList.add('removing');setTimeout(()=>t.remove(),300);},3000);
+}
+
+/* ══════════ UTILS ══════════ */
+function fmtDate(s){ if(!s) return '—'; return new Date(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+</script>
+</body>
+</html>

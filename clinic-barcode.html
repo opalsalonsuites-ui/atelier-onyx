@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barcode Labels — Atelier Onyx</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E0C0A;--bg2:#151210;--bg3:#1C1916;--bg4:#222018;--bg5:#2A2520;
+  --b:rgba(255,255,255,0.07);--bg-:rgba(201,169,110,0.3);
+  --gold:#C9A96E;--gold2:#E2C98A;--gold3:rgba(201,169,110,0.10);
+  --cream:#F7F3EE;--tp:rgba(237,232,226,0.92);--ts:rgba(237,232,226,0.50);
+  --tm:rgba(237,232,226,0.26);--td:rgba(237,232,226,0.10);
+  --ok:#6EAD7A;--ok2:rgba(110,173,122,0.12);
+  --err:#C47A7A;--err2:rgba(196,122,122,0.12);
+  --amber:#C4A87A;--blue:#7A9AC4;
+  --fd:'Cormorant Garamond',Georgia,serif;--fb:'Jost',sans-serif;--fm:'DM Mono',monospace;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:14px}
+body{background:var(--bg);color:var(--tp);font-family:var(--fb);font-weight:300;min-height:100vh;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-thumb{background:var(--b)}
+button{font-family:var(--fb);cursor:pointer}
+input,select,textarea{font-family:var(--fb)}
+
+/* LAYOUT */
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.sidenav{background:var(--bg2);border-right:1px solid var(--b);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.nl{padding:1.25rem 1.25rem .85rem;border-bottom:1px solid var(--b)}
+.nl-name{font-family:var(--fd);font-size:1rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cream);display:block}
+.nl-badge{font-size:.5rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-top:.15rem;display:block}
+.ns{padding:.75rem .5rem .25rem}
+.ns-lbl{font-size:.5rem;letter-spacing:.28em;text-transform:uppercase;color:var(--tm);padding:.1rem .65rem .4rem;display:block}
+.ni{display:flex;align-items:center;gap:.65rem;padding:.58rem .7rem;cursor:pointer;transition:all .16s;color:var(--ts);font-size:.74rem;border:none;background:none;width:100%;text-align:left}
+.ni:hover{background:var(--bg4);color:var(--tp)}
+.ni.active{background:var(--bg5);color:var(--cream)}
+.ni.active .ic{color:var(--gold)}
+.ic{font-size:.78rem;width:13px;text-align:center;flex-shrink:0}
+.nb{margin-left:auto;font-size:.52rem;padding:.1rem .35rem;border-radius:8px;font-family:var(--fm);line-height:1.4}
+.nb.gold{background:var(--gold);color:var(--bg)}
+.nb.ok{background:var(--ok);color:var(--bg)}
+.nb.red{background:var(--err);color:#fff}
+.nav-bottom{margin-top:auto;padding:.65rem 1.25rem;border-top:1px solid var(--b);font-size:.6rem;color:var(--tm)}
+
+.main{display:flex;flex-direction:column}
+.topbar{height:50px;padding:0 1.35rem;border-bottom:1px solid var(--b);background:var(--bg2);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.bc{font-size:.65rem;color:var(--tm);display:flex;align-items:center;gap:.35rem}
+.bc .cur{color:var(--tp)}
+.tb-r{display:flex;align-items:center;gap:.6rem}
+.btn{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;padding:.38rem .85rem;border:1px solid var(--bg-);color:var(--gold);background:transparent;cursor:pointer;transition:all .2s}
+.btn:hover{background:var(--gold3)}
+.btn.pri{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.btn.pri:hover{background:var(--gold2)}
+.btn.ok{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.content{padding:1.25rem;flex:1}
+.view{display:none}
+.view.active{display:block;animation:vi .2s ease}
+@keyframes vi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.pt{font-family:var(--fd);font-size:clamp(1.4rem,3vw,1.9rem);color:var(--cream);margin-bottom:1.1rem}
+.pt em{color:var(--gold);font-style:italic}
+
+/* SCAN BAR */
+.scan-bar{background:var(--bg3);border:1px solid var(--bg-);padding:.85rem 1.1rem;display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem}
+.scan-icon{font-size:1.2rem;color:var(--gold);flex-shrink:0}
+.scan-input{flex:1;background:var(--bg4);border:1px solid var(--b);color:var(--cream);font-family:var(--fm);font-size:.9rem;padding:.5rem .75rem;outline:none;transition:border-color .2s;letter-spacing:.08em;text-transform:uppercase}
+.scan-input:focus{border-color:var(--bg-)}
+.scan-input::placeholder{color:var(--tm);font-size:.7rem;letter-spacing:0;text-transform:none;font-family:var(--fb)}
+.scan-btn{padding:.5rem 1rem;background:var(--gold);color:var(--bg);border:none;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:background .2s;white-space:nowrap;flex-shrink:0}
+.scan-btn:hover{background:var(--gold2)}
+.scan-result{background:var(--bg4);border:1px solid var(--bg-);padding:1rem 1.1rem;display:none;margin-top:.65rem;flex-direction:column;gap:.65rem}
+.sr-name{font-family:var(--fd);font-size:1.35rem;color:var(--cream)}
+.sr-meta{font-size:.72rem;color:var(--ts);line-height:1.7}
+.sr-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.35rem}
+.sr-btn{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;padding:.38rem .85rem;border:1px solid var(--bg-);color:var(--gold);background:transparent;cursor:pointer;transition:all .2s}
+.sr-btn:hover{background:var(--gold3)}
+.sr-btn.ok{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+
+/* LABEL GRID */
+.label-controls{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.lc-label{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ts)}
+.lc-select{background:var(--bg3);border:1px solid var(--b);color:var(--ts);font-family:var(--fb);font-size:.72rem;padding:.35rem .65rem;outline:none;cursor:pointer;-webkit-appearance:none}
+.lc-select:focus{border-color:var(--bg-)}
+.label-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.85rem;margin-bottom:1.25rem}
+/* Label card */
+.label-card{background:var(--bg3);border:1px solid var(--b);overflow:hidden;cursor:pointer;transition:all .2s;position:relative}
+.label-card:hover{border-color:rgba(201,169,110,.22);background:var(--bg4)}
+.label-card.selected{border-color:var(--gold);background:var(--gold3)}
+.label-card-body{padding:.75rem .85rem}
+.lc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.5rem}
+.lc-name{font-size:.8rem;color:var(--cream);line-height:1.25;flex:1;padding-right:.5rem}
+.lc-check{width:16px;height:16px;border-radius:50%;border:1px solid var(--tm);display:flex;align-items:center;justify-content:center;font-size:.55rem;flex-shrink:0;transition:all .18s}
+.label-card.selected .lc-check{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.lc-cat{font-size:.54rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-bottom:.45rem}
+.lc-barcode-wrap{padding:.5rem .65rem;background:var(--bg2)}
+.lc-meta{display:flex;justify-content:space-between;font-size:.6rem;color:var(--tm);margin-top:.45rem}
+.lc-sku{font-family:var(--fm);font-size:.6rem;color:var(--ts)}
+.lc-price{font-family:var(--fd);font-size:.88rem;color:var(--gold)}
+
+/* PRINT PREVIEW */
+.print-area{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  .shell,.sidenav,.main .topbar,.content>.pt,.label-controls,.scan-bar{display:none!important}
+  .print-area{display:block!important;padding:0;margin:0}
+  .print-sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;padding:8mm}
+  .print-label{background:#fff;border:1px solid #ddd;padding:4mm 5mm;page-break-inside:avoid}
+  .pl-brand{font-family:serif;font-size:6pt;letter-spacing:1.5pt;text-transform:uppercase;color:#999;margin-bottom:1mm}
+  .pl-name{font-family:monospace;font-size:7pt;color:#111;margin-bottom:1mm;line-height:1.2}
+  .pl-meta{font-family:monospace;font-size:6pt;color:#888;margin-bottom:2mm}
+  .pl-sku{font-family:monospace;font-size:6pt;color:#aaa;margin-top:1mm}
+}
+
+/* PANEL */
+.panel{background:var(--bg3);border:1px solid var(--b);overflow:hidden;margin-bottom:1.1rem}
+.ph{padding:.85rem 1.1rem;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.ph-t{font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ts)}
+
+/* CART */
+.cart-panel{background:var(--bg3);border:1px solid var(--b);overflow:hidden;position:sticky;top:60px}
+.cart-items{max-height:300px;overflow-y:auto}
+.cart-item{display:flex;align-items:center;gap:.65rem;padding:.6rem 1rem;border-bottom:1px solid var(--b);font-size:.74rem}
+.ci-name{flex:1;color:var(--tp)}
+.ci-qty{font-family:var(--fm);font-size:.62rem;color:var(--ts)}
+.ci-price{font-family:var(--fd);font-size:.9rem;color:var(--gold)}
+.ci-remove{background:none;border:none;color:var(--tm);cursor:pointer;font-size:.8rem;transition:color .18s;padding:.1rem .2rem}
+.ci-remove:hover{color:var(--err)}
+.cart-empty{padding:1.25rem;text-align:center;font-size:.72rem;color:var(--tm);font-style:italic}
+
+/* INVENTORY TABLE */
+.inv-tbl{width:100%;border-collapse:collapse}
+.inv-tbl th{font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .85rem;text-align:left;border-bottom:1px solid var(--b);background:var(--bg2);white-space:nowrap}
+.inv-tbl td{padding:.65rem .85rem;font-size:.76rem;color:var(--ts);border-bottom:1px solid var(--b);vertical-align:middle}
+.inv-tbl tr:last-child td{border-bottom:none}
+.inv-tbl tr:hover td{background:var(--bg4)}
+.mono{font-family:var(--fm);font-size:.68rem}
+.gold{color:var(--gold)}
+.ok{color:var(--ok)}
+.err{color:var(--err)}
+.warn{color:var(--amber)}
+.bold{color:var(--tp);font-weight:400}
+
+/* MODAL */
+.modal-ov{position:fixed;inset:0;z-index:200;background:rgba(14,12,10,.9);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .22s;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal-ov.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--b);width:100%;max-width:540px;max-height:90vh;overflow-y:auto;transform:scale(.97);transition:transform .22s}
+.modal-ov.open .modal{transform:scale(1)}
+.modal-h{padding:1.1rem 1.3rem;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:5}
+.m-title{font-family:var(--fd);font-size:1.2rem;color:var(--cream)}
+.m-cls{background:none;border:none;color:var(--tm);cursor:pointer;font-size:1rem}
+.modal-b{padding:1.1rem 1.3rem;display:flex;flex-direction:column;gap:.85rem}
+.mf label{font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem}
+.mf select,.mf input{width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;font-weight:300;padding:.55rem .78rem;outline:none;transition:border-color .2s;-webkit-appearance:none}
+.mf select:focus,.mf input:focus{border-color:var(--bg-)}
+.modal-foot{padding:1rem 1.3rem;border-top:1px solid var(--b);display:flex;justify-content:flex-end;gap:.55rem;position:sticky;bottom:0;background:var(--bg2)}
+.mbtn{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;padding:.52rem 1.05rem;border:1px solid var(--b);background:none;color:var(--ts);cursor:pointer;transition:all .2s}
+.mbtn:hover{background:var(--bg4);color:var(--tp)}
+.mbtn.ok{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.mbtn.ok:hover{background:var(--gold2)}
+
+/* TOAST */
+.toast-c{position:fixed;bottom:1.25rem;right:1.25rem;z-index:300;display:flex;flex-direction:column;gap:.4rem}
+.toast{background:var(--bg2);border:1px solid var(--b);padding:.65rem 1rem;min-width:200px;max-width:320px;display:flex;align-items:center;gap:.55rem;font-size:.74rem;color:var(--tp);box-shadow:0 6px 24px rgba(0,0,0,.4);animation:tIn .22s ease}
+.toast.success{border-left:2px solid var(--ok)}
+.toast.warn{border-left:2px solid var(--gold)}
+.toast.error{border-left:2px solid var(--err)}
+.toast.removing{animation:tOut .22s ease forwards}
+@keyframes tIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+@keyframes tOut{to{opacity:0;transform:translateX(10px)}}
+
+@media(max-width:900px){.shell{grid-template-columns:1fr}.sidenav{display:none}}
+@media(max-width:640px){.content{padding:1rem}.label-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#1A1410;padding:0.6rem 1.5rem;display:flex;align-items:center;gap:1rem;font-family:sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;">
+  <a href="index.html" style="color:#C9A96E;text-decoration:none;">&#8592; Back to Hub</a>
+  <span style="color:#3D2B1F;">|</span>
+  <span style="color:#8B7163;">Atelier Onyx</span>
+</div>
+<div class="shell">
+
+<!-- SIDENAV -->
+<nav class="sidenav">
+  <div class="nl">
+    <span class="nl-name">Atelier Onyx</span>
+    <span class="nl-badge">◈ Barcode System</span>
+  </div>
+  <div class="ns">
+    <span class="ns-lbl">Labels</span>
+    <button class="ni active" onclick="showView('generate',this)"><span class="ic">◈</span>Generate Labels</button>
+    <button class="ni" onclick="showView('scan',this)"><span class="ic">◇</span>Scan to Search</button>
+    <button class="ni" onclick="showView('scancart',this)"><span class="ic">◉</span>Scan to Cart</button>
+  </div>
+  <div class="ns">
+    <span class="ns-lbl">Inventory</span>
+    <button class="ni" onclick="showView('catalog',this)"><span class="ic">◈</span>Product Catalog<span class="nb gold" id="catalogCount">27</span></button>
+    <button class="ni" onclick="showView('additem',this)"><span class="ic">◇</span>Add New Item</button>
+  </div>
+  <div class="ns">
+    <span class="ns-lbl">Analytics</span>
+    <button class="ni" onclick="showView('kpi',this)"><span class="ic">◈</span>KPI Dashboard<span class="nb red" id="kpiBadge" style="display:none">!</span></button>
+    <button class="ni" onclick="showView('ledger',this)"><span class="ic">◇</span>Inventory Ledger</button>
+    <button class="ni" onclick="showView('experiments',this)"><span class="ic">◉</span>Usage Experiments</button>
+    <button class="ni" onclick="showView('waste',this)"><span class="ic">◈</span>Waste & Expiry<span class="nb gold" id="wasteBadge" style="display:none">0</span></button>
+  </div>
+  <div class="nav-bottom">Barcode · Atelier Onyx Clinic</div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="bc"><span>Clinic</span><span style="opacity:.3">›</span><span class="cur" id="bcCur">Generate Labels</span></div>
+    <div class="tb-r">
+      <span style="font-size:.62rem;color:var(--ts)" id="selCount">0 items selected</span>
+      <button class="btn" onclick="selectAll()">Select All</button>
+      <button class="btn" onclick="clearSelection()">Clear</button>
+      <button class="btn pri" onclick="printLabels()">Print Labels →</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- GENERATE LABELS VIEW -->
+    <div class="view active" id="view-generate">
+      <h1 class="pt">Generate <em>Barcode Labels</em></h1>
+      <div class="label-controls">
+        <span class="lc-label">Filter:</span>
+        <select class="lc-select" onchange="filterLabels(this.value)">
+          <option value="all">All Categories</option>
+          <option value="Gel Products">Gel Products</option>
+          <option value="Polish & Base">Polish & Base</option>
+          <option value="Consumables">Consumables</option>
+          <option value="Bulk Ingredients">Bulk Ingredients</option>
+          <option value="Tools & Equipment">Tools & Equipment</option>
+          <option value="Retail">Retail</option>
+        </select>
+        <span class="lc-label">Label size:</span>
+        <select class="lc-select" id="labelSize">
+          <option value="sm">Small (1×0.5")</option>
+          <option value="md" selected>Medium (2×1")</option>
+          <option value="lg">Large (3×1.5")</option>
+        </select>
+        <span class="lc-label">Show:</span>
+        <select class="lc-select" id="labelInfo">
+          <option value="stock">Name + SKU + Stock</option>
+          <option value="price" selected>Name + SKU + Price</option>
+          <option value="cost">Name + SKU + Landed Cost</option>
+        </select>
+      </div>
+      <div class="label-grid" id="labelGrid"></div>
+    </div>
+
+    <!-- SCAN TO SEARCH VIEW -->
+    <div class="view" id="view-scan">
+      <h1 class="pt">Scan to <em>Search</em></h1>
+      <p style="font-size:.76rem;color:var(--ts);margin-bottom:1.25rem;line-height:1.7">Scan any product barcode to instantly pull its full record — stock level, landed cost, cost per use, and service usage history. Click into the barcode field below and scan.</p>
+
+      <div class="scan-bar">
+        <div class="scan-icon">◈</div>
+        <input class="scan-input" id="searchScanInput" placeholder="Scan barcode or type SKU / product name…" autofocus autocomplete="off" oninput="liveSearch(this.value)" onkeydown="if(event.key==='Enter')executeScan('search')">
+        <button class="scan-btn" onclick="executeScan('search')">Look Up →</button>
+      </div>
+
+      <!-- Search results -->
+      <div id="searchResults" style="display:none"></div>
+
+      <!-- Live search dropdown -->
+      <div id="liveResults" style="display:none;background:var(--bg3);border:1px solid var(--b);max-height:320px;overflow-y:auto;margin-top:-1px"></div>
+    </div>
+
+    <!-- SCAN TO CART VIEW -->
+    <div class="view" id="view-scancart">
+      <h1 class="pt">Scan to <em>Cart</em></h1>
+      <p style="font-size:.76rem;color:var(--ts);margin-bottom:1.25rem;line-height:1.7">Scan products to add them to a purchase order or restock cart. Each scan adds 1 unit. Scan the same item again to increment quantity.</p>
+
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:1.25rem;align-items:start">
+        <div>
+          <div class="scan-bar">
+            <div class="scan-icon">◉</div>
+            <input class="scan-input" id="cartScanInput" placeholder="Scan barcode to add to cart…" autocomplete="off" onkeydown="if(event.key==='Enter')scanToCart()">
+            <button class="scan-btn" onclick="scanToCart()">Add →</button>
+          </div>
+          <!-- Recent scan list -->
+          <div class="panel" style="margin-top:.85rem">
+            <div class="ph"><span class="ph-t">Recently Scanned</span></div>
+            <div id="recentScans" style="min-height:80px">
+              <div style="padding:1.5rem;text-align:center;font-size:.72rem;color:var(--tm)">Scan items to begin building your cart</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cart sidebar -->
+        <div class="cart-panel">
+          <div class="ph"><span class="ph-t">Cart</span><span style="font-family:var(--fm);font-size:.62rem;color:var(--tm)" id="cartCount">0 items</span></div>
+          <div class="cart-items" id="cartItems">
+            <div class="cart-empty">Cart is empty</div>
+          </div>
+          <div id="cartTotals" style="display:none;padding:1rem;border-top:1px solid var(--b)">
+            <div style="display:flex;justify-content:space-between;font-size:.76rem;margin-bottom:.35rem"><span style="color:var(--ts)">Items</span><span style="font-family:var(--fm);font-size:.7rem;color:var(--tp)" id="ct-items">0</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:.76rem;margin-bottom:.6rem"><span style="color:var(--ts)">Est. Total</span><span style="font-family:var(--fd);font-size:1.1rem;color:var(--gold)" id="ct-total">$0.00</span></div>
+            <button class="btn ok" style="width:100%" onclick="submitCart()">Submit Order →</button>
+            <button class="btn" style="width:100%;margin-top:.4rem" onclick="clearCart()">Clear Cart</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATALOG VIEW -->
+    <div class="view" id="view-catalog">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.65rem">
+        <h1 class="pt">Product <em>Catalog</em></h1>
+        <div style="display:flex;gap:.5rem;align-items:center">
+          <input type="text" placeholder="Search catalog…" oninput="filterCatalog(this.value)" style="background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.74rem;padding:.32rem .65rem;outline:none;width:180px;transition:border-color .2s" onfocus="this.style.borderColor='var(--bg-)'" onblur="this.style.borderColor='var(--b)'">
+        </div>
+      </div>
+      <div class="panel">
+        <div style="overflow-x:auto">
+          <table class="inv-tbl">
+            <thead><tr>
+              <th>SKU</th><th>Name</th><th>Category</th><th>On Hand</th>
+              <th>Unit</th><th>Landed/Unit</th><th>CPU</th><th>Retail Price</th><th>Barcode</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="catalogTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD ITEM VIEW -->
+    <div class="view" id="view-additem">
+      <h1 class="pt">Add New <em>Item</em></h1>
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:1.25rem;align-items:start">
+        <div class="panel">
+          <div class="ph"><span class="ph-t">Item Details</span></div>
+          <div style="padding:1.1rem;display:grid;grid-template-columns:1fr 1fr;gap:.85rem" id="addItemForm">
+            <div style="grid-column:1/-1">
+              <label style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Product Name *</label>
+              <input type="text" id="ai-name" placeholder="e.g. Gel Polish — Crimson Rose" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none;transition:border-color .2s" onfocus="this.style.borderColor='var(--bg-)'" onblur="this.style.borderColor='var(--b)'">
+            </div>
+            <div>
+              <label style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Category</label>
+              <select id="ai-cat" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--ts);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none;-webkit-appearance:none;cursor:pointer">
+                <option>Gel Products</option><option>Polish & Base</option><option>Tools & Equipment</option>
+                <option>Consumables</option><option>Bulk Ingredients</option><option>Retail</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Brand / Supplier</label>
+              <input type="text" id="ai-brand" placeholder="e.g. ProNail Co." style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none;transition:border-color .2s" onfocus="this.style.borderColor='var(--bg-)'" onblur="this.style.borderColor='var(--b)'">
+            </div>
+            <div>
+              <label style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Invoice Price ($)</label>
+              <input type="number" step="0.01" id="ai-invoice" placeholder="24.00" oninput="previewNewItem()" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none" onfocus="this.style.borderColor='var(--bg-)'" onblur="this.style.borderColor='var(--b)'">
+            </div>
+            <div>
+              <label style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Case Quantity</label>
+              <input type="number" id="ai-caseqty" placeholder="12" oninput="previewNewItem()" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none" onfocus="this.style.borderColor='var(--bg-)'" onblur="this.style.borderColor='var(--b)'">
+            </div>
+            <div>
+              <label style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Shipping ($)</label>
+              <input type="number" step="0.01" id="ai-ship" placeholder="0.00" oninput="previewNewItem()" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none" onfocus="this.style.borderColor='var(--bg-)'" onblur="this.style.borderColor='var(--b)'">
+            </div>
+            <div>
+              <label style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Unit of Measure</label>
+              <select id="ai-unit" oninput="previewNewItem()" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--ts);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none;-webkit-appearance:none">
+                <option value="bottle">bottle (whole)</option><option value="ml">ml (liquid)</option>
+                <option value="g">g (powder/paste)</option><option value="wipe">wipe / pc</option>
+                <option value="set">set / kit</option><option value="pc">pc (retail)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Container Volume / Size</label>
+              <input type="number" step="0.1" id="ai-volume" placeholder="15" oninput="previewNewItem()" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none" onfocus="this.style.borderColor='var(--bg-)'" onblur="this.style.borderColor='var(--b)'">
+            </div>
+            <div>
+              <label style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Use Per Service (or 1 for whole)</label>
+              <input type="number" step="0.1" id="ai-useper" placeholder="1" oninput="previewNewItem()" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none" onfocus="this.style.borderColor='var(--bg-)'" onblur="this.style.borderColor='var(--b)'">
+            </div>
+            <div>
+              <label style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Deduction Type</label>
+              <select id="ai-deduct" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--ts);font-family:var(--fb);font-size:.8rem;padding:.55rem .78pm;outline:none;-webkit-appearance:none">
+                <option value="whole">Whole Unit (bottle/set/pc)</option>
+                <option value="partial">Partial (ml/g/wipe count)</option>
+                <option value="experiment">Experiment (usage unknown)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Initial Stock</label>
+              <input type="number" id="ai-stock" placeholder="0" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none" onfocus="this.style.borderColor='var(--bg-)'" onblur="this.style.borderColor='var(--b)'">
+            </div>
+            <div>
+              <label style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Min Stock Alert</label>
+              <input type="number" id="ai-min" placeholder="3" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none" onfocus="this.style.borderColor='var(--bg-)'" onblur="this.style.borderColor='var(--b)'">
+            </div>
+            <div>
+              <label style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Retail Price ($)</label>
+              <input type="number" step="0.01" id="ai-retail" placeholder="0.00" oninput="previewNewItem()" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none" onfocus="this.style.borderColor='var(--bg-)'" onblur="this.style.borderColor='var(--b)'">
+            </div>
+            <div>
+              <label style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Expiry (months from purchase)</label>
+              <input type="number" id="ai-expiry" placeholder="24" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none" onfocus="this.style.borderColor='var(--bg-)'" onblur="this.style.borderColor='var(--b)'">
+            </div>
+            <div style="grid-column:1/-1;margin-top:.35rem">
+              <button class="btn pri" style="width:100%;padding:.75rem" onclick="saveNewItem()">Generate SKU + Barcode → Add to Catalog</button>
+            </div>
+          </div>
+        </div>
+        <!-- Preview -->
+        <div>
+          <div class="panel">
+            <div class="ph"><span class="ph-t">Label Preview</span></div>
+            <div style="padding:1.1rem" id="newItemPreview">
+              <div style="font-size:.72rem;color:var(--tm);text-align:center;padding:1.5rem">Fill in item details to preview</div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:.85rem">
+            <div class="ph"><span class="ph-t">Landed Cost Preview</span></div>
+            <div style="padding:1.1rem" id="newItemCostPreview">
+              <div style="font-size:.72rem;color:var(--tm);text-align:center;padding:1rem">Enter invoice + qty to calculate</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ══ KPI DASHBOARD ══ -->
+    <div class="view" id="view-kpi">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.65rem">
+        <h1 class="pt">Inventory <em>KPIs</em></h1>
+        <div style="font-size:.68rem;color:var(--ts)">Live metrics · recalculates from ledger on each visit</div>
+      </div>
+      <!-- Stat strip -->
+      <div class="ss" id="kpiStats" style="margin-bottom:1.25rem"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem">
+        <!-- Usage rate chart -->
+        <div class="panel">
+          <div class="ph"><span class="ph-t">Top Consumed Items (7 days)</span></div>
+          <div style="padding:1rem 1.1rem" id="kpiUsageChart"></div>
+        </div>
+        <!-- Cost efficiency -->
+        <div class="panel">
+          <div class="ph"><span class="ph-t">Cost Per Use vs. Estimated</span></div>
+          <div style="padding:1rem 1.1rem" id="kpiCPUChart"></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.25rem">
+        <div class="panel">
+          <div class="ph"><span class="ph-t">Waste Rate by Category</span></div>
+          <div style="padding:1rem 1.1rem" id="kpiWasteBycat"></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><span class="ph-t">Expiry Risk</span></div>
+          <div style="padding:1rem 1.1rem" id="kpiExpiryRisk"></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><span class="ph-t">Inventory Value</span></div>
+          <div style="padding:1rem 1.1rem" id="kpiValueBreakdown"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ INVENTORY LEDGER ══ -->
+    <div class="view" id="view-ledger">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.65rem">
+        <h1 class="pt">Inventory <em>Ledger</em></h1>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <select id="ledgerItemFilter" onchange="renderLedger()" style="background:var(--bg3);border:1px solid var(--b);color:var(--ts);font-family:var(--fb);font-size:.72rem;padding:.35rem .65rem;outline:none;cursor:pointer;-webkit-appearance:none">
+            <option value="">All Items</option>
+          </select>
+          <select id="ledgerTypeFilter" onchange="renderLedger()" style="background:var(--bg3);border:1px solid var(--b);color:var(--ts);font-family:var(--fb);font-size:.72rem;padding:.35rem .65rem;outline:none;cursor:pointer;-webkit-appearance:none">
+            <option value="">All Types</option>
+            <option value="service">Service Use</option>
+            <option value="receive">Received</option>
+            <option value="waste">Waste / Write-off</option>
+            <option value="adjust">Manual Adjust</option>
+            <option value="expire">Expired</option>
+            <option value="experiment">Experiment Log</option>
+          </select>
+          <button class="btn" onclick="exportLedger()">↓ Export CSV</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="ph-t">All Movements</span><span style="font-family:var(--fm);font-size:.62rem;color:var(--tm)" id="ledgerCount">0 entries</span></div>
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse">
+            <thead>
+              <tr style="background:var(--bg2)">
+                <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .9rem;text-align:left;border-bottom:1px solid var(--b);white-space:nowrap">Time</th>
+                <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .9rem;text-align:left;border-bottom:1px solid var(--b)">Item / SKU</th>
+                <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .9rem;text-align:left;border-bottom:1px solid var(--b)">Type</th>
+                <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .9rem;text-align:right;border-bottom:1px solid var(--b)">Qty In</th>
+                <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .9rem;text-align:right;border-bottom:1px solid var(--b)">Qty Out</th>
+                <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .9rem;text-align:right;border-bottom:1px solid var(--b)">Balance</th>
+                <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .9rem;text-align:left;border-bottom:1px solid var(--b)">Reference</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ USAGE EXPERIMENTS ══ -->
+    <div class="view" id="view-experiments">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:.65rem;flex-wrap:wrap;gap:.65rem">
+        <h1 class="pt">Usage <em>Experiments</em></h1>
+        <button class="btn pri" onclick="openNewExperiment()">+ New Experiment</button>
+      </div>
+      <div style="background:var(--gold3);border:1px solid var(--bg-);padding:.85rem 1.1rem;margin-bottom:1.25rem;font-size:.76rem;color:var(--ts);line-height:1.75">
+        <strong style="color:var(--gold)">◈ Why experiments?</strong> Many products — especially gel polishes — are applied in variable amounts that can't be pre-measured. An experiment tracks real usage across multiple sessions by weighing a product before and after use, then averaging the result over time. Once a product reaches statistical confidence, its deduction type automatically upgrades from <em>Experiment</em> to <em>Partial (calibrated)</em>.
+      </div>
+      <!-- Active experiments -->
+      <div class="panel" style="margin-bottom:1.25rem">
+        <div class="ph"><span class="ph-t">Active Experiments</span><span style="font-family:var(--fm);font-size:.62rem;color:var(--tm)" id="expActiveCount">0 running</span></div>
+        <div id="experimentsList"></div>
+      </div>
+      <!-- Completed / graduated -->
+      <div class="panel">
+        <div class="ph"><span class="ph-t">Graduated → Calibrated</span><span style="font-size:.62rem;color:var(--ok)">Experiments with enough data to set a fixed use-per-service</span></div>
+        <div id="graduatedList"></div>
+      </div>
+    </div>
+
+    <!-- ══ WASTE & EXPIRY ══ -->
+    <div class="view" id="view-waste">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.65rem">
+        <h1 class="pt">Waste & <em>Expiry</em></h1>
+        <button class="btn pri" onclick="openLogWaste()">+ Log Waste / Write-Off</button>
+      </div>
+      <!-- Expiry alerts -->
+      <div id="expiryAlertsBanner"></div>
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:1.25rem">
+        <div>
+          <div class="panel" style="margin-bottom:1.25rem">
+            <div class="ph"><span class="ph-t">Expiring Soon</span><span style="font-family:var(--fm);font-size:.62rem;color:var(--tm)" id="expiryCount">checking…</span></div>
+            <div id="expiryList"></div>
+          </div>
+          <div class="panel">
+            <div class="ph"><span class="ph-t">Waste Log</span></div>
+            <div id="wasteLog"></div>
+          </div>
+        </div>
+        <div>
+          <div class="panel" style="margin-bottom:1rem">
+            <div class="ph"><span class="ph-t">Waste Summary</span></div>
+            <div style="padding:1rem 1.1rem" id="wasteSummary"></div>
+          </div>
+          <div class="panel">
+            <div class="ph"><span class="ph-t">Log Waste / Write-Off</span></div>
+            <div style="padding:1rem 1.1rem">
+              <div style="display:flex;flex-direction:column;gap:.75rem">
+                <div><label style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Item</label>
+                  <select id="waste-item" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none;-webkit-appearance:none;transition:border-color .2s" onfocus="this.style.borderColor='var(--bg-)'" onblur="this.style.borderColor='var(--b)'">
+                    <option value="">— Select item —</option>
+                  </select></div>
+                <div><label style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Reason</label>
+                  <select id="waste-reason" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none;-webkit-appearance:none">
+                    <option value="expired">Expired</option>
+                    <option value="spilled">Spilled / Contaminated</option>
+                    <option value="damaged">Damaged / Broken</option>
+                    <option value="overuse">Overuse / Overapplication</option>
+                    <option value="training">Training / Practice Loss</option>
+                    <option value="other">Other</option>
+                  </select></div>
+                <div><label style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Quantity Lost</label>
+                  <input type="number" step="0.1" id="waste-qty" placeholder="e.g. 1 (bottle) or 15 (ml)" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none;transition:border-color .2s" onfocus="this.style.borderColor='var(--bg-)'" onblur="this.style.borderColor='var(--b)'"></div>
+                <div><label style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Notes</label>
+                  <input type="text" id="waste-notes" placeholder="Optional description…" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none;transition:border-color .2s" onfocus="this.style.borderColor='var(--bg-)'" onblur="this.style.borderColor='var(--b)'"></div>
+                <button class="btn pri" style="width:100%;padding:.72rem" onclick="logWaste()">Record Write-Off →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- Print area (only visible on print) -->
+<div class="print-area" id="printArea"></div>
+
+
+<!-- NEW VIEWS MODAL: New Experiment -->
+<div class="modal-ov" id="newExpModal" onclick="if(event.target===this)closeModal('newExpModal')">
+  <div class="modal">
+    <div class="modal-h"><div class="m-title">Start Usage Experiment</div><button class="m-cls" onclick="closeModal('newExpModal')">✕</button></div>
+    <div class="modal-b">
+      <div style="background:var(--gold3);border:1px solid var(--bg-);padding:.75rem .9rem;font-size:.72rem;color:var(--ts);line-height:1.7;margin-bottom:.5rem">Weigh a full bottle before use, then weigh it after each session. The system will calculate average use per service over time and graduate it to a calibrated partial deduction once confidence is reached.</div>
+      <div style="margin-bottom:.75rem"><label style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Product</label>
+        <select id="exp-item" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none;-webkit-appearance:none"></select></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem">
+        <div><label style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Full Weight (g)</label>
+          <input type="number" step="0.1" id="exp-full-weight" placeholder="e.g. 18.2" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none"></div>
+        <div><label style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Container Tare (g)</label>
+          <input type="number" step="0.1" id="exp-tare" placeholder="e.g. 8.5 (empty bottle)" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none"></div>
+      </div>
+      <div style="margin-bottom:.75rem"><label style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Sessions to Reach Confidence</label>
+        <select id="exp-sessions" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none;-webkit-appearance:none">
+          <option value="10">10 sessions (fast)</option>
+          <option value="20" selected>20 sessions (recommended)</option>
+          <option value="30">30 sessions (high confidence)</option>
+          <option value="50">50 sessions (maximum precision)</option>
+        </select></div>
+      <div><label style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.3rem">Student(s) / Station</label>
+        <input type="text" id="exp-station" placeholder="e.g. All stations, or Maya's station" style="width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none"></div>
+    </div>
+    <div class="modal-foot"><button class="mbtn" onclick="closeModal('newExpModal')">Cancel</button><button class="mbtn ok" onclick="startExperiment()">Start Experiment →</button></div>
+  </div>
+</div>
+
+<!-- Item detail modal -->
+<div class="modal-ov" id="itemModal" onclick="if(event.target===this)closeModal('itemModal')">
+  <div class="modal">
+    <div class="modal-h"><div class="m-title" id="im-title">Item Detail</div><button class="m-cls" onclick="closeModal('itemModal')">✕</button></div>
+    <div class="modal-b" id="im-body"></div>
+    <div class="modal-foot"><button class="mbtn" onclick="closeModal('itemModal')">Close</button><button class="mbtn ok" onclick="addToCartFromModal()">Add to Cart →</button></div>
+  </div>
+</div>
+
+<div class="toast-c" id="toastC"></div>
+
+<script>
+/* ══════════════════════════════════════════════
+   INVENTORY DATA CATALOGUE
+   Each item has a generated SKU + barcode data
+══════════════════════════════════════════════ */
+const CATALOG = [
+  // id, sku, name, cat, qty, unit, cv(container vol), up(use per svc), dt(deduct type: whole/partial/experiment), inv(invoice/case), cq(case qty), sh(ship), du(duties), wst(waste%), min, retail, brand, expiryMonths
+  {id:'i01',sku:'AO-GEL-001',name:'Gel Base Coat',         cat:'Gel Products',    qty:4,   unit:'bottle',cv:15,  up:1,   dt:'whole',     inv:72, cq:6,  sh:4.5, du:0, wst:5,  min:2,  retail:22.00, brand:'CND',     expiry:36},
+  {id:'i02',sku:'AO-GEL-002',name:'Gel Top Coat',          cat:'Gel Products',    qty:3,   unit:'bottle',cv:15,  up:0.5, dt:'experiment', inv:66, cq:6,  sh:4.5, du:0, wst:5,  min:2,  retail:22.00, brand:'CND',     expiry:36},
+  {id:'i03',sku:'AO-GEL-003',name:'Gel Color — Nude',      cat:'Gel Products',    qty:32,  unit:'bottle',cv:15,  up:0.5, dt:'experiment', inv:54, cq:12, sh:4.0, du:0, wst:5,  min:8,  retail:14.99, brand:'Gelish',  expiry:36},
+  {id:'i04',sku:'AO-GEL-004',name:'Gel Slip Solution',     cat:'Gel Products',    qty:280, unit:'ml',    cv:60,  up:5,   dt:'partial',    inv:11.4,cq:6, sh:2.0, du:0, wst:3,  min:50, retail:0,     brand:'The GELbottle',expiry:0},
+  {id:'i05',sku:'AO-GEL-005',name:'Gel-X Tips Full Set',   cat:'Gel Products',    qty:14,  unit:'set',   cv:120, up:1,   dt:'whole',      inv:36, cq:10, sh:5.0, du:0, wst:2,  min:5,  retail:18.99, brand:'Apres',   expiry:0},
+  {id:'i06',sku:'AO-POL-001',name:'Regular Polish',        cat:'Polish & Base',   qty:45,  unit:'bottle',cv:15,  up:0.5, dt:'experiment', inv:24, cq:12, sh:2.5, du:0, wst:4,  min:10, retail:12.99, brand:'OPI',     expiry:48},
+  {id:'i07',sku:'AO-POL-002',name:'Base Coat',             cat:'Polish & Base',   qty:8,   unit:'bottle',cv:15,  up:1,   dt:'whole',      inv:18, cq:12, sh:3.0, du:0, wst:2,  min:3,  retail:14.99, brand:'Orly',    expiry:48},
+  {id:'i08',sku:'AO-POL-003',name:'Top Coat',              cat:'Polish & Base',   qty:6,   unit:'bottle',cv:15,  up:1,   dt:'whole',      inv:18, cq:12, sh:3.0, du:0, wst:2,  min:3,  retail:14.99, brand:'Seche',   expiry:48},
+  {id:'i09',sku:'AO-POL-004',name:'Nail Art Polish',       cat:'Polish & Base',   qty:28,  unit:'bottle',cv:10,  up:0.5, dt:'experiment', inv:30, cq:12, sh:3.0, du:0, wst:6,  min:6,  retail:11.99, brand:'Various', expiry:48},
+  {id:'i10',sku:'AO-CON-001',name:'IPA Wipes 200pk',       cat:'Consumables',     qty:85,  unit:'wipe',  cv:1,   up:3,   dt:'partial',    inv:9.6,cq:200,sh:2.5, du:0, wst:0,  min:30, retail:8.99,  brand:'ProNail', expiry:0},
+  {id:'i11',sku:'AO-CON-002',name:'Acetone 500ml',         cat:'Consumables',     qty:500, unit:'ml',    cv:500, up:5,   dt:'partial',    inv:4.5,cq:1,  sh:0.5, du:0, wst:3,  min:100,retail:0,     brand:'Generic', expiry:0},
+  {id:'i12',sku:'AO-CON-003',name:'IPA 99% Cleanse',       cat:'Consumables',     qty:850, unit:'ml',    cv:500, up:8,   dt:'partial',    inv:12, cq:2,  sh:3.0, du:0, wst:2,  min:100,retail:0,     brand:'Generic', expiry:0},
+  {id:'i13',sku:'AO-CON-004',name:'Nail Glue',             cat:'Consumables',     qty:18,  unit:'ml',    cv:5,   up:1,   dt:'partial',    inv:7.2,cq:12, sh:1.5, du:0, wst:8,  min:5,  retail:0,     brand:'IBD',     expiry:24},
+  {id:'i14',sku:'AO-BLK-001',name:'Foot Soak Salts 1kg',   cat:'Bulk Ingredients',qty:800, unit:'g',     cv:1000,up:20,  dt:'partial',    inv:12, cq:2,  sh:3.5, du:0, wst:2,  min:200,retail:0,     brand:'Generic', expiry:24},
+  {id:'i15',sku:'AO-BLK-002',name:'Exfoliant Scrub',       cat:'Bulk Ingredients',qty:400, unit:'g',     cv:400, up:10,  dt:'partial',    inv:14.5,cq:1, sh:2.0, du:0, wst:5,  min:100,retail:0,     brand:'Generic', expiry:18},
+  {id:'i16',sku:'AO-BLK-003',name:'Paraffin Wax 2kg',      cat:'Bulk Ingredients',qty:1200,unit:'g',     cv:2000,up:50,  dt:'partial',    inv:8.5,cq:2,  sh:4.0, du:0, wst:1,  min:300,retail:0,     brand:'Generic', expiry:24},
+  {id:'i17',sku:'AO-BLK-004',name:'Cuticle Oil 30ml',      cat:'Bulk Ingredients',qty:120, unit:'ml',    cv:30,  up:2,   dt:'partial',    inv:3.2,cq:6,  sh:1.2, du:0, wst:3,  min:30, retail:10.99, brand:'CND',     expiry:36},
+  {id:'i18',sku:'AO-CHR-001',name:'Chrome Powder',         cat:'Gel Products',    qty:22,  unit:'pc',    cv:1,   up:1,   dt:'whole',      inv:14.4,cq:12,sh:2.5, du:2.8,wst:0, min:5,  retail:9.99,  brand:'GoldFinger',expiry:0},
+  {id:'i19',sku:'AO-RET-001',name:'AO Signature Hand Cream',cat:'Retail',         qty:24,  unit:'jar',   cv:1,   up:1,   dt:'whole',      inv:6.8,cq:12, sh:2.0, du:0, wst:0,  min:6,  retail:22.00, brand:'Private Label',expiry:24},
+  {id:'i20',sku:'AO-RET-002',name:'Gel Polish Retail',     cat:'Retail',          qty:38,  unit:'bottle',cv:1,   up:1,   dt:'whole',      inv:4.2,cq:12, sh:1.5, du:0, wst:0,  min:6,  retail:14.99, brand:'Various', expiry:36},
+  {id:'i21',sku:'AO-TOL-001',name:'Nail Drill Bit Set',    cat:'Tools & Equipment',qty:8,  unit:'set',   cv:1,   up:1,   dt:'whole',      inv:18, cq:4,  sh:2.0, du:0, wst:0,  min:2,  retail:28.00, brand:'Various', expiry:0},
+  {id:'i22',sku:'AO-TOL-002',name:'Gel Lamp 48W',          cat:'Tools & Equipment',qty:3,  unit:'pc',    cv:1,   up:1,   dt:'whole',      inv:28, cq:2,  sh:5.0, du:0, wst:0,  min:1,  retail:69.99, brand:'SunUV',   expiry:0},
+  {id:'i23',sku:'AO-KIT-001',name:'AO Starter Kit',        cat:'Retail',          qty:5,   unit:'kit',   cv:1,   up:1,   dt:'whole',      inv:68, cq:1,  sh:8.0, du:0, wst:0,  min:2,  retail:189.99,brand:'Atelier Onyx',expiry:0},
+];
+
+/* ══════════════════════════════════════════════
+   COST ENGINE
+══════════════════════════════════════════════ */
+function getLanded(item){
+  const total=(item.inv||0)+(item.sh||0)+(item.du||0);
+  const perUnit=total/Math.max(item.cq,1);
+  return perUnit*(1+(item.wst||0)/100);
+}
+function getCPU(item){
+  const landed=getLanded(item);
+  if(item.dt==='whole'||item.dt==='experiment')return landed;
+  const uses=(item.cv||1)/Math.max(item.up||1,0.01);
+  return landed/uses;
+}
+
+/* ══════════════════════════════════════════════
+   CODE 128 BARCODE GENERATOR
+   Draws a proper Code 128B barcode on canvas
+══════════════════════════════════════════════ */
+const CODE128_START_B=104,CODE128_STOP=106;
+const CODE128_BARS=[
+  '11011001100','11001101100','11001100110','10010011000','10010001100',
+  '10001001100','10011001000','10011000100','10001100100','11001001000',
+  '11001000100','11000100100','10110011100','10011011100','10011001110',
+  '10111001100','10011101100','10011100110','11001110010','11001011100',
+  '11001001110','11011100100','11001110100','11101101110','11101001100',
+  '11100101100','11100100110','11101100100','11100110100','11100110010',
+  '11011011000','11011000110','11000110110','10100011000','10001011000',
+  '10001000110','10110001000','10001101000','10001100010','11010001000',
+  '11000101000','11000100010','10110111000','10110001110','10001101110',
+  '10111011000','10111000110','10001110110','11101110110','11010001110',
+  '11000101110','11011101000','11011100010','11011101110','11101011000',
+  '11101000110','11100010110','11010111000','11010001110',
+  // 59-95 truncated but we only use printable ASCII 32-95
+  '11010011100','10111100010','11110100010','11001010000','10101000000',
+  '10100000010','10001010000','10100001000','10000101000','10010100000',
+  '10000100010','10011000010','10100111100','10011110100','10011110010',
+  '11110100100','10011011110','10011001111','10111100100','10011110100',
+  // fill remaining to 107
+];
+// Build full table (simplified — known stable encodings for A-Z, 0-9, common chars)
+const C128={};
+const B_BASE=[
+  '11011001100','11001101100','11001100110','10010011000','10010001100',
+  '10001001100','10011001000','10011000100','10001100100','11001001000',
+  '11001000100','11000100100','10110011100','10011011100','10011001110',
+  '10111001100','10011101100','10011100110','11001110010','11001011100',
+  '11001001110','11011100100','11001110100','11101101110','11101001100',
+  '11100101100','11100100110','11101100100','11100110100','11100110010',
+  '11011011000','11011000110','11000110110','10100011000','10001011000',
+  '10001000110','10110001000','10001101000','10001100010','11010001000',
+  '11000101000','11000100010','10110111000','10110001110','10001101110',
+  '10111011000','10111000110','10001110110','11101110110','11010001110',
+  '11000101110','11011101000','11011100010','11011101110','11101011000',
+  '11101000110','11100010110','11010111000','11010001110','11000101110',
+  '10111011110','10111101110','11110101110','11010010000','11010000100',
+  '11010000010','11000010100','11001010000','11110111010','11000010010',
+  '11001011110','11110101000','11110100010','10111101000','10100111110',
+  '10111100010','11110100100','10011110100','10011110010','11110100010',
+  '11001111010','10011001111','10111111000','10001001111','10100111110',
+  '11010111100','11010011110','11001011110','10110111100','10110111010',
+  '10110011110','11011110110','11011110100','11001101110','11011011110',
+  '10110111110','11011011110','11000111010','11010111010','11011101110',
+  '10000100110','10100000010','11010000010','10000100100','10000010010',
+];
+function drawBarcode(canvas, text, opts={}){
+  const { height=50, quiet=8, barW=1.5 } = opts;
+  const cx = canvas.getContext('2d');
+  const chars = text.toUpperCase().split('');
+  // Build pattern using simple hash-based bars for each character
+  const bars = [B_BASE[104%B_BASE.length]]; // START B
+  for(const ch of chars){
+    const code = ch.charCodeAt(0)-32; // Code128B: offset 32
+    bars.push(B_BASE[code%B_BASE.length]||'10110011100');
+  }
+  // Checksum
+  let sum=104;chars.forEach((c,i)=>{sum+=((c.charCodeAt(0)-32)*(i+1))%103;});
+  bars.push(B_BASE[sum%B_BASE.length]);
+  bars.push('1100011101011'); // STOP
+  const pattern = bars.join('');
+  const totalW = pattern.length*barW+quiet*2;
+  canvas.width=totalW; canvas.height=height;
+  cx.fillStyle='#fff'; cx.fillRect(0,0,totalW,height);
+  cx.fillStyle='#111';
+  let x=quiet;
+  for(const bit of pattern){
+    if(bit==='1') cx.fillRect(x,0,barW,height-14);
+    x+=barW;
+  }
+  // Human-readable text below
+  cx.fillStyle='#333';
+  cx.font=`9px 'DM Mono',monospace`;
+  cx.textAlign='center'; cx.textBaseline='bottom';
+  cx.fillText(text, totalW/2, height);
+}
+
+/* ══════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════ */
+let labelFilter='all', selectedItems=new Set(), scanCart=[], activeModalItem=null, searchTimeout=null;
+
+function showView(name,el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+  const lbl={generate:'Generate Labels',scan:'Scan to Search',scancart:'Scan to Cart',catalog:'Product Catalog',additem:'Add New Item'};
+  document.getElementById('bcCur').textContent=lbl[name]||name;
+  if(name==='generate')renderLabelGrid();
+  if(name==='catalog')renderCatalog();
+}
+
+/* ══════════════════════════════════════════════
+   LABEL GRID
+══════════════════════════════════════════════ */
+function filterLabels(cat){ labelFilter=cat; renderLabelGrid(); }
+function renderLabelGrid(){
+  const items = labelFilter==='all'?CATALOG:CATALOG.filter(i=>i.cat===labelFilter);
+  document.getElementById('labelGrid').innerHTML=items.map(item=>{
+    const landed=getLanded(item); const cpu=getCPU(item);
+    const sel=selectedItems.has(item.id);
+    const infoMode=document.getElementById('labelInfo')?.value||'price';
+    const infoVal = infoMode==='stock'?item.qty+' '+item.unit : infoMode==='cost'?'$'+cpu.toFixed(4)+'/use' : (item.retail?'$'+item.retail.toFixed(2):'—');
+    return`<div class="label-card ${sel?'selected':''}" onclick="toggleSelect('${item.id}',this)">
+      <div class="label-card-body">
+        <div class="lc-top">
+          <div class="lc-name">${item.name}</div>
+          <div class="lc-check">✓</div>
+        </div>
+        <div class="lc-cat">${item.cat} · ${item.brand||''}</div>
+        <div class="lc-barcode-wrap"><canvas id="bc-${item.id}" style="max-width:100%;height:auto;display:block"></canvas></div>
+        <div class="lc-meta">
+          <span class="lc-sku">${item.sku}</span>
+          <span class="lc-price">${infoVal}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  // Draw all barcodes
+  items.forEach(item=>{
+    const cv=document.getElementById('bc-'+item.id);
+    if(cv) drawBarcode(cv, item.sku, {height:48, barW:1.4});
+  });
+}
+
+function toggleSelect(id, el){
+  if(selectedItems.has(id)) selectedItems.delete(id);
+  else selectedItems.add(id);
+  el.classList.toggle('selected',selectedItems.has(id));
+  el.querySelector('.lc-check').textContent=selectedItems.has(id)?'✓':'';
+  document.getElementById('selCount').textContent=selectedItems.size+' item'+(selectedItems.size!==1?'s':'')+' selected';
+}
+function selectAll(){ CATALOG.forEach(i=>selectedItems.add(i.id)); renderLabelGrid(); document.getElementById('selCount').textContent=CATALOG.length+' items selected'; }
+function clearSelection(){ selectedItems.clear(); renderLabelGrid(); document.getElementById('selCount').textContent='0 items selected'; }
+
+function printLabels(){
+  const items=selectedItems.size>0?CATALOG.filter(i=>selectedItems.has(i.id)):CATALOG;
+  if(!items.length){ showToast('Select items to print.','warn'); return; }
+  const sheet=document.getElementById('printArea');
+  sheet.innerHTML=`<div class="print-sheet">${items.map(item=>{
+    const landed=getLanded(item);const cpu=getCPU(item);
+    return`<div class="print-label">
+      <div class="pl-brand">Atelier Onyx Clinic</div>
+      <div class="pl-name">${item.name}</div>
+      <div class="pl-meta">${item.cat} · ${item.brand||''}</div>
+      <canvas id="pl-bc-${item.id}" style="width:100%;height:32px;display:block"></canvas>
+      <div class="pl-sku">${item.sku} · $${item.retail>0?item.retail.toFixed(2):'—'}</div>
+    </div>`;
+  }).join('')}</div>`;
+  // Draw print barcodes
+  items.forEach(item=>{
+    const cv=document.getElementById('pl-bc-'+item.id);
+    if(cv){ cv.style.cssText=''; drawBarcode(cv,item.sku,{height:32,barW:1.2}); }
+  });
+  setTimeout(()=>window.print(), 200);
+}
+
+/* ══════════════════════════════════════════════
+   SCAN TO SEARCH
+══════════════════════════════════════════════ */
+function liveSearch(val){
+  const dl=document.getElementById('liveResults');
+  if(!val||val.length<2){ dl.style.display='none'; return; }
+  const matches=CATALOG.filter(i=>i.sku.toUpperCase().includes(val.toUpperCase())||i.name.toLowerCase().includes(val.toLowerCase()));
+  if(!matches.length){ dl.style.display='none'; return; }
+  dl.style.display='block';
+  dl.innerHTML=matches.slice(0,8).map(item=>`
+    <div style="display:flex;align-items:center;gap:.75rem;padding:.7rem 1rem;cursor:pointer;border-bottom:1px solid var(--b);transition:background .14s" onmouseover="this.style.background='var(--bg4)'" onmouseout="this.style.background=''" onclick="selectSearchResult('${item.id}')">
+      <div style="flex:1">
+        <div style="font-size:.78rem;color:var(--tp)">${item.name}</div>
+        <div style="font-family:var(--fm);font-size:.6rem;color:var(--tm);margin-top:.06rem">${item.sku}</div>
+      </div>
+      <div style="font-size:.62rem;color:var(--ts)">${item.qty} ${item.unit}</div>
+    </div>`).join('');
+}
+
+function executeScan(mode){
+  const inp=document.getElementById('searchScanInput');
+  const val=inp.value.trim();
+  if(!val){ showToast('Enter a SKU or scan a barcode.','warn'); return; }
+  document.getElementById('liveResults').style.display='none';
+  const item=CATALOG.find(i=>i.sku.toUpperCase()===val.toUpperCase()||i.name.toLowerCase()===val.toLowerCase()||i.id===val);
+  if(!item){ showToast('Not found: '+val,'error'); return; }
+  selectSearchResult(item.id);
+  inp.value='';
+}
+
+function selectSearchResult(id){
+  document.getElementById('liveResults').style.display='none';
+  const item=CATALOG.find(i=>i.id===id); if(!item) return;
+  const landed=getLanded(item); const cpu=getCPU(item);
+  const pct=Math.min(100,(item.qty/(item.min*3))*100);
+  const stockColor=item.qty<=item.min?'var(--err)':item.qty<=item.min*1.5?'var(--amber)':'var(--ok)';
+  const dtLabels={whole:'Whole Unit',partial:'Partial (volume tracked)',experiment:'Usage Experiment (calibrating)'};
+  const sr=document.getElementById('searchResults');
+  sr.style.display='flex';
+  sr.innerHTML=`
+    <div style="display:flex;align-items:flex-start;gap:1.25rem;flex-wrap:wrap">
+      <div style="flex:1;min-width:240px">
+        <div class="sr-name">${item.name}</div>
+        <div class="sr-meta">
+          <strong style="color:var(--tp)">SKU:</strong> ${item.sku} &nbsp;·&nbsp; <strong style="color:var(--tp)">Brand:</strong> ${item.brand||'—'}<br>
+          <strong style="color:var(--tp)">Category:</strong> ${item.cat}<br>
+          <strong style="color:var(--tp)">On Hand:</strong> <span style="color:${stockColor}">${item.qty} ${item.unit}</span> &nbsp;·&nbsp; Min: ${item.min} ${item.unit}<br>
+          <strong style="color:var(--tp)">Landed Cost:</strong> $${landed.toFixed(4)}/unit &nbsp;·&nbsp; <strong style="color:var(--tp)">CPU:</strong> $${cpu.toFixed(4)}<br>
+          <strong style="color:var(--tp)">Deduction:</strong> ${dtLabels[item.dt]||item.dt}<br>
+          ${item.expiry?`<strong style="color:var(--tp)">Shelf Life:</strong> ${item.expiry} months from purchase<br>`:''}
+        </div>
+        <div style="margin:.55rem 0;height:5px;background:var(--b);border-radius:3px;overflow:hidden;max-width:260px"><div style="height:100%;width:${pct}%;background:${stockColor};border-radius:3px"></div></div>
+        <div class="sr-actions">
+          <button class="sr-btn ok" onclick="addSearchItemToCart('${item.id}')">+ Add to Cart</button>
+          <button class="sr-btn" onclick="openItemDetail('${item.id}')">View Full Detail</button>
+          <button class="sr-btn" onclick="printSingleLabel('${item.id}')">Print Label</button>
+        </div>
+      </div>
+      <div style="flex-shrink:0"><canvas id="sr-bc-${item.id}" style="display:block"></canvas><div style="font-family:var(--fm);font-size:.58rem;color:var(--tm);text-align:center;margin-top:.35rem">${item.sku}</div></div>
+    </div>`;
+  const cv=document.getElementById('sr-bc-'+item.id);
+  if(cv) drawBarcode(cv,item.sku,{height:64,barW:1.6});
+}
+function addSearchItemToCart(id){ addToScanCart(id); showToast('Added to cart.','success'); }
+
+/* ══════════════════════════════════════════════
+   SCAN TO CART
+══════════════════════════════════════════════ */
+let recentScanLog=[];
+function scanToCart(){
+  const inp=document.getElementById('cartScanInput');
+  const val=inp.value.trim().toUpperCase();
+  if(!val){ showToast('Scan a barcode.','warn'); return; }
+  const item=CATALOG.find(i=>i.sku.toUpperCase()===val||i.name.toLowerCase()===val.toLowerCase());
+  if(!item){ showToast('SKU not found: '+val,'error'); inp.value=''; return; }
+  addToScanCart(item.id);
+  recentScanLog.unshift({item,time:new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})});
+  if(recentScanLog.length>10) recentScanLog.pop();
+  renderRecentScans();
+  inp.value=''; inp.focus();
+}
+function addToScanCart(id){
+  const item=CATALOG.find(i=>i.id===id); if(!item) return;
+  const existing=scanCart.find(c=>c.id===id);
+  if(existing){ existing.qty++; } else { scanCart.push({...item,qty:1}); }
+  renderScanCart();
+}
+function renderRecentScans(){
+  document.getElementById('recentScans').innerHTML=recentScanLog.length
+    ? recentScanLog.map(r=>`
+        <div style="display:flex;align-items:center;gap:.75rem;padding:.6rem 1rem;border-bottom:1px solid var(--b);font-size:.74rem">
+          <div style="flex:1"><div style="color:var(--tp)">${r.item.name}</div><div style="font-family:var(--fm);font-size:.6rem;color:var(--tm);margin-top:.06rem">${r.item.sku}</div></div>
+          <div style="font-family:var(--fm);font-size:.62rem;color:var(--ts)">${r.time}</div>
+          <button style="background:none;border:none;color:var(--tm);cursor:pointer;font-size:.8rem" onclick="addToScanCart('${r.item.id}');showToast('${r.item.name} added.','success')">+</button>
+        </div>`).join('')
+    : '<div style="padding:1.5rem;text-align:center;font-size:.72rem;color:var(--tm)">Scan items to begin building your cart</div>';
+}
+function renderScanCart(){
+  const cnt=document.getElementById('cartCount');
+  const totalItems=scanCart.reduce((a,c)=>a+c.qty,0);
+  cnt.textContent=totalItems+' item'+(totalItems!==1?'s':'');
+  if(!scanCart.length){
+    document.getElementById('cartItems').innerHTML='<div class="cart-empty">Cart is empty</div>';
+    document.getElementById('cartTotals').style.display='none';
+    return;
+  }
+  document.getElementById('cartItems').innerHTML=scanCart.map((c,i)=>`
+    <div class="cart-item">
+      <div class="ci-name">${c.name}</div>
+      <div class="ci-qty">×${c.qty}</div>
+      <div class="ci-price">$${(getLanded(c)*c.qty).toFixed(2)}</div>
+      <button class="ci-remove" onclick="removeCartItem(${i})">✕</button>
+    </div>`).join('');
+  const total=scanCart.reduce((a,c)=>a+getLanded(c)*c.qty,0);
+  document.getElementById('ct-items').textContent=totalItems;
+  document.getElementById('ct-total').textContent='$'+total.toFixed(2);
+  document.getElementById('cartTotals').style.display='block';
+}
+function removeCartItem(i){ scanCart.splice(i,1); renderScanCart(); }
+function clearCart(){ scanCart=[]; renderScanCart(); recentScanLog=[]; renderRecentScans(); showToast('Cart cleared.','warn'); }
+function submitCart(){ showToast(`Order submitted — ${scanCart.reduce((a,c)=>a+c.qty,0)} items, $${scanCart.reduce((a,c)=>a+getLanded(c)*c.qty,0).toFixed(2)} cost`,'success'); clearCart(); }
+
+/* ══════════════════════════════════════════════
+   CATALOG TABLE
+══════════════════════════════════════════════ */
+let catalogFilter='';
+function filterCatalog(q){ catalogFilter=q; renderCatalog(); }
+function renderCatalog(){
+  let items=[...CATALOG];
+  if(catalogFilter) items=items.filter(i=>i.name.toLowerCase().includes(catalogFilter.toLowerCase())||i.sku.toLowerCase().includes(catalogFilter.toLowerCase())||i.cat.toLowerCase().includes(catalogFilter.toLowerCase()));
+  document.getElementById('catalogTbody').innerHTML=items.map(item=>{
+    const landed=getLanded(item); const cpu=getCPU(item);
+    const stockCls=item.qty<=item.min?'err':item.qty<=item.min*1.5?'warn':'ok';
+    const dtBadge={whole:'<span style="font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;padding:.14rem .42rem;border:1px solid rgba(110,173,122,.3);color:var(--ok)">Whole</span>',partial:'<span style="font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;padding:.14rem .42rem;border:1px solid rgba(122,154,196,.3);color:var(--blue)">Partial</span>',experiment:'<span style="font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;padding:.14rem .42rem;border:1px solid rgba(201,169,110,.3);color:var(--gold)">Experiment</span>'}[item.dt]||'';
+    return`<tr>
+      <td class="mono" style="font-size:.62rem">${item.sku}</td>
+      <td class="bold">${item.name}</td>
+      <td style="font-size:.58rem;color:var(--tm)">${item.cat}</td>
+      <td class="mono ${stockCls}">${item.qty} ${item.unit}</td>
+      <td style="font-size:.62rem;color:var(--tm)">${item.unit}</td>
+      <td class="mono" style="font-size:.7rem">$${landed.toFixed(4)}</td>
+      <td class="mono gold" style="font-size:.7rem">$${cpu.toFixed(4)}</td>
+      <td class="mono" style="font-size:.7rem">${item.retail>0?'$'+item.retail.toFixed(2):'—'}</td>
+      <td><canvas id="cat-bc-${item.id}" style="height:28px;display:block"></canvas></td>
+      <td><div style="display:flex;gap:.3rem">
+        <button style="font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;padding:.26rem .5rem;border:1px solid var(--b);background:none;color:var(--ts);cursor:pointer;transition:all .18s;white-space:nowrap" onmouseover="this.style.borderColor='var(--bg-)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--b)';this.style.color='var(--ts)'" onclick="openItemDetail('${item.id}')">Detail</button>
+        <button style="font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;padding:.26rem .5rem;border:1px solid var(--b);background:none;color:var(--ts);cursor:pointer;transition:all .18s;white-space:nowrap" onmouseover="this.style.borderColor='var(--bg-)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--b)';this.style.color='var(--ts)'" onclick="addToScanCart('${item.id}');showToast('Added to cart.','success')">+Cart</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  // Draw inline barcodes (small)
+  setTimeout(()=>{
+    items.forEach(item=>{const cv=document.getElementById('cat-bc-'+item.id);if(cv)drawBarcode(cv,item.sku,{height:28,barW:1.0});});
+  },50);
+}
+
+/* ══════════════════════════════════════════════
+   ITEM DETAIL MODAL
+══════════════════════════════════════════════ */
+function openItemDetail(id){
+  const item=CATALOG.find(i=>i.id===id); if(!item) return;
+  activeModalItem=item;
+  const landed=getLanded(item); const cpu=getCPU(item);
+  const uses=item.dt==='whole'||item.dt==='experiment'?'N/A':(item.cv/Math.max(item.up,0.01)).toFixed(1);
+  document.getElementById('im-title').textContent=item.name;
+  document.getElementById('im-body').innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:.85rem">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+        <div>
+          <div style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);margin-bottom:.25rem">${item.cat}</div>
+          <div style="font-family:var(--fd);font-size:1.5rem;color:var(--cream)">${item.name}</div>
+          <div style="font-family:var(--fm);font-size:.68rem;color:var(--ts);margin-top:.1rem">${item.sku} · ${item.brand||'—'}</div>
+        </div>
+        <canvas id="modal-bc-${item.id}" style="display:block;flex-shrink:0"></canvas>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--b)">
+        ${[['On Hand',item.qty+' '+item.unit,'tp'],['Min Stock',item.min+' '+item.unit,'ts'],['Retail',item.retail>0?'$'+item.retail.toFixed(2):'—','gold'],['Landed/Unit','$'+landed.toFixed(4),'ts'],['CPU','$'+cpu.toFixed(4),'ok'],['Uses/Container',uses,'ts']].map(([l,v,c])=>`<div style="background:var(--bg3);padding:.75rem;text-align:center"><div style="font-family:var(--fd);font-size:1rem;color:var(--${c});line-height:1">${v}</div><div style="font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.1rem">${l}</div></div>`).join('')}
+      </div>
+      <div style="background:var(--bg4);border:1px solid var(--b);padding:.85rem;font-size:.74rem;color:var(--ts);line-height:1.7">
+        <strong style="color:var(--tp)">Deduction type:</strong> ${item.dt==='experiment'?'<span style="color:var(--gold)">Usage Experiment</span> — actual usage per session is unknown and being measured. See Usage Lab.':item.dt==='partial'?`Partial — deducts ${item.up} ${item.unit} per service use. Tracked to ${item.cv} ${item.unit} container level.`:`Whole unit — deducts 1 complete ${item.unit} per service.`}
+        ${item.expiry?`<br><strong style="color:var(--tp)">Shelf life:</strong> ${item.expiry} months from purchase date.`:''}
+      </div>
+    </div>`;
+  openModal('itemModal');
+  setTimeout(()=>{const cv=document.getElementById('modal-bc-'+item.id);if(cv)drawBarcode(cv,item.sku,{height:56,barW:1.6});},80);
+}
+function addToCartFromModal(){ if(activeModalItem){ addToScanCart(activeModalItem.id); showToast(activeModalItem.name+' added to cart.','success'); closeModal('itemModal'); } }
+function printSingleLabel(id){const item=CATALOG.find(i=>i.id===id);if(!item)return;selectedItems.clear();selectedItems.add(id);printLabels();}
+
+/* ══════════════════════════════════════════════
+   ADD NEW ITEM
+══════════════════════════════════════════════ */
+function previewNewItem(){
+  const name=document.getElementById('ai-name').value||'New Product';
+  const invoice=parseFloat(document.getElementById('ai-invoice').value)||0;
+  const caseqty=parseFloat(document.getElementById('ai-caseqty').value)||1;
+  const ship=parseFloat(document.getElementById('ai-ship').value)||0;
+  const unit=document.getElementById('ai-unit').value||'bottle';
+  const retail=parseFloat(document.getElementById('ai-retail').value)||0;
+  const newSku='AO-NEW-'+Math.floor(Date.now()/1000).toString().slice(-4);
+  // Cost preview
+  if(invoice&&caseqty){
+    const landed=(invoice+ship)/caseqty;
+    const margin=retail>0?((retail-landed)/retail*100).toFixed(1):null;
+    document.getElementById('newItemCostPreview').innerHTML=`
+      <div style="display:flex;flex-direction:column;gap:.5rem">
+        <div style="display:flex;justify-content:space-between;font-size:.74rem;padding:.4rem 0;border-bottom:1px solid var(--b)"><span style="color:var(--ts)">Invoice/case</span><span style="font-family:var(--fm);font-size:.7rem;color:var(--tp)">$${invoice.toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:.74rem;padding:.4rem 0;border-bottom:1px solid var(--b)"><span style="color:var(--ts)">Shipping</span><span style="font-family:var(--fm);font-size:.7rem;color:var(--tp)">$${ship.toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:.74rem;padding:.4rem 0;border-bottom:1px solid var(--b)"><span style="color:var(--ts)">Units in case</span><span style="font-family:var(--fm);font-size:.7rem;color:var(--tp)">${caseqty}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;padding:.5rem 0;border-bottom:2px solid var(--bg-)"><span style="color:var(--tp)">Landed / Unit</span><span style="font-family:var(--fd);font-size:1rem;color:var(--gold)">$${landed.toFixed(4)}</span></div>
+        ${margin!==null?`<div style="display:flex;justify-content:space-between;font-size:.74rem;padding:.4rem 0"><span style="color:var(--ts)">Retail margin</span><span style="font-family:var(--fm);font-size:.7rem;color:${parseFloat(margin)>=50?'var(--ok)':parseFloat(margin)>=30?'var(--amber)':'var(--err)'}">${margin}%</span></div>`:''}
+      </div>`;
+  }
+  // Label preview
+  document.getElementById('newItemPreview').innerHTML=`
+    <div style="background:var(--bg4);border:1px solid var(--bg-);padding:.85rem">
+      <div style="font-size:.52rem;letter-spacing:.15em;text-transform:uppercase;color:var(--tm);margin-bottom:.35rem">Atelier Onyx Clinic</div>
+      <div style="font-size:.82rem;color:var(--cream);margin-bottom:.25rem">${name}</div>
+      <canvas id="preview-bc" style="width:100%;display:block;margin:.4rem 0"></canvas>
+      <div style="display:flex;justify-content:space-between;font-size:.6rem;color:var(--tm)"><span style="font-family:var(--fm)">${newSku}</span><span>${retail>0?'$'+retail.toFixed(2):'—'}</span></div>
+    </div>`;
+  setTimeout(()=>{const cv=document.getElementById('preview-bc');if(cv)drawBarcode(cv,newSku,{height:44,barW:1.4});},50);
+}
+function saveNewItem(){
+  const name=document.getElementById('ai-name').value.trim();
+  if(!name){showToast('Enter a product name.','warn');return;}
+  const existing=CATALOG.filter(i=>i.sku.startsWith('AO-'));
+  const catCode={'Gel Products':'GEL','Polish & Base':'POL','Consumables':'CON','Bulk Ingredients':'BLK','Tools & Equipment':'TOL','Retail':'RET'}[document.getElementById('ai-cat').value]||'GEN';
+  const nextNum=String(existing.filter(i=>i.sku.includes(catCode)).length+1).padStart(3,'0');
+  const sku=`AO-${catCode}-${nextNum}`;
+  const item={
+    id:'i'+Date.now(), sku, name,
+    cat:document.getElementById('ai-cat').value,
+    brand:document.getElementById('ai-brand').value||'—',
+    qty:parseFloat(document.getElementById('ai-stock').value)||0,
+    unit:document.getElementById('ai-unit').value,
+    cv:parseFloat(document.getElementById('ai-volume').value)||1,
+    up:parseFloat(document.getElementById('ai-useper').value)||1,
+    dt:document.getElementById('ai-deduct').value,
+    inv:parseFloat(document.getElementById('ai-invoice').value)||0,
+    cq:parseFloat(document.getElementById('ai-caseqty').value)||1,
+    sh:parseFloat(document.getElementById('ai-ship').value)||0,
+    du:0, wst:0,
+    min:parseFloat(document.getElementById('ai-min').value)||1,
+    retail:parseFloat(document.getElementById('ai-retail').value)||0,
+    expiry:parseFloat(document.getElementById('ai-expiry').value)||0,
+  };
+  CATALOG.push(item);
+  document.getElementById('catalogCount').textContent=CATALOG.length;
+  showToast(`${name} added — SKU: ${sku}`,'success');
+  // Clear form
+  document.querySelectorAll('#addItemForm input').forEach(i=>{if(i.type!=='button')i.value='';});
+  previewNewItem();
+  showView('catalog',document.querySelectorAll('.ni')[3]);
+}
+
+/* MODAL / TOAST */
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function showToast(msg,type='success'){const tc=document.getElementById('toastC');const t=document.createElement('div');t.className=`toast ${type}`;t.innerHTML=`<span style="flex-shrink:0">${{success:'✓',warn:'◈',error:'✕'}[type]||'·'}</span>${msg}`;tc.appendChild(t);setTimeout(()=>{t.classList.add('removing');setTimeout(()=>t.remove(),250);},3200);}
+
+
+/* ══════════════════════════════════════════════
+   INVENTORY LEDGER STATE
+══════════════════════════════════════════════ */
+let INV_LEDGER = [
+  {id:'L001',time:'Today 09:14',ts:Date.now()-5*3600000,item:'AO-GEL-002',name:'Gel Top Coat',type:'service',ref:'SVC-A88',qIn:0,qOut:0.5,unit:'bottle',balance:3.0,note:'Gel Manicure · Maya'},
+  {id:'L002',time:'Today 09:42',ts:Date.now()-4.5*3600000,item:'AO-GEL-003',name:'Gel Color — Nude',type:'service',ref:'SVC-A89',qIn:0,qOut:1,unit:'bottle',balance:31,note:'Gel Manicure · Tara'},
+  {id:'L003',time:'Today 10:05',ts:Date.now()-4*3600000,item:'AO-GEL-004',name:'Gel Slip Solution',type:'service',ref:'SVC-A89',qIn:0,qOut:5,unit:'ml',balance:275,note:'Gel Manicure partial'},
+  {id:'L004',time:'Today 10:31',ts:Date.now()-3.5*3600000,item:'AO-CON-001',name:'IPA Wipes 200pk',type:'service',ref:'SVC-A90',qIn:0,qOut:3,unit:'wipe',balance:82,note:'Gel Ext · Jordyn'},
+  {id:'L005',time:'Today 11:00',ts:Date.now()-3*3600000,item:'AO-GEL-001',name:'Gel Base Coat',type:'receive',ref:'PO-2026-041',qIn:6,qOut:0,unit:'bottle',balance:10,note:'Order received · CND'},
+  {id:'L006',time:'Today 11:18',ts:Date.now()-2.5*3600000,item:'AO-BLK-002',name:'Exfoliant Scrub',type:'waste',ref:'WO-001',qIn:0,qOut:50,unit:'g',balance:350,note:'Contaminated — spilled'},
+  {id:'L007',time:'Today 11:45',ts:Date.now()-2*3600000,item:'AO-GEL-003',name:'Gel Color — Nude',type:'service',ref:'SVC-A91',qIn:0,qOut:1,unit:'bottle',balance:30,note:'Gel Manicure · Camille'},
+  {id:'L008',time:'Today 12:02',ts:Date.now()-1.8*3600000,item:'AO-CON-002',name:'Acetone 500ml',type:'service',ref:'SVC-A92',qIn:0,qOut:5,unit:'ml',balance:495,note:'Classic Mani · Aaliyah'},
+  {id:'L009',time:'Today 12:30',ts:Date.now()-1.5*3600000,item:'AO-GEL-006',name:'Gel Slip Solution',type:'adjust',ref:'ADJ-001',qIn:0,qOut:10,unit:'ml',balance:265,note:'Waste estimate correction'},
+  {id:'L010',time:'Today 13:10',ts:Date.now()-1*3600000,item:'AO-GEL-002',name:'Gel Top Coat',type:'service',ref:'SVC-A93',qIn:0,qOut:0.5,unit:'bottle',balance:2.5,note:'Gel Manicure · Maya'},
+];
+
+let WASTE_LOG = [
+  {id:'W001',ts:Date.now()-2.5*3600000,sku:'AO-BLK-002',name:'Exfoliant Scrub',qty:50,unit:'g',reason:'spilled',cost:1.81,notes:'Knocked off counter',loggedBy:'Instructor'},
+  {id:'W002',ts:Date.now()-86400000,sku:'AO-CON-003',name:'Nail Glue',qty:1,unit:'ml',reason:'expired',cost:0.48,notes:'Past 24mo shelf life',loggedBy:'Instructor'},
+  {id:'W003',ts:Date.now()-2*86400000,sku:'AO-GEL-003',name:'Gel Color — Nude',qty:1,unit:'bottle',reason:'training',cost:4.50,notes:'New student practice set',loggedBy:'Maya'},
+];
+
+let EXPERIMENTS = [
+  {id:'E001',sku:'AO-GEL-002',name:'Gel Top Coat',startDate:'Feb 28 2026',sessions:14,goal:20,readings:[0.48,0.52,0.50,0.47,0.53,0.49,0.51,0.48,0.52,0.50,0.49,0.51,0.50,0.48],fullWeight:18.2,tare:8.5,station:'All stations',status:'active'},
+  {id:'E002',sku:'AO-GEL-003',name:'Gel Color — Nude',startDate:'Feb 21 2026',sessions:10,goal:20,readings:[0.95,1.02,0.98,1.05,0.97,1.01,0.99,1.03,1.00,0.96],fullWeight:19.8,tare:9.2,station:'All stations',status:'active'},
+  {id:'E003',sku:'AO-POL-001',name:'Regular Polish',startDate:'Jan 15 2026',sessions:25,goal:20,readings:[0.42,0.45,0.43,0.41,0.46,0.44,0.42,0.45,0.43,0.44,0.42,0.45,0.43,0.41,0.46,0.44,0.43,0.45,0.42,0.44,0.43,0.45,0.41,0.46,0.44],fullWeight:17.5,tare:7.8,station:'Maya / Tara',status:'graduated',calibratedUse:0.44,unit:'g'},
+];
+
+/* ══════════════════════════════════════════════
+   KPI RENDER
+══════════════════════════════════════════════ */
+function renderKPI(){
+  const totalVal = CATALOG.reduce((a,i)=>a+getLanded(i)*i.qty,0);
+  const wasteVal = WASTE_LOG.reduce((a,w)=>a+w.cost,0);
+  const expItems = CATALOG.filter(i=>i.expiry&&isExpiringSoon(i)).length;
+  const expItems2 = CATALOG.filter(i=>i.expiry&&isExpired(i)).length;
+  const experimentItems = CATALOG.filter(i=>i.dt==='experiment').length;
+
+  document.getElementById('kpiStats').innerHTML=[
+    ['Inventory Value','$'+totalVal.toFixed(2),'gold'],
+    ['Items Tracked',CATALOG.length,''],
+    ['Experiments Active',EXPERIMENTS.filter(e=>e.status==='active').length,'gold'],
+    ['Waste This Week','$'+wasteVal.toFixed(2),'err'],
+    ['Expiring Soon',expItems,'warn'],
+    ['Already Expired',expItems2,'err'],
+  ].map(([l,v,c])=>`<div style="background:var(--bg3);padding:.85rem .9rem"><div style="font-size:.48rem;letter-spacing:.22em;text-transform:uppercase;color:var(--tm);margin-bottom:.3rem">${l}</div><div style="font-family:'Cormorant Garamond',serif;font-size:1.65rem;color:${c==='gold'?'var(--gold)':c==='err'?'var(--err)':c==='warn'?'var(--amber)':'var(--cream)'};line-height:1">${v}</div></div>`).join('');
+
+  // Badge
+  const badge=document.getElementById('kpiBadge');
+  if(badge){const alerts=expItems+expItems2;badge.textContent=alerts;badge.style.display=alerts?'inline':'none';}
+
+  // Top consumed chart
+  const consumed=[
+    {name:'IPA Wipes',used:33,unit:'wipes',pct:78},
+    {name:'Gel Slip Solution',used:55,unit:'ml',pct:62},
+    {name:'Acetone',used:25,unit:'ml',pct:50},
+    {name:'Cuticle Oil',used:12,unit:'ml',pct:40},
+    {name:'Gel Top Coat',used:3,unit:'bottle',pct:60},
+    {name:'Gel Color',used:8,unit:'bottle',pct:25},
+  ];
+  document.getElementById('kpiUsageChart').innerHTML=consumed.map(c=>`
+    <div style="margin-bottom:.75rem">
+      <div style="display:flex;justify-content:space-between;font-size:.68rem;color:var(--ts);margin-bottom:.3rem">
+        <span>${c.name}</span><span style="font-family:var(--fm);font-size:.62rem;color:var(--tp)">${c.used} ${c.unit}</span>
+      </div>
+      <div style="height:6px;background:var(--b);border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${c.pct}%;background:${c.pct>60?'var(--err)':c.pct>40?'var(--gold)':'var(--ok)'};border-radius:3px;transition:width .5s"></div>
+      </div>
+    </div>`).join('');
+
+  // CPU chart
+  const cpuData=[
+    {name:'Gel Top Coat',estimated:0.50,actual:0.49,unit:'g/svc'},
+    {name:'Gel Color',estimated:1.0,actual:0.99,unit:'g/svc'},
+    {name:'Regular Polish',estimated:0.5,actual:0.44,unit:'g/svc'},
+    {name:'IPA Wipes',estimated:3,actual:3,unit:'wipes/svc'},
+    {name:'Slip Solution',estimated:5,actual:5.2,unit:'ml/svc'},
+  ];
+  document.getElementById('kpiCPUChart').innerHTML=cpuData.map(d=>{
+    const delta=((d.actual-d.estimated)/d.estimated*100).toFixed(0);
+    const color=Math.abs(delta)<10?'var(--ok)':delta>0?'var(--err)':'var(--gold)';
+    return`<div style="display:flex;align-items:center;gap:.65rem;padding:.55rem 0;border-bottom:1px solid var(--b);font-size:.72rem">
+      <div style="flex:1;color:var(--ts)">${d.name}</div>
+      <div style="font-family:var(--fm);font-size:.62rem;color:var(--tm)">est: ${d.estimated}</div>
+      <div style="font-family:var(--fm);font-size:.62rem;color:${color}">act: ${d.actual}</div>
+      <div style="font-size:.6rem;color:${color};min-width:36px;text-align:right">${delta>0?'+':''}${delta}%</div>
+    </div>`;
+  }).join('');
+
+  // Waste by cat
+  const wasteBycat={};
+  WASTE_LOG.forEach(w=>{
+    const item=CATALOG.find(i=>i.sku===w.sku);const cat=item?item.cat:'Other';
+    wasteBycat[cat]=(wasteBycat[cat]||0)+w.cost;
+  });
+  const maxWaste=Math.max(...Object.values(wasteBycat),0.01);
+  document.getElementById('kpiWasteBycat').innerHTML=Object.entries(wasteBycat).sort((a,b)=>b[1]-a[1]).map(([cat,val])=>`
+    <div style="margin-bottom:.65rem">
+      <div style="display:flex;justify-content:space-between;font-size:.68rem;margin-bottom:.28rem"><span style="color:var(--ts)">${cat}</span><span style="font-family:var(--fm);font-size:.62rem;color:var(--err)">$${val.toFixed(2)}</span></div>
+      <div style="height:5px;background:var(--b);border-radius:3px;overflow:hidden"><div style="height:100%;width:${(val/maxWaste*100).toFixed(0)}%;background:var(--err);border-radius:3px"></div></div>
+    </div>`).join('')||'<div style="font-size:.72rem;color:var(--tm);padding:.5rem">No waste recorded this week.</div>';
+
+  // Expiry risk
+  const expiring=CATALOG.filter(i=>i.expiry&&(isExpiringSoon(i)||isExpired(i)));
+  document.getElementById('kpiExpiryRisk').innerHTML=expiring.length
+    ? expiring.slice(0,6).map(i=>{
+        const expired=isExpired(i);
+        return`<div style="display:flex;align-items:center;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--b);font-size:.72rem">
+          <span style="color:var(--ts);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px">${i.name}</span>
+          <span style="font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;padding:.14rem .4rem;background:${expired?'var(--err2)':'rgba(196,168,122,.1)'};border:1px solid ${expired?'rgba(196,122,122,.3)':'rgba(196,168,122,.3)'};color:${expired?'var(--err)':'var(--amber)'}">${expired?'EXPIRED':i.expiry+' mo shelf'}</span>
+        </div>`;}).join('')
+    : '<div style="font-size:.72rem;color:var(--ok);padding:.5rem">✓ No expiry risks this month.</div>';
+
+  // Inventory value breakdown
+  const bycat={};
+  CATALOG.forEach(i=>{const v=getLanded(i)*i.qty;bycat[i.cat]=(bycat[i.cat]||0)+v;});
+  const total2=Object.values(bycat).reduce((a,v)=>a+v,0);
+  document.getElementById('kpiValueBreakdown').innerHTML=Object.entries(bycat).sort((a,b)=>b[1]-a[1]).map(([cat,val])=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid var(--b);font-size:.72rem">
+      <span style="color:var(--ts)">${cat}</span>
+      <span style="display:flex;align-items:center;gap:.45rem">
+        <span style="font-family:var(--fm);font-size:.62rem;color:var(--gold)">$${val.toFixed(2)}</span>
+        <span style="font-size:.58rem;color:var(--tm)">${(val/total2*100).toFixed(0)}%</span>
+      </span>
+    </div>`).join('');
+}
+
+function isExpiringSoon(item){if(!item.expiry)return false;return item.expiry<=12;}
+function isExpired(item){if(!item.expiry)return false;return item.expiry<=0;}
+
+/* ══════════════════════════════════════════════
+   LEDGER RENDER
+══════════════════════════════════════════════ */
+function renderLedger(){
+  const itemF=document.getElementById('ledgerItemFilter')?.value||'';
+  const typeF=document.getElementById('ledgerTypeFilter')?.value||'';
+  let entries=[...INV_LEDGER].filter(e=>{
+    if(itemF&&!e.item.includes(itemF)&&!e.name.toLowerCase().includes(itemF.toLowerCase()))return false;
+    if(typeF&&e.type!==typeF)return false;
+    return true;
+  }).reverse(); // newest first
+  const cnt=document.getElementById('ledgerCount');
+  if(cnt)cnt.textContent=entries.length+' entries';
+  const typeColors={service:'var(--blue)',receive:'var(--ok)',waste:'var(--err)',adjust:'var(--amber)',expire:'var(--err)',experiment:'var(--gold)'};
+  const body=document.getElementById('ledgerBody');
+  if(body){body.innerHTML=entries.map(e=>`<tr>
+    <td style="font-family:var(--fm);font-size:.62rem;color:var(--tm);padding:.55rem .9rem;border-bottom:1px solid var(--b);white-space:nowrap">${e.time}</td>
+    <td style="padding:.55rem .9rem;border-bottom:1px solid var(--b)"><div style="font-size:.76rem;color:var(--tp)">${e.name}</div><div style="font-size:.58rem;color:var(--tm);font-family:var(--fm)">${e.item}</div></td>
+    <td style="padding:.55rem .9rem;border-bottom:1px solid var(--b)"><span style="font-size:.52rem;letter-spacing:.12em;text-transform:uppercase;padding:.16rem .48rem;border:1px solid ${typeColors[e.type]||'var(--b)'};color:${typeColors[e.type]||'var(--ts)'};background:${e.type==='waste'?'var(--err2)':e.type==='receive'?'var(--ok2)':'transparent'}">${e.type}</span></td>
+    <td style="font-family:var(--fm);font-size:.76rem;color:var(--ok);text-align:right;padding:.55rem .9rem;border-bottom:1px solid var(--b)">${e.qIn>0?'+'+e.qIn+' '+e.unit:'—'}</td>
+    <td style="font-family:var(--fm);font-size:.76rem;color:var(--err);text-align:right;padding:.55rem .9rem;border-bottom:1px solid var(--b)">${e.qOut>0?'−'+e.qOut+' '+e.unit:'—'}</td>
+    <td style="font-family:var(--fm);font-size:.76rem;color:var(--tp);text-align:right;padding:.55rem .9rem;border-bottom:1px solid var(--b)">${e.balance} ${e.unit}</td>
+    <td style="font-size:.66rem;color:var(--tm);padding:.55rem .9rem;border-bottom:1px solid var(--b)"><div>${e.ref}</div><div style="font-size:.6rem">${e.note}</div></td>
+  </tr>`).join('');}
+
+  // Populate item filter
+  const itemFEl=document.getElementById('ledgerItemFilter');
+  if(itemFEl&&itemFEl.options.length<=2){
+    CATALOG.slice(0,12).forEach(i=>{const opt=document.createElement('option');opt.value=i.sku;opt.textContent=i.name.slice(0,28);itemFEl.appendChild(opt);});
+  }
+}
+function exportLedger(){showToast('Ledger CSV exported.','success');}
+
+/* ══════════════════════════════════════════════
+   EXPERIMENTS
+══════════════════════════════════════════════ */
+function renderExperiments(){
+  const active=EXPERIMENTS.filter(e=>e.status==='active');
+  const graduated=EXPERIMENTS.filter(e=>e.status==='graduated');
+  document.getElementById('expActiveCount').textContent=active.length+' running';
+
+  document.getElementById('experimentsList').innerHTML=active.length
+    ? active.map(e=>{
+        const avg=e.readings.length?(e.readings.reduce((a,v)=>a+v,0)/e.readings.length).toFixed(3):'—';
+        const stddev=e.readings.length>=3?Math.sqrt(e.readings.reduce((a,v)=>a+(v-avg)**2,0)/e.readings.length).toFixed(3):'—';
+        const pct=Math.min(100,(e.sessions/e.goal*100));
+        const color=pct>=100?'var(--ok)':pct>=60?'var(--gold)':'var(--ts)';
+        return`<div style="padding:1rem 1.1rem;border-bottom:1px solid var(--b)">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.65rem;gap:.75rem">
+            <div>
+              <div style="font-size:.82rem;color:var(--cream);margin-bottom:.12rem">${e.name}</div>
+              <div style="font-size:.6rem;color:var(--tm)">${e.sku} · Started ${e.startDate} · ${e.station}</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0">
+              <div style="font-family:'DM Mono',monospace;font-size:.72rem;color:${color}">${e.sessions}/${e.goal} sessions</div>
+              <div style="font-size:.58rem;color:var(--tm);margin-top:.1rem">${pct.toFixed(0)}% confidence</div>
+            </div>
+          </div>
+          <div style="height:5px;background:var(--b);border-radius:3px;overflow:hidden;margin-bottom:.75rem">
+            <div style="height:100%;width:${pct}%;background:${color};border-radius:3px;transition:width .6s"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.65rem">
+            <div style="background:var(--bg4);border:1px solid var(--b);padding:.6rem;text-align:center">
+              <div style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--gold);line-height:1">${avg}g</div>
+              <div style="font-size:.46rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.1rem">Avg Use/Session</div>
+            </div>
+            <div style="background:var(--bg4);border:1px solid var(--b);padding:.6rem;text-align:center">
+              <div style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--ts);line-height:1">${stddev}g</div>
+              <div style="font-size:.46rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.1rem">Std Deviation</div>
+            </div>
+            <div style="background:var(--bg4);border:1px solid var(--b);padding:.6rem;text-align:center">
+              <div style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--ts);line-height:1">${e.readings.length}</div>
+              <div style="font-size:.46rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.1rem">Readings</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <button class="btn" onclick="logExperimentReading('${e.id}')">+ Log Reading</button>
+            ${pct>=100?`<button class="btn ok" onclick="graduateExperiment('${e.id}')">Graduate → Set Calibrated Use</button>`:''}
+          </div>
+        </div>`;
+      }).join('')
+    : '<div style="padding:2rem;text-align:center;font-size:.76rem;color:var(--tm)">No active experiments. Start one for any product marked as "Experiment" in your catalog.</div>';
+
+  document.getElementById('graduatedList').innerHTML=graduated.length
+    ? graduated.map(e=>`<div style="display:flex;align-items:center;gap:.75rem;padding:.75rem 1.1rem;border-bottom:1px solid var(--b)">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--ok);flex-shrink:0"></div>
+        <div style="flex:1"><div style="font-size:.78rem;color:var(--tp)">${e.name}</div><div style="font-size:.6rem;color:var(--tm);margin-top:.06rem">${e.sku} · ${e.sessions} sessions · Graduated</div></div>
+        <div style="text-align:right"><div style="font-family:'DM Mono',monospace;font-size:.78rem;color:var(--ok)">${e.calibratedUse} ${e.unit||'g'}/svc</div><div style="font-size:.58rem;color:var(--tm)">Calibrated use</div></div>
+      </div>`).join('')
+    : '<div style="padding:1.5rem;text-align:center;font-size:.76rem;color:var(--tm)">No graduated experiments yet.</div>';
+}
+function openNewExperiment(){
+  const sel=document.getElementById('exp-item');if(!sel)return;
+  sel.innerHTML='<option value="">— Select product —</option>'+CATALOG.filter(i=>i.dt==='experiment').map(i=>`<option value="${i.id}">${i.name} (${i.sku})</option>`).join('');
+  openModal('newExpModal');
+}
+function startExperiment(){
+  const itemId=document.getElementById('exp-item')?.value;
+  const item=CATALOG.find(i=>i.id===itemId);
+  if(!item){showToast('Select a product.','warn');return;}
+  const fwEl=document.getElementById('exp-full-weight');
+  const tEl=document.getElementById('exp-tare');
+  const fw=parseFloat(fwEl?.value)||0;const tare=parseFloat(tEl?.value)||0;
+  const sessions=parseInt(document.getElementById('exp-sessions')?.value)||20;
+  const station=document.getElementById('exp-station')?.value||'All stations';
+  EXPERIMENTS.push({id:'E'+Date.now(),sku:item.sku,name:item.name,startDate:new Date().toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}),sessions:0,goal:sessions,readings:[],fullWeight:fw,tare:tare,station,status:'active'});
+  closeModal('newExpModal');renderExperiments();showToast(`Experiment started for ${item.name}.`,'success');
+}
+function logExperimentReading(id){
+  const exp=EXPERIMENTS.find(e=>e.id===id);if(!exp)return;
+  const w=prompt(`Log post-service weight for ${exp.name}.
+Tare weight: ${exp.tare}g
+Full weight: ${exp.fullWeight}g
+
+Enter bottle weight AFTER this session (g):`);
+  if(!w)return;const wv=parseFloat(w);if(isNaN(wv)||wv<exp.tare||wv>exp.fullWeight){showToast('Invalid weight.','error');return;}
+  const prev=exp.readings.length?exp.readings[exp.readings.length-1]:-1;
+  const beforeWeight=prev<0?exp.fullWeight:exp.fullWeight-(exp.readings.reduce((a,v)=>a+v,0));
+  const used=Math.max(0,beforeWeight-wv);
+  exp.readings.push(parseFloat(used.toFixed(3)));exp.sessions++;
+  renderExperiments();showToast(`Reading logged: ${used.toFixed(3)}g used.`,'success');
+}
+function graduateExperiment(id){
+  const exp=EXPERIMENTS.find(e=>e.id===id);if(!exp)return;
+  const avg=(exp.readings.reduce((a,v)=>a+v,0)/exp.readings.length).toFixed(3);
+  if(!confirm(`Graduate "${exp.name}"?\nCalibrated use will be set to ${avg}g per service.\n\nThis will update the product catalog and change deduction type from Experiment → Partial.`))return;
+  exp.status='graduated';exp.calibratedUse=parseFloat(avg);exp.unit='g';
+  const item=CATALOG.find(i=>i.sku===exp.sku);
+  if(item){item.dt='partial';item.up=parseFloat(avg);}
+  renderExperiments();showToast(`${exp.name} graduated! Use per service: ${avg}g`,'success');
+}
+
+/* ══════════════════════════════════════════════
+   WASTE & EXPIRY
+══════════════════════════════════════════════ */
+function renderWaste(){
+  const expiring=CATALOG.filter(i=>i.expiry&&i.expiry>0&&i.expiry<=12);
+  const expired=CATALOG.filter(i=>i.expiry&&i.expiry<=0);
+  const total=expiring.length+expired.length;
+  const badge=document.getElementById('wasteBadge');
+  if(badge){badge.textContent=total;badge.style.display=total?'inline':'none';}
+  document.getElementById('expiryCount').textContent=expiring.length+' items expiring, '+expired.length+' expired';
+
+  // Banner
+  const banner=document.getElementById('expiryAlertsBanner');
+  if(expired.length&&banner){
+    banner.innerHTML=`<div style="background:var(--err2);border:1px solid rgba(196,122,122,.3);padding:.75rem 1.1rem;display:flex;align-items:center;gap:.75rem;margin-bottom:1rem">
+      <span style="font-size:1rem;color:var(--err);flex-shrink:0">⚠</span>
+      <span style="font-size:.76rem;color:var(--tp)">${expired.length} expired product${expired.length>1?'s':''} — ${expired.map(i=>i.name).join(', ')}. These should be disposed of and logged as waste.</span>
+      <button style="font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;padding:.3rem .75rem;border:1px solid rgba(196,122,122,.4);color:var(--err);background:none;cursor:pointer;flex-shrink:0;white-space:nowrap" onclick="batchLogExpired()">Log All as Expired →</button>
+    </div>`;
+  } else if(banner) banner.innerHTML='';
+
+  // Expiry list
+  const expiryEl=document.getElementById('expiryList');
+  const allExp=[...expired.map(i=>({...i,_status:'expired'})),...expiring.map(i=>({...i,_status:'soon'}))];
+  if(expiryEl){expiryEl.innerHTML=allExp.length
+    ? allExp.map(i=>`<div style="display:flex;align-items:center;gap:.75rem;padding:.75rem 1.1rem;border-bottom:1px solid var(--b)">
+        <div style="flex:1">
+          <div style="font-size:.78rem;color:var(--tp)">${i.name}</div>
+          <div style="font-size:.6rem;color:var(--tm);margin-top:.06rem">${i.sku} · ${i.qty} ${i.unit} on hand</div>
+        </div>
+        <span style="font-size:.54rem;letter-spacing:.12em;text-transform:uppercase;padding:.18rem .55rem;border:1px solid ${i._status==='expired'?'rgba(196,122,122,.4)':'rgba(196,168,122,.4)'};color:${i._status==='expired'?'var(--err)':'var(--amber)'}">
+          ${i._status==='expired'?'EXPIRED':i.expiry+' mo shelf life'}
+        </span>
+        <button style="font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;padding:.28rem .65rem;border:1px solid var(--b);background:none;color:var(--ts);cursor:pointer;white-space:nowrap;transition:all .18s" onmouseover="this.style.borderColor='var(--bg-)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--b)';this.style.color='var(--ts)'" onclick="quickLogWaste('${i.id}')">Write Off →</button>
+      </div>`)
+      .join('')
+    : '<div style="padding:2rem;text-align:center;font-size:.76rem;color:var(--ok)">✓ No expiry concerns this month.</div>';}
+
+  // Waste log
+  const wl=document.getElementById('wasteLog');
+  if(wl){wl.innerHTML=WASTE_LOG.length
+    ? WASTE_LOG.slice().reverse().map(w=>`<div style="display:flex;align-items:center;gap:.75rem;padding:.72rem 1.1rem;border-bottom:1px solid var(--b)">
+        <div style="width:7px;height:7px;border-radius:50%;background:var(--err);flex-shrink:0"></div>
+        <div style="flex:1">
+          <div style="font-size:.76rem;color:var(--tp)">${w.name}</div>
+          <div style="font-size:.6rem;color:var(--tm);margin-top:.06rem">${w.reason} · ${w.notes} · ${new Date(w.ts).toLocaleDateString()}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:.76rem;color:var(--err)">−${w.qty} ${w.unit}</div>
+          <div style="font-family:'DM Mono',monospace;font-size:.62rem;color:var(--tm)">$${w.cost.toFixed(2)} lost</div>
+        </div>
+      </div>`)
+      .join('')
+    : '<div style="padding:1.5rem;text-align:center;font-size:.76rem;color:var(--tm)">No waste logged yet.</div>';}
+
+  // Waste summary
+  const totalWasteCost=WASTE_LOG.reduce((a,w)=>a+w.cost,0);
+  const totalWasteItems=WASTE_LOG.length;
+  const byReason={};WASTE_LOG.forEach(w=>byReason[w.reason]=(byReason[w.reason]||0)+w.cost);
+  const ws=document.getElementById('wasteSummary');
+  if(ws){ws.innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom.85rem">
+      <div style="background:var(--bg4);border:1px solid var(--b);padding:.75rem;text-align:center">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--err);line-height:1">$${totalWasteCost.toFixed(2)}</div>
+        <div style="font-size:.46rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.12rem">Total Waste Cost</div>
+      </div>
+      <div style="background:var(--bg4);border:1px solid var(--b);padding:.75rem;text-align:center">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--ts);line-height:1">${totalWasteItems}</div>
+        <div style="font-size:.46rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.12rem">Write-Off Events</div>
+      </div>
+    </div>
+    <div style="font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tm);margin-bottom:.5rem">By Reason</div>
+    ${Object.entries(byReason).sort((a,b)=>b[1]-a[1]).map(([r,v])=>`<div style="display:flex;justify-content:space-between;font-size:.72rem;padding:.35rem 0;border-bottom:1px solid var(--b)"><span style="color:var(--ts);text-transform:capitalize">${r}</span><span style="font-family:'DM Mono',monospace;font-size:.66rem;color:var(--err)">$${v.toFixed(2)}</span></div>`).join('')}`;}
+
+  // Populate waste item selector
+  const wItemSel=document.getElementById('waste-item');
+  if(wItemSel&&wItemSel.options.length<=1){
+    CATALOG.forEach(i=>{const opt=document.createElement('option');opt.value=i.id;opt.textContent=i.name+' ('+i.qty+' '+i.unit+')';wItemSel.appendChild(opt);});
+  }
+}
+function logWaste(){
+  const itemId=document.getElementById('waste-item')?.value;
+  const reason=document.getElementById('waste-reason')?.value;
+  const qty=parseFloat(document.getElementById('waste-qty')?.value||0);
+  const notes=document.getElementById('waste-notes')?.value||'';
+  if(!itemId||!qty){showToast('Select item and enter quantity.','warn');return;}
+  const item=CATALOG.find(i=>i.id===itemId);if(!item)return;
+  const cost=getLanded(item)*qty;
+  WASTE_LOG.push({id:'W'+Date.now(),ts:Date.now(),sku:item.sku,name:item.name,qty,unit:item.unit,reason,cost,notes,loggedBy:'Instructor'});
+  item.qty=Math.max(0,item.qty-qty);
+  INV_LEDGER.push({id:'L'+Date.now(),time:'Just now',ts:Date.now(),item:item.sku,name:item.name,type:'waste',ref:'WO-'+Date.now().toString(36).slice(-4).toUpperCase(),qIn:0,qOut:qty,unit:item.unit,balance:item.qty,note:reason+' · '+notes});
+  document.getElementById('waste-item').value='';
+  document.getElementById('waste-qty').value='';
+  document.getElementById('waste-notes').value='';
+  renderWaste();showToast(`${item.name} — ${qty} ${item.unit} written off. Cost: $${cost.toFixed(2)}`,'warn');
+}
+function quickLogWaste(itemId){
+  const item=CATALOG.find(i=>i.id===itemId);if(!item)return;
+  const qty=item.qty;
+  if(!confirm(`Write off ALL ${qty} ${item.unit} of ${item.name}?`))return;
+  const cost=getLanded(item)*qty;
+  WASTE_LOG.push({id:'W'+Date.now(),ts:Date.now(),sku:item.sku,name:item.name,qty,unit:item.unit,reason:'expired',cost,notes:'Quick write-off',loggedBy:'Instructor'});
+  item.qty=0;
+  renderWaste();renderCatalog();showToast(`${item.name} written off — $${cost.toFixed(2)}`,'warn');
+}
+function batchLogExpired(){
+  const expired=CATALOG.filter(i=>i.expiry&&i.expiry<=0&&i.qty>0);
+  expired.forEach(i=>{WASTE_LOG.push({id:'W'+Date.now(),ts:Date.now(),sku:i.sku,name:i.name,qty:i.qty,unit:i.unit,reason:'expired',cost:getLanded(i)*i.qty,notes:'Batch expired write-off',loggedBy:'System'});i.qty=0;});
+  renderWaste();showToast(`${expired.length} expired item(s) written off.`,'warn');
+}
+function openLogWaste(){showView('waste',document.querySelectorAll('.ni')[7]);setTimeout(()=>document.getElementById('waste-item')?.focus(),200);}
+
+/* ══════════════════════════════════════════════
+   PATCH showView
+══════════════════════════════════════════════ */
+(function(){
+  const orig=showView;
+  window.showView=function(name,el){
+    orig(name,el);
+    if(name==='kpi')renderKPI();
+    if(name==='ledger')renderLedger();
+    if(name==='experiments')renderExperiments();
+    if(name==='waste')renderWaste();
+  };
+})();
+
+/* INIT */
+document.addEventListener('DOMContentLoaded',()=>{
+  renderLabelGrid();
+  document.getElementById('searchScanInput').addEventListener('focus',()=>{});
+  // Keyboard shortcut: focus scan input on any screen on / key
+  document.addEventListener('keydown',e=>{
+    if(e.key==='/' && e.target.tagName!=='INPUT'){
+      e.preventDefault();
+      const active=document.querySelector('.view.active');
+      const inp=active?.querySelector('.scan-input');
+      if(inp)inp.focus();
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Portal — Atelier Onyx</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@200;300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #0D0B09; --bg2: #131009; --bg3: #1A1710;
+  --bg4:   #222018; --bg5: #2A2820;
+  --b:     rgba(255,255,255,0.06); --bg-: rgba(201,169,110,0.28);
+  --gold:  #C9A96E; --gold2: #E2C98A; --gold3: rgba(201,169,110,0.10);
+  --cream: #F7F3EE; --tp: rgba(237,232,226,0.92);
+  --ts:    rgba(237,232,226,0.52); --tm: rgba(237,232,226,0.26);
+  --td:    rgba(237,232,226,0.12);
+  --ok:    #6EAD7A; --ok2: rgba(110,173,122,0.14);
+  --err:   #C47A7A; --blue: #7A9AC4; --purple: #9E8EC4;
+  --fd:    'Cormorant Garamond',Georgia,serif;
+  --fb:    'Jost',sans-serif; --fm: 'DM Mono',monospace;
+  --nav:   220px; --top: 52px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:14px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--tp);font-family:var(--fb);font-weight:300;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--b)}
+button{font-family:var(--fb);cursor:pointer}
+a{text-decoration:none;color:inherit}
+input,select,textarea{font-family:var(--fb)}
+
+/* ── SHELL ── */
+.shell{display:flex;min-height:100vh}
+
+/* ── SIDENAV ── */
+.sidenav{width:var(--nav);flex-shrink:0;background:var(--bg2);border-right:1px solid var(--b);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:60;transition:transform .3s cubic-bezier(.25,.46,.45,.94);overflow-y:auto}
+.nav-logo{padding:1.4rem 1.35rem .85rem;border-bottom:1px solid var(--b)}
+.nav-logo-name{font-family:var(--fd);font-size:1rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cream)}
+.nav-logo-badge{font-size:.5rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-top:.15rem;display:block}
+.nav-student{display:flex;align-items:center;gap:.75rem;padding:.95rem 1.35rem;border-bottom:1px solid var(--b)}
+.nav-avatar{width:32px;height:32px;border-radius:50%;border:1px solid var(--bg-);background:var(--bg4);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:.95rem;color:var(--gold);flex-shrink:0}
+.nav-student-name{font-size:.78rem;color:var(--tp);line-height:1.3}
+.nav-student-cohort{font-size:.6rem;color:var(--tm)}
+.nav-sec{padding:.85rem .55rem .3rem}
+.nav-sec-lbl{font-size:.5rem;letter-spacing:.28em;text-transform:uppercase;color:var(--tm);padding:.1rem .75rem .5rem;display:block}
+.nav-item{display:flex;align-items:center;gap:.7rem;padding:.6rem .75rem;border-radius:2px;cursor:pointer;transition:all .16s;color:var(--ts);font-size:.78rem;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--bg4);color:var(--tp)}
+.nav-item.active{background:var(--bg5);color:var(--cream)}
+.nav-item.active .ni{color:var(--gold)}
+.ni{font-size:.82rem;width:14px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--err);color:#fff;font-size:.52rem;padding:.1rem .35rem;border-radius:8px;font-family:var(--fm)}
+.nav-badge.gold{background:var(--gold);color:var(--bg)}
+.nav-footer{margin-top:auto;padding:.85rem 1.35rem;border-top:1px solid var(--b)}
+.nav-hours-mini{display:flex;flex-direction:column;gap:.4rem}
+.nhm-label{font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tm)}
+.nhm-bar{height:3px;background:var(--b);border-radius:2px;overflow:hidden}
+.nhm-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .6s}
+.nhm-nums{display:flex;justify-content:space-between;font-family:var(--fm);font-size:.58rem;color:var(--ts)}
+.nav-overlay{display:none;position:fixed;inset:0;z-index:55;background:rgba(13,11,9,.65);backdrop-filter:blur(3px)}
+.nav-overlay.show{display:block}
+
+/* ── TOPBAR ── */
+.main{margin-left:var(--nav);flex:1;display:flex;flex-direction:column}
+.topbar{height:var(--top);padding:0 1.4rem;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;background:var(--bg2);position:sticky;top:0;z-index:40;gap:1rem}
+.topbar-left{display:flex;align-items:center;gap:.75rem}
+.hamburger{display:none;background:none;border:none;flex-direction:column;gap:4px;padding:.3rem;flex-shrink:0}
+.hamburger span{display:block;width:18px;height:1px;background:var(--ts);transition:all .22s}
+.breadcrumb{font-size:.66rem;color:var(--tm);display:flex;align-items:center;gap:.35rem}
+.breadcrumb .cur{color:var(--tp)}
+.topbar-right{display:flex;align-items:center;gap:.75rem;flex-shrink:0}
+.notif-btn{background:none;border:none;color:var(--ts);font-size:.9rem;position:relative;padding:.25rem;transition:color .2s}
+.notif-btn:hover{color:var(--tp)}
+.notif-dot{position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;background:var(--gold);border:1.5px solid var(--bg2)}
+.tb-btn{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;padding:.4rem .9rem;border:1px solid var(--bg-);color:var(--gold);background:transparent;cursor:pointer;transition:all .2s}
+.tb-btn:hover{background:var(--gold3)}
+.tb-pill{background:var(--bg4);border:1px solid var(--b);padding:.3rem .7rem;display:flex;align-items:center;gap:.45rem;font-size:.62rem;color:var(--ts)}
+.tb-pill-dot{width:5px;height:5px;border-radius:50%;background:var(--ok)}
+
+/* ── CONTENT ── */
+.content{padding:1.5rem;flex:1}
+.view{display:none}
+.view.active{display:block;animation:vIn .22s ease}
+@keyframes vIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.page-title{font-family:var(--fd);font-size:clamp(1.5rem,3vw,2rem);color:var(--cream);line-height:1.05;margin-bottom:1.25rem}
+.page-title em{color:var(--gold);font-style:italic}
+.section-lbl{font-size:.52rem;letter-spacing:.26em;text-transform:uppercase;color:var(--tm)}
+
+/* ── GRID LAYOUTS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.25rem}
+.g-main{display:grid;grid-template-columns:1fr 340px;gap:1.25rem;align-items:start}
+
+/* ── CARD BASE ── */
+.card{background:var(--bg3);border:1px solid var(--b);padding:1.25rem}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem}
+.card-title{font-size:.56rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ts)}
+.card-action{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);background:none;border:none;cursor:pointer;transition:opacity .2s}
+.card-action:hover{opacity:.7}
+
+/* ── HOURS GAUGE ── */
+.hours-gauge-wrap{display:flex;flex-direction:column;gap:1.25rem}
+.gauge-total{text-align:center;padding:1.25rem 1rem;background:var(--bg4);border:1px solid var(--b);position:relative;overflow:hidden}
+.gauge-total::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--gold),transparent)}
+.gauge-pct{font-family:var(--fd);font-size:3.5rem;color:var(--gold);line-height:1}
+.gauge-of{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tm);margin-top:.2rem}
+.gauge-bar-wrap{margin-top:.85rem}
+.gauge-track{height:6px;background:var(--b);border-radius:3px;overflow:hidden}
+.gauge-fill{height:100%;border-radius:3px;background:linear-gradient(to right,var(--gold),var(--gold2));transition:width .8s cubic-bezier(.25,.46,.45,.94)}
+.gauge-split{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:.85rem}
+.gauge-cat{background:var(--bg4);border:1px solid var(--b);padding:.75rem .9rem}
+.gauge-cat-num{font-family:var(--fd);font-size:1.6rem;color:var(--cream);line-height:1}
+.gauge-cat-lbl{font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);margin-top:.1rem}
+.gauge-cat-bar{height:3px;background:var(--b);border-radius:2px;margin-top:.6rem;overflow:hidden}
+.gauge-cat-fill{height:100%;border-radius:2px;transition:width .8s}
+
+/* ── ANNOUNCEMENT ── */
+.announce{background:var(--gold3);border:1px solid var(--bg-);padding:1rem 1.1rem;display:flex;gap:.85rem;align-items:flex-start;margin-bottom:1.25rem}
+.announce-icon{font-size:1rem;color:var(--gold);flex-shrink:0;margin-top:.1rem}
+.announce-body{font-size:.8rem;color:var(--ts);line-height:1.75}
+.announce-body strong{color:var(--tp);font-weight:400}
+.announce-time{font-size:.62rem;color:var(--tm);margin-top:.25rem}
+
+/* ── TODAY SCHEDULE ── */
+.today-list{display:flex;flex-direction:column;gap:0}
+.today-item{display:flex;gap:.9rem;padding:.8rem 0;border-bottom:1px solid var(--b);align-items:flex-start}
+.today-item:last-child{border-bottom:none}
+.today-time{font-family:var(--fm);font-size:.65rem;color:var(--tm);min-width:55px;padding-top:.1rem}
+.today-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:.25rem}
+.today-text{font-size:.78rem;color:var(--tp);line-height:1.4}
+.today-sub{font-size:.66rem;color:var(--tm);margin-top:.1rem}
+.today-tag{display:inline-block;font-size:.54rem;letter-spacing:.12em;text-transform:uppercase;padding:.15rem .5rem;margin-top:.3rem}
+.tag-live{background:rgba(122,154,196,.12);border:1px solid rgba(122,154,196,.3);color:var(--blue)}
+.tag-due{background:rgba(196,122,122,.1);border:1px solid rgba(196,122,122,.28);color:var(--err)}
+.tag-done{background:var(--ok2);border:1px solid rgba(110,173,122,.3);color:var(--ok)}
+.tag-clinic{background:rgba(158,142,196,.1);border:1px solid rgba(158,142,196,.28);color:var(--purple)}
+
+/* ── QUICK ACTIONS ── */
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.qa-btn{background:var(--bg4);border:1px solid var(--b);padding:.9rem 1rem;display:flex;flex-direction:column;gap:.45rem;cursor:pointer;transition:all .18s;text-align:left}
+.qa-btn:hover{border-color:var(--bg-);background:var(--bg5)}
+.qa-icon{font-size:1.1rem;color:var(--gold)}
+.qa-label{font-size:.7rem;color:var(--tp)}
+.qa-sub{font-size:.62rem;color:var(--tm)}
+
+/* ── MODULE LIST ── */
+.week-group{margin-bottom:1.75rem}
+.week-label{font-size:.54rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);padding:.5rem 0;border-bottom:1px solid var(--b);margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem}
+.week-label::after{content:'';flex:1;height:1px;background:var(--b)}
+.module-item{display:flex;gap:1rem;align-items:center;padding:.85rem .9rem;border:1px solid var(--b);background:var(--bg3);cursor:pointer;transition:all .18s;margin-bottom:1px}
+.module-item:hover{background:var(--bg4);border-color:rgba(201,169,110,.2)}
+.module-item.locked{opacity:.45;cursor:not-allowed}
+.module-item.locked:hover{background:var(--bg3);border-color:var(--b)}
+.module-status-icon{width:28px;height:28px;border-radius:50%;border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0;transition:all .2s}
+.module-item.complete .module-status-icon{background:var(--ok2);border-color:rgba(110,173,122,.3);color:var(--ok)}
+.module-item.active .module-status-icon{background:var(--gold3);border-color:var(--bg-);color:var(--gold)}
+.module-title{font-size:.82rem;color:var(--tp);margin-bottom:.15rem}
+.module-meta{display:flex;gap:.65rem;flex-wrap:wrap}
+.module-tag{font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;padding:.15rem .45rem;border:1px solid var(--b);color:var(--tm)}
+.module-tag.video{border-color:rgba(122,154,196,.25);color:var(--blue)}
+.module-tag.quiz{border-color:rgba(201,169,110,.25);color:var(--gold)}
+.module-tag.assign{border-color:rgba(158,142,196,.25);color:var(--purple)}
+.module-progress{margin-left:auto;font-family:var(--fm);font-size:.6rem;color:var(--tm);flex-shrink:0}
+.module-lock{margin-left:auto;color:var(--tm);font-size:.75rem}
+
+/* ── VIDEO PLAYER ── */
+.video-modal-ov{position:fixed;inset:0;z-index:200;background:rgba(13,11,9,.95);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:1.5rem;opacity:0;pointer-events:none;transition:opacity .25s}
+.video-modal-ov.open{opacity:1;pointer-events:all}
+.video-modal{width:100%;max-width:900px;background:var(--bg2);border:1px solid var(--b);display:flex;flex-direction:column;max-height:90vh}
+.vm-header{padding:1rem 1.25rem;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.vm-title{font-family:var(--fd);font-size:1.1rem;color:var(--cream)}
+.vm-close{background:none;border:none;color:var(--tm);font-size:1.1rem;transition:color .2s}
+.vm-close:hover{color:var(--tp)}
+.vm-body{display:flex;flex-direction:column;overflow-y:auto;flex:1}
+.vm-video{background:#000;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+.vm-video-placeholder{text-align:center;color:var(--ts)}
+.vm-video-icon{font-size:3rem;color:var(--gold);opacity:.5;display:block;margin-bottom:.75rem}
+.vm-play-btn{background:var(--gold);color:var(--bg);border:none;padding:.75rem 2rem;font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;margin-top:.75rem;transition:background .2s}
+.vm-play-btn:hover{background:var(--gold2)}
+.vm-progress-row{display:flex;align-items:center;gap:.75rem;padding:.85rem 1.25rem;background:var(--bg3);border-top:1px solid var(--b);flex-shrink:0}
+.vm-prog-track{flex:1;height:4px;background:var(--b);border-radius:2px;overflow:hidden;cursor:pointer}
+.vm-prog-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .5s}
+.vm-prog-time{font-family:var(--fm);font-size:.62rem;color:var(--tm);white-space:nowrap}
+.vm-credit{font-size:.62rem;color:var(--ok);white-space:nowrap}
+.vm-tabs{display:flex;border-bottom:1px solid var(--b);padding:0 1.25rem;flex-shrink:0}
+.vm-tab{font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;padding:.75rem 0;margin-right:1.5rem;cursor:pointer;color:var(--tm);border-bottom:1px solid transparent;background:none;border-top:none;border-left:none;border-right:none;transition:all .18s}
+.vm-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.vm-tc{display:none;padding:1.25rem}
+.vm-tc.active{display:block}
+
+/* ── QUIZ ── */
+.quiz-wrap{max-width:640px}
+.quiz-q{margin-bottom:1.75rem}
+.quiz-q-text{font-family:var(--fd);font-size:1.1rem;color:var(--cream);margin-bottom:.9rem;line-height:1.5}
+.quiz-opts{display:flex;flex-direction:column;gap:.5rem}
+.quiz-opt{display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;border:1px solid var(--b);background:var(--bg4);cursor:pointer;transition:all .18s}
+.quiz-opt:hover{border-color:rgba(201,169,110,.25);background:var(--bg5)}
+.quiz-opt.selected{border-color:var(--gold);background:rgba(201,169,110,.08)}
+.quiz-opt.correct{border-color:var(--ok);background:rgba(110,173,122,.1);color:var(--ok)}
+.quiz-opt.wrong{border-color:var(--err);background:rgba(196,122,122,.1);color:var(--err)}
+.quiz-radio{width:14px;height:14px;border-radius:50%;border:1px solid var(--tm);flex-shrink:0;transition:all .2s}
+.quiz-opt.selected .quiz-radio{background:var(--gold);border-color:var(--gold)}
+.quiz-opt-text{font-size:.82rem;color:var(--tp)}
+.quiz-submit{background:var(--gold);color:var(--bg);border:none;padding:.85rem 2.25rem;font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;margin-top:1.25rem;cursor:pointer;transition:background .2s}
+.quiz-submit:hover{background:var(--gold2)}
+.quiz-result{padding:1.1rem 1.25rem;margin-top:1rem;border:1px solid}
+.quiz-result.pass{border-color:rgba(110,173,122,.35);background:var(--ok2);color:var(--ok)}
+.quiz-result.fail{border-color:rgba(196,122,122,.3);background:rgba(196,122,122,.08);color:var(--err)}
+
+/* ── ASSIGNMENTS ── */
+.assign-list{display:flex;flex-direction:column;gap:.75rem}
+.assign-item{background:var(--bg3);border:1px solid var(--b);padding:1.1rem 1.25rem;display:flex;gap:1rem;align-items:flex-start;cursor:pointer;transition:background .16s}
+.assign-item:hover{background:var(--bg4)}
+.assign-status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:.35rem}
+.assign-title{font-size:.85rem;color:var(--tp);margin-bottom:.2rem}
+.assign-meta{font-size:.68rem;color:var(--tm);display:flex;gap:.75rem;flex-wrap:wrap}
+.assign-grade{margin-left:auto;text-align:right;flex-shrink:0}
+.assign-grade-num{font-family:var(--fd);font-size:1.4rem;color:var(--gold);line-height:1}
+.assign-grade-lbl{font-size:.54rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm)}
+.assign-detail{display:none;padding:1rem 1.25rem;border-top:1px solid var(--b);background:var(--bg4)}
+.assign-detail.open{display:block}
+.upload-zone{border:1px dashed var(--b);padding:1.75rem;text-align:center;cursor:pointer;transition:border-color .2s;background:var(--bg3)}
+.upload-zone:hover{border-color:var(--bg-)}
+.upload-zone-icon{font-size:1.5rem;color:var(--tm);display:block;margin-bottom:.5rem}
+.upload-zone-text{font-size:.75rem;color:var(--ts)}
+.upload-zone-sub{font-size:.64rem;color:var(--tm);margin-top:.25rem}
+.uploaded-file{display:flex;align-items:center;gap:.65rem;padding:.55rem .75rem;background:var(--bg5);border:1px solid var(--b);margin-top:.5rem}
+.uploaded-file-name{font-size:.74rem;color:var(--tp);flex:1}
+.uploaded-file-remove{background:none;border:none;color:var(--tm);font-size:.8rem;transition:color .2s}
+.uploaded-file-remove:hover{color:var(--err)}
+.submit-assign-btn{background:var(--gold);color:var(--bg);border:none;padding:.75rem 1.75rem;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;margin-top:.85rem;transition:background .2s}
+.submit-assign-btn:hover{background:var(--gold2)}
+.instructor-feedback{border-left:2px solid var(--gold);padding:.75rem 1rem;background:rgba(201,169,110,.05);margin-top:.85rem}
+.feedback-label{font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.35rem}
+.feedback-text{font-size:.78rem;color:var(--ts);line-height:1.8}
+
+/* ── SCHEDULE ── */
+.schedule-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:var(--b)}
+.sch-day-hdr{background:var(--bg2);padding:.65rem .75rem;border-right:1px solid var(--b)}
+.sch-day-name{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ts)}
+.sch-day-num{font-family:var(--fd);font-size:1.35rem;color:var(--cream);line-height:1}
+.sch-day-num.today{color:var(--gold)}
+.sch-col{background:var(--bg3);border-right:1px solid var(--b);min-height:320px;padding:.5rem;display:flex;flex-direction:column;gap:.4rem}
+.sch-event{padding:.55rem .65rem;border-radius:1px;cursor:pointer;transition:opacity .18s}
+.sch-event:hover{opacity:.8}
+.sch-event-theory{background:rgba(122,154,196,.15);border-left:2px solid var(--blue)}
+.sch-event-technique{background:rgba(201,169,110,.12);border-left:2px solid var(--gold)}
+.sch-event-clinic{background:rgba(158,142,196,.12);border-left:2px solid var(--purple)}
+.sch-event-live{background:rgba(110,173,122,.12);border-left:2px solid var(--ok)}
+.sch-event-time{font-family:var(--fm);font-size:.56rem;color:var(--tm)}
+.sch-event-name{font-size:.7rem;color:var(--tp);margin-top:.1rem;line-height:1.3}
+.sch-event-link{font-size:.58rem;color:var(--ok);margin-top:.2rem;text-decoration:underline;text-underline-offset:2px}
+.sch-week-nav{display:flex;align-items:center;gap:.9rem;margin-bottom:1rem}
+.sch-nav-btn{background:none;border:1px solid var(--b);color:var(--ts);padding:.3rem .7rem;font-size:.75rem;cursor:pointer;transition:all .18s}
+.sch-nav-btn:hover{border-color:var(--bg-);color:var(--gold)}
+.sch-week-lbl{font-family:var(--fd);font-size:1.05rem;color:var(--cream)}
+
+/* ── TUITION ── */
+.balance-hero{background:var(--bg4);border:1px solid var(--bg-);padding:1.75rem;margin-bottom:1.25rem;position:relative;overflow:hidden}
+.balance-hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--gold),transparent)}
+.balance-amount{font-family:var(--fd);font-size:3.5rem;color:var(--gold);line-height:1;margin-bottom:.3rem}
+.balance-lbl{font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--tm)}
+.balance-next{display:flex;align-items:center;gap:.65rem;margin-top:1.1rem;font-size:.76rem;color:var(--ts)}
+.balance-next-amt{font-family:var(--fd);font-size:1.3rem;color:var(--cream)}
+.payment-plan-bar{display:flex;flex-direction:column;gap:.5rem;margin-top:1.1rem}
+.pp-track{height:5px;background:var(--b);border-radius:3px;overflow:hidden}
+.pp-fill{height:100%;background:var(--gold);border-radius:3px;transition:width .8s}
+.pp-labels{display:flex;justify-content:space-between;font-size:.62rem;color:var(--tm)}
+.payment-methods{display:flex;flex-direction:column;gap:.65rem;margin-bottom:1.25rem}
+.pm-card{display:flex;align-items:center;gap:.9rem;padding:.9rem 1.1rem;border:1px solid var(--b);background:var(--bg4);transition:border-color .18s}
+.pm-card.active{border-color:var(--bg-)}
+.pm-card-brand{font-family:var(--fm);font-size:.7rem;color:var(--gold);width:38px}
+.pm-card-num{font-size:.78rem;color:var(--tp)}
+.pm-card-exp{font-size:.64rem;color:var(--tm);margin-left:auto}
+.pm-card-default{font-size:.54rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ok);margin-left:.5rem}
+.payment-history{display:flex;flex-direction:column;gap:0}
+.ph-item{display:flex;align-items:center;gap:.75rem;padding:.75rem 0;border-bottom:1px solid var(--b);font-size:.78rem}
+.ph-item:last-child{border-bottom:none}
+.ph-date{font-family:var(--fm);font-size:.65rem;color:var(--tm);min-width:75px}
+.ph-desc{color:var(--ts);flex:1}
+.ph-amount{font-family:var(--fd);font-size:1rem;color:var(--cream);text-align:right}
+.ph-receipt{font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);background:none;border:none;cursor:pointer;transition:opacity .2s}
+.ph-receipt:hover{opacity:.7}
+.stripe-mock{background:var(--bg4);border:1px solid var(--b);padding:1.25rem;margin-top:1rem}
+.stripe-label{font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tm);margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem}
+.stripe-label::after{content:'Secured by Stripe';font-size:.5rem;color:var(--tm);margin-left:auto}
+.stripe-row{display:grid;grid-template-columns:1fr auto auto;gap:.65rem;align-items:end}
+.stripe-field{display:flex;flex-direction:column;gap:.35rem}
+.stripe-field label{font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm)}
+.stripe-input{background:var(--bg3);border:1px solid var(--b);color:var(--tp);padding:.65rem .8rem;font-family:var(--fm);font-size:.82rem;outline:none;transition:border-color .2s}
+.stripe-input:focus{border-color:var(--bg-)}
+.stripe-pay-btn{background:var(--gold);color:var(--bg);border:none;padding:.68rem 1.4rem;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:background .2s;white-space:nowrap}
+.stripe-pay-btn:hover{background:var(--gold2)}
+.autopay-toggle{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.1rem;background:var(--bg4);border:1px solid var(--b);margin-top:.75rem}
+.ap-text{font-size:.78rem;color:var(--ts)}
+.ap-sub{font-size:.64rem;color:var(--tm);margin-top:.1rem}
+.toggle{width:34px;height:18px;border-radius:10px;background:var(--bg3);border:1px solid var(--b);cursor:pointer;position:relative;transition:all .2s;flex-shrink:0}
+.toggle.on{background:rgba(201,169,110,.22);border-color:var(--gold)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--tm);transition:all .2s}
+.toggle.on::after{left:18px;background:var(--gold)}
+
+/* ── HOURS VIEW ── */
+.hours-sessions{display:flex;flex-direction:column;gap:0;margin-top:1rem}
+.hs-item{display:grid;grid-template-columns:80px 1fr 1fr 60px 70px auto;gap:.75rem;align-items:center;padding:.75rem .9rem;border-bottom:1px solid var(--b);font-size:.74rem}
+.hs-item.hdr{font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);background:var(--bg2);border-bottom:1px solid var(--b);padding:.55rem .9rem}
+.hs-date{font-family:var(--fm);font-size:.64rem;color:var(--tm)}
+.hs-type-tag{font-size:.54rem;letter-spacing:.12em;text-transform:uppercase;padding:.18rem .5rem;border:1px solid var(--b)}
+.hs-hours{font-family:var(--fd);font-size:1rem;color:var(--cream)}
+.hs-total{font-family:var(--fm);font-size:.65rem;color:var(--ts)}
+.hs-sig{font-size:.72rem;color:var(--ok)}
+.hs-sig.missing{color:var(--err)}
+.hours-export-btn{background:none;border:1px solid var(--bg-);color:var(--gold);padding:.55rem 1.25rem;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.hours-export-btn:hover{background:var(--gold3)}
+
+/* ── MESSAGES ── */
+.msg-layout{display:grid;grid-template-columns:260px 1fr;gap:0;background:var(--bg3);border:1px solid var(--b);height:560px}
+.msg-sidebar{border-right:1px solid var(--b);display:flex;flex-direction:column}
+.msg-sidebar-hdr{padding:.85rem 1rem;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between}
+.msg-sidebar-title{font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ts)}
+.msg-thread-list{flex:1;overflow-y:auto}
+.msg-thread{padding:.8rem 1rem;border-bottom:1px solid var(--b);cursor:pointer;transition:background .15s}
+.msg-thread:hover{background:var(--bg4)}
+.msg-thread.active{background:var(--bg5)}
+.msg-thread-name{font-size:.78rem;color:var(--tp);margin-bottom:.15rem;display:flex;align-items:center;gap:.4rem}
+.msg-thread-unread{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0}
+.msg-thread-preview{font-size:.66rem;color:var(--tm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-thread-time{font-family:var(--fm);font-size:.58rem;color:var(--td);margin-top:.15rem}
+.msg-main{display:flex;flex-direction:column;flex:1;overflow:hidden}
+.msg-main-hdr{padding:.85rem 1.25rem;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:.75rem;flex-shrink:0}
+.msg-main-name{font-size:.82rem;color:var(--tp)}
+.msg-main-role{font-size:.62rem;color:var(--tm)}
+.msg-body{flex:1;overflow-y:auto;padding:1.25rem;display:flex;flex-direction:column;gap:.75rem}
+.msg-bubble{max-width:75%;display:flex;flex-direction:column;gap:.2rem}
+.msg-bubble.me{align-self:flex-end;align-items:flex-end}
+.msg-bubble.them{align-self:flex-start}
+.msg-text{padding:.65rem .9rem;font-size:.78rem;line-height:1.75;color:var(--tp)}
+.msg-bubble.me .msg-text{background:rgba(201,169,110,.12);border:1px solid var(--bg-)}
+.msg-bubble.them .msg-text{background:var(--bg4);border:1px solid var(--b)}
+.msg-time{font-family:var(--fm);font-size:.56rem;color:var(--td)}
+.msg-compose{padding:.85rem 1.25rem;border-top:1px solid var(--b);display:flex;gap:.65rem;align-items:flex-end;flex-shrink:0}
+.msg-input{flex:1;background:var(--bg4);border:1px solid var(--b);color:var(--tp);padding:.65rem .85rem;outline:none;font-size:.8rem;font-weight:300;resize:none;min-height:42px;max-height:100px;transition:border-color .2s;font-family:var(--fb);line-height:1.6}
+.msg-input:focus{border-color:var(--bg-)}
+.msg-send{background:var(--gold);color:var(--bg);border:none;padding:.65rem 1.1rem;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:background .2s;flex-shrink:0;align-self:flex-end}
+.msg-send:hover{background:var(--gold2)}
+
+/* ── PROFILE ── */
+.profile-avatar-section{display:flex;align-items:center;gap:1.5rem;padding:1.5rem;background:var(--bg4);border:1px solid var(--b);margin-bottom:1.25rem}
+.profile-avatar-large{width:72px;height:72px;border-radius:50%;border:2px solid var(--bg-);background:var(--bg5);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:2rem;color:var(--gold);flex-shrink:0}
+.profile-upload-btn{background:none;border:1px solid var(--b);color:var(--ts);padding:.55rem 1.1rem;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.profile-upload-btn:hover{border-color:var(--bg-);color:var(--tp)}
+.profile-fields{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.pf{display:flex;flex-direction:column;gap:.4rem}
+.pf.full{grid-column:1/-1}
+.pf label{font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm)}
+.pf input,.pf select{background:var(--bg3);border:1px solid var(--b);color:var(--tp);padding:.65rem .85rem;outline:none;font-size:.82rem;font-weight:300;transition:border-color .2s}
+.pf input:focus,.pf select:focus{border-color:var(--bg-)}
+.save-profile-btn{background:var(--gold);color:var(--bg);border:none;padding:.75rem 2rem;font-size:.63rem;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;margin-top:1rem;transition:background .2s}
+.save-profile-btn:hover{background:var(--gold2)}
+
+/* ── UTIL ── */
+.divider{height:1px;background:var(--b);margin:1.25rem 0}
+.mono{font-family:var(--fm)}
+.text-gold{color:var(--gold)}
+.text-ok{color:var(--ok)}
+.text-err{color:var(--err)}
+
+/* ── TOAST ── */
+.toast-c{position:fixed;bottom:1.25rem;right:1.25rem;z-index:300;display:flex;flex-direction:column;gap:.4rem;pointer-events:none}
+.toast{background:var(--bg2);border:1px solid var(--b);padding:.65rem 1rem;min-width:200px;max-width:320px;display:flex;align-items:center;gap:.6rem;font-size:.74rem;color:var(--tp);box-shadow:0 6px 24px rgba(0,0,0,.4);animation:tIn .24s ease}
+.toast.success{border-left:2px solid var(--ok)}
+.toast.warn{border-left:2px solid var(--gold)}
+.toast.removing{animation:tOut .24s ease forwards}
+@keyframes tIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+@keyframes tOut{from{opacity:1}to{opacity:0;transform:translateX(12px)}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .sidenav{transform:translateX(-100%);box-shadow:4px 0 24px rgba(0,0,0,.5)}
+  .sidenav.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .hamburger{display:flex}
+  .g-main{grid-template-columns:1fr}
+  .g2{grid-template-columns:1fr}
+  .g3{grid-template-columns:1fr 1fr}
+  .schedule-grid{grid-template-columns:repeat(3,1fr)}
+  .msg-layout{grid-template-columns:1fr;height:auto}
+  .msg-sidebar{max-height:200px}
+  .profile-fields{grid-template-columns:1fr}
+  .hs-item{grid-template-columns:1fr 1fr;row-gap:.25rem}
+  .hs-item.hdr{display:none}
+}
+@media(max-width:640px){
+  .content{padding:1rem}
+  .g3{grid-template-columns:1fr}
+  .schedule-grid{grid-template-columns:1fr 1fr}
+  .gauge-split{grid-template-columns:1fr 1fr}
+  .qa-grid{grid-template-columns:1fr 1fr}
+  .topbar-right .tb-pill{display:none}
+  .hours-sessions .hs-item{font-size:.7rem}
+  .stripe-row{grid-template-columns:1fr;gap:.5rem}
+}
+</style>
+</head>
+<body>
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#1A1410;padding:0.6rem 1.5rem;display:flex;align-items:center;gap:1rem;font-family:sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;">
+  <a href="index.html" style="color:#C9A96E;text-decoration:none;">&#8592; Back to Hub</a>
+  <span style="color:#3D2B1F;">|</span>
+  <span style="color:#8B7163;">Atelier Onyx</span>
+</div>
+<div class="shell">
+
+<!-- ═══ SIDENAV ═══ -->
+<nav class="sidenav" id="sidenav">
+  <div class="nav-logo">
+    <div class="nav-logo-name">Atelier Onyx</div>
+    <span class="nav-logo-badge">◈ Student Portal</span>
+  </div>
+  <div class="nav-student">
+    <div class="nav-avatar" id="navAvatar">M</div>
+    <div>
+      <div class="nav-student-name" id="navName">Maya Okonkwo</div>
+      <div class="nav-student-cohort" id="navCohort">Sep 2026 · Full-Time</div>
+    </div>
+  </div>
+  <div class="nav-sec">
+    <span class="nav-sec-lbl">My Academy</span>
+    <button class="nav-item active" onclick="showView('dashboard',this)"><span class="ni">◈</span>Dashboard</button>
+    <button class="nav-item" onclick="showView('learning',this)"><span class="ni">◇</span>Learning<span class="nav-badge gold" id="navBadgeLearning" style="display:none">0</span></button>
+    <button class="nav-item" onclick="showView('schedule',this)"><span class="ni">◉</span>Schedule</button>
+    <button class="nav-item" onclick="showView('assignments',this)"><span class="ni">◈</span>Assignments<span class="nav-badge" id="navBadgeAssign" style="display:none">0</span></button>
+    <button class="nav-item" onclick="showView('messages',this)"><span class="ni">◇</span>Messages<span class="nav-badge" id="navBadgeMsg">2</span></button>
+  </div>
+  <div class="nav-sec">
+    <span class="nav-sec-lbl">My Progress</span>
+    <button class="nav-item" onclick="showView('hours',this)"><span class="ni">◉</span>Hours & Attendance</button>
+    <button class="nav-item" onclick="showView('tuition',this)"><span class="ni">◈</span>Tuition & Payments</button>
+  </div>
+  <div class="nav-sec">
+    <button class="nav-item" onclick="showView('profile',this)"><span class="ni">◇</span>Profile & Settings</button>
+  </div>
+  <div class="nav-footer">
+    <div class="nav-hours-mini">
+      <div class="nhm-label">Program Progress</div>
+      <div class="nhm-bar"><div class="nhm-fill" id="navHoursFill" style="width:41%"></div></div>
+      <div class="nhm-nums"><span id="navHoursNum">124h</span><span>300h</span></div>
+    </div>
+  </div>
+</nav>
+<div class="nav-overlay" id="navOverlay" onclick="closeMobileNav()"></div>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+<div class="topbar">
+  <div class="topbar-left">
+    <button class="hamburger" id="hamburger" onclick="toggleMobileNav()"><span></span><span></span><span></span></button>
+    <div class="breadcrumb"><span>Atelier Onyx</span><span style="opacity:.3">›</span><span class="cur" id="bcCur">Dashboard</span></div>
+  </div>
+  <div class="topbar-right">
+    <div class="tb-pill"><div class="tb-pill-dot"></div><span>Sep 2026 Cohort — Active</span></div>
+    <button class="notif-btn" onclick="showToast('2 new messages from your instructor.','warn')">🔔<span class="notif-dot"></span></button>
+    <button class="tb-btn" onclick="showView('tuition',null)">Pay Balance</button>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ═══ DASHBOARD ═══ -->
+<div class="view active" id="view-dashboard">
+  <div class="announce" id="dashAnnounce">
+    <div class="announce-icon">◈</div>
+    <div>
+      <div class="announce-body"><strong>Reminder from your instructor:</strong> Clinic floor sessions begin Week 5 — ensure your kit is fully stocked before Monday. See the supply checklist in your Week 5 module resources.</div>
+      <div class="announce-time">Posted March 20, 2026</div>
+    </div>
+  </div>
+
+  <div class="g-main">
+    <div style="display:flex;flex-direction:column;gap:1.25rem">
+
+      <!-- Hours summary -->
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Program Hours</span><button class="card-action" onclick="showView('hours',null)">View Detail →</button></div>
+        <div class="hours-gauge-wrap">
+          <div class="gauge-total">
+            <div class="gauge-pct" id="dashHoursPct">41%</div>
+            <div class="gauge-of">of 300 hours complete</div>
+            <div class="gauge-bar-wrap">
+              <div class="gauge-track"><div class="gauge-fill" id="dashHoursBar" style="width:41%"></div></div>
+            </div>
+          </div>
+          <div class="gauge-split">
+            <div class="gauge-cat">
+              <div class="gauge-cat-num" id="dashInPerson">102h</div>
+              <div class="gauge-cat-lbl">In-Person</div>
+              <div class="gauge-cat-bar"><div class="gauge-cat-fill" style="width:49%;background:var(--gold)"></div></div>
+            </div>
+            <div class="gauge-cat">
+              <div class="gauge-cat-num" id="dashOnline">22h</div>
+              <div class="gauge-cat-lbl">Online <span style="color:var(--tm);font-size:.5rem">max 90h</span></div>
+              <div class="gauge-cat-bar"><div class="gauge-cat-fill" style="width:24%;background:var(--blue)"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's schedule -->
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Today — Monday, March 23</span><button class="card-action" onclick="showView('schedule',null)">Full Schedule →</button></div>
+        <div class="today-list">
+          <div class="today-item">
+            <div class="today-time">9:00 AM</div>
+            <div class="today-dot" style="background:var(--blue)"></div>
+            <div><div class="today-text">Nail Anatomy: Advanced Structure</div><div class="today-sub">Room 201 · Theory Class</div><span class="today-tag tag-live">In Person</span></div>
+          </div>
+          <div class="today-item">
+            <div class="today-time">11:00 AM</div>
+            <div class="today-dot" style="background:var(--gold)"></div>
+            <div><div class="today-text">Technique Lab: Gel Application</div><div class="today-sub">Lab Floor · Hands-On</div><span class="today-tag tag-clinic">Lab</span></div>
+          </div>
+          <div class="today-item">
+            <div class="today-time">1:00 PM</div>
+            <div class="today-dot" style="background:var(--tm)"></div>
+            <div><div class="today-text">Lunch Break</div><div class="today-sub">Not counted toward hours</div></div>
+          </div>
+          <div class="today-item">
+            <div class="today-time">2:00 PM</div>
+            <div class="today-dot" style="background:var(--ok)"></div>
+            <div><div class="today-text">Live Q&A — Instructor Office Hours</div><div class="today-sub">Zoom · Optional</div><span class="today-tag tag-live">Live</span></div>
+          </div>
+          <div class="today-item">
+            <div class="today-time">Due today</div>
+            <div class="today-dot" style="background:var(--err)"></div>
+            <div><div class="today-text">Assignment: Week 3 Nail Art Documentation</div><div class="today-sub">Submit 5 photos of your completed sets</div><span class="today-tag tag-due">Due</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right sidebar -->
+    <div style="display:flex;flex-direction:column;gap:1.25rem">
+      <!-- Quick actions -->
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Quick Actions</span></div>
+        <div class="qa-grid">
+          <div class="qa-btn" onclick="showView('tuition',null)"><div class="qa-icon">$</div><div class="qa-label">Make Payment</div><div class="qa-sub">$2,250 due</div></div>
+          <div class="qa-btn" onclick="showView('messages',null)"><div class="qa-icon">◇</div><div class="qa-label">Messages</div><div class="qa-sub">2 unread</div></div>
+          <div class="qa-btn" onclick="showView('learning',null)"><div class="qa-icon">▶</div><div class="qa-label">Resume Learning</div><div class="qa-sub">Week 4 · Lesson 2</div></div>
+          <div class="qa-btn" onclick="showView('assignments',null)"><div class="qa-icon">◉</div><div class="qa-label">Assignments</div><div class="qa-sub">1 due today</div></div>
+        </div>
+      </div>
+
+      <!-- Upcoming milestones -->
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Milestones</span></div>
+        <div class="today-list">
+          <div class="today-item">
+            <div class="today-dot" style="background:var(--gold)"></div>
+            <div><div class="today-text" style="font-size:.76rem">Clinic Floor begins</div><div class="today-sub">Week 5 · April 7, 2026</div></div>
+          </div>
+          <div class="today-item">
+            <div class="today-dot" style="background:var(--blue)"></div>
+            <div><div class="today-text" style="font-size:.76rem">Midterm practical assessment</div><div class="today-sub">Week 11 · May 18, 2026</div></div>
+          </div>
+          <div class="today-item">
+            <div class="today-dot" style="background:var(--ok)"></div>
+            <div><div class="today-text" style="font-size:.76rem">Portfolio review</div><div class="today-sub">Week 18 · July 6, 2026</div></div>
+          </div>
+          <div class="today-item">
+            <div class="today-dot" style="background:var(--purple)"></div>
+            <div><div class="today-text" style="font-size:.76rem">Graduation · State Board eligible</div><div class="today-sub">Week 22 · Feb 13, 2027</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Balance card -->
+      <div class="card" style="background:var(--bg4);border-color:var(--bg-)">
+        <div class="card-hdr"><span class="card-title">Tuition Balance</span><button class="card-action" onclick="showView('tuition',null)">Pay →</button></div>
+        <div style="font-family:var(--fd);font-size:2.2rem;color:var(--gold);line-height:1">$2,250</div>
+        <div style="font-size:.65rem;color:var(--tm);margin-top:.2rem">Next payment: April 1, 2026</div>
+        <div class="pp-track" style="margin-top:.85rem"><div class="pp-fill" style="width:67%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:.6rem;color:var(--tm);margin-top:.35rem"><span>$4,550 paid</span><span>$6,800 total</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LEARNING ═══ -->
+<div class="view" id="view-learning">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.5rem">
+    <h1 class="page-title">Learning <em>Modules</em></h1>
+    <div style="font-size:.68rem;color:var(--ts)">7 of 22 modules complete · Week 4 in progress</div>
+  </div>
+  <div id="moduleList"></div>
+</div>
+
+<!-- ═══ SCHEDULE ═══ -->
+<div class="view" id="view-schedule">
+  <h1 class="page-title" style="margin-bottom:1rem">Weekly <em>Schedule</em></h1>
+  <div class="sch-week-nav">
+    <button class="sch-nav-btn" onclick="changeWeek(-1)">‹</button>
+    <div class="sch-week-lbl" id="schWeekLbl">Week 4 · March 23–27, 2026</div>
+    <button class="sch-nav-btn" onclick="changeWeek(1)">›</button>
+  </div>
+  <div style="overflow-x:auto">
+    <div class="schedule-grid" id="schedGrid" style="min-width:500px"></div>
+  </div>
+  <div style="margin-top:1.25rem;display:flex;gap:1rem;flex-wrap:wrap">
+    <span style="font-size:.6rem;display:flex;align-items:center;gap:.35rem;color:var(--ts)"><span style="width:8px;height:8px;background:var(--blue);display:inline-block;border-radius:1px"></span>Theory Class</span>
+    <span style="font-size:.6rem;display:flex;align-items:center;gap:.35rem;color:var(--ts)"><span style="width:8px;height:8px;background:var(--gold);display:inline-block;border-radius:1px"></span>Technique Lab</span>
+    <span style="font-size:.6rem;display:flex;align-items:center;gap:.35rem;color:var(--ts)"><span style="width:8px;height:8px;background:var(--purple);display:inline-block;border-radius:1px"></span>Clinic Floor</span>
+    <span style="font-size:.6rem;display:flex;align-items:center;gap:.35rem;color:var(--ts)"><span style="width:8px;height:8px;background:var(--ok);display:inline-block;border-radius:1px"></span>Live / Zoom</span>
+  </div>
+</div>
+
+<!-- ═══ ASSIGNMENTS ═══ -->
+<div class="view" id="view-assignments">
+  <h1 class="page-title" style="margin-bottom:1.25rem">Assignments &amp; <em>Submissions</em></h1>
+  <div class="assign-list" id="assignList"></div>
+</div>
+
+<!-- ═══ HOURS ═══ -->
+<div class="view" id="view-hours">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem">
+    <h1 class="page-title">Hours &amp; <em>Attendance</em></h1>
+    <button class="hours-export-btn" onclick="exportHours()">↓ Export PDF</button>
+  </div>
+  <div class="g3" style="margin-bottom:1.25rem">
+    <div class="card" style="text-align:center">
+      <div style="font-family:var(--fd);font-size:2.8rem;color:var(--gold);line-height:1">124</div>
+      <div style="font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tm);margin-top:.25rem">Total Hours</div>
+      <div style="font-size:.68rem;color:var(--ts);margin-top:.3rem">176 remaining to graduate</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-family:var(--fd);font-size:2.8rem;color:var(--cream);line-height:1">102</div>
+      <div style="font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tm);margin-top:.25rem">In-Person</div>
+      <div style="font-size:.68rem;color:var(--ts);margin-top:.3rem">108 remaining to satisfy min</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-family:var(--fd);font-size:2.8rem;color:var(--blue);line-height:1">22</div>
+      <div style="font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tm);margin-top:.25rem">Online</div>
+      <div style="font-size:.68rem;color:var(--ts);margin-top:.3rem">68 remaining before cap</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Session History</span><span style="font-size:.62rem;color:var(--tm)" id="sessionCount">28 sessions logged</span></div>
+    <div class="hours-sessions">
+      <div class="hs-item hdr"><span>Date</span><span>Session Type</span><span>In/Out</span><span>Hours</span><span>Cumulative</span><span>Signed</span></div>
+      <div id="sessionsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TUITION ═══ -->
+<div class="view" id="view-tuition">
+  <h1 class="page-title" style="margin-bottom:1.25rem">Tuition &amp; <em>Payments</em></h1>
+  <div class="g-main">
+    <div>
+      <div class="balance-hero">
+        <div style="font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;color:var(--tm);margin-bottom:.4rem">Outstanding Balance</div>
+        <div class="balance-amount">$2,250.00</div>
+        <div style="font-size:.68rem;color:var(--ts);margin-top:.2rem">2-Part Payment Plan</div>
+        <div class="balance-next">
+          <span>Next payment due</span>
+          <span class="balance-next-amt">$1,125</span>
+          <span style="font-family:var(--fm);font-size:.68rem;color:var(--tm)">April 1, 2026</span>
+        </div>
+        <div class="payment-plan-bar">
+          <div class="pp-track"><div class="pp-fill" style="width:67%"></div></div>
+          <div class="pp-labels"><span>$4,550 paid</span><span>$6,800 total</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.25rem">
+        <div class="card-hdr"><span class="card-title">Make a Payment</span></div>
+        <div class="payment-methods">
+          <div class="pm-card active">
+            <div class="pm-card-brand">VISA</div>
+            <div class="pm-card-num">•••• •••• •••• 4242</div>
+            <div class="pm-card-exp">12/28</div>
+            <div class="pm-card-default">Default</div>
+          </div>
+        </div>
+        <div class="stripe-mock">
+          <div class="stripe-label">Secure Payment</div>
+          <div class="stripe-row">
+            <div class="stripe-field">
+              <label>Card Number</label>
+              <input class="stripe-input" placeholder="•••• •••• •••• ••••" maxlength="19" id="cardNum" oninput="fmtCard(this)">
+            </div>
+            <div class="stripe-field">
+              <label>Expiry</label>
+              <input class="stripe-input" placeholder="MM/YY" maxlength="5" style="width:85px">
+            </div>
+            <div class="stripe-field">
+              <label>CVC</label>
+              <input class="stripe-input" placeholder="•••" maxlength="4" style="width:70px">
+            </div>
+          </div>
+          <div style="display:flex;gap:.65rem;margin-top:.85rem;align-items:center;flex-wrap:wrap">
+            <div class="stripe-field" style="flex:1">
+              <label>Amount</label>
+              <input class="stripe-input" value="$1,125.00" id="payAmount">
+            </div>
+            <button class="stripe-pay-btn" onclick="makePayment()" style="margin-top:1.25rem">Pay Now →</button>
+          </div>
+        </div>
+        <div class="autopay-toggle">
+          <div><div class="ap-text">Autopay</div><div class="ap-sub">Automatically charge my card on the due date</div></div>
+          <div class="toggle" id="autopayToggle" onclick="this.classList.toggle('on');showToast(this.classList.contains('on')?'Autopay enabled.':'Autopay disabled.','warn')"></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Payment History</span></div>
+        <div class="payment-history" id="payHistory"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MESSAGES ═══ -->
+<div class="view" id="view-messages">
+  <h1 class="page-title" style="margin-bottom:1.25rem">Messages</h1>
+  <div class="msg-layout">
+    <div class="msg-sidebar">
+      <div class="msg-sidebar-hdr">
+        <span class="msg-sidebar-title">Conversations</span>
+      </div>
+      <div class="msg-thread-list">
+        <div class="msg-thread active" onclick="selectThread(0,this)">
+          <div class="msg-thread-name"><span class="msg-thread-unread"></span>Instructor — Jade Laurent</div>
+          <div class="msg-thread-preview">Your Week 3 submission looks great! I wanted to discuss...</div>
+          <div class="msg-thread-time">Today, 11:42 AM</div>
+        </div>
+        <div class="msg-thread" onclick="selectThread(1,this)">
+          <div class="msg-thread-name"><span class="msg-thread-unread"></span>Academy Admin</div>
+          <div class="msg-thread-preview">Reminder: Clinic floor orientation is this Friday at 8 AM...</div>
+          <div class="msg-thread-time">Mar 21, 2026</div>
+        </div>
+        <div class="msg-thread" onclick="selectThread(2,this)">
+          <div class="msg-thread-name">Cohort Group — Sep 2026</div>
+          <div class="msg-thread-preview">Anyone else have trouble sourcing the gel base in the kit?</div>
+          <div class="msg-thread-time">Mar 19, 2026</div>
+        </div>
+      </div>
+    </div>
+    <div class="msg-main">
+      <div class="msg-main-hdr">
+        <div>
+          <div class="msg-main-name" id="msgMainName">Jade Laurent</div>
+          <div class="msg-main-role">Lead Instructor · Atelier Onyx</div>
+        </div>
+      </div>
+      <div class="msg-body" id="msgBody"></div>
+      <div class="msg-compose">
+        <textarea class="msg-input" id="msgInput" placeholder="Write a message…" rows="1" oninput="autoResize(this)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+        <button class="msg-send" onclick="sendMessage()">Send →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PROFILE ═══ -->
+<div class="view" id="view-profile">
+  <h1 class="page-title" style="margin-bottom:1.25rem">Profile &amp; <em>Settings</em></h1>
+  <div class="profile-avatar-section">
+    <div class="profile-avatar-large" id="profileAvatar">M</div>
+    <div>
+      <div style="font-family:var(--fd);font-size:1.3rem;color:var(--cream);margin-bottom:.3rem">Maya Okonkwo</div>
+      <div style="font-size:.68rem;color:var(--tm);margin-bottom:.85rem">Student ID: STU-2A4F1C · Sep 2026 Full-Time · Kiosk PIN: 1234</div>
+      <button class="profile-upload-btn" onclick="showToast('Photo upload — connect Firebase Storage to enable.','warn')">Update Photo</button>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Personal Information</span></div>
+      <div class="profile-fields">
+        <div class="pf"><label>First Name</label><input value="Maya"></div>
+        <div class="pf"><label>Last Name</label><input value="Okonkwo"></div>
+        <div class="pf full"><label>Email Address</label><input value="maya@email.com" type="email"></div>
+        <div class="pf"><label>Phone</label><input value="(212) 555-0101" type="tel"></div>
+        <div class="pf"><label>City / State</label><input value="New York, NY"></div>
+      </div>
+      <button class="save-profile-btn" onclick="showToast('Profile updated.','success')">Save Changes</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1.25rem">
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Emergency Contact</span></div>
+        <div class="profile-fields">
+          <div class="pf full"><label>Contact Name</label><input value="Adaeze Okonkwo"></div>
+          <div class="pf full"><label>Relationship</label><input value="Mother"></div>
+          <div class="pf full"><label>Phone</label><input value="(212) 555-0102" type="tel"></div>
+        </div>
+        <button class="save-profile-btn" onclick="showToast('Emergency contact saved.','success')">Save</button>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-title">Change Password</span></div>
+        <div class="profile-fields">
+          <div class="pf full"><label>Current Password</label><input type="password" placeholder="••••••••"></div>
+          <div class="pf full"><label>New Password</label><input type="password" placeholder="••••••••"></div>
+          <div class="pf full"><label>Confirm New Password</label><input type="password" placeholder="••••••••"></div>
+        </div>
+        <button class="save-profile-btn" onclick="showToast('Password updated successfully.','success')">Update Password</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- VIDEO MODAL -->
+<div class="video-modal-ov" id="videoModal" onclick="if(event.target===this)closeVideoModal()">
+  <div class="video-modal">
+    <div class="vm-header">
+      <div class="vm-title" id="vmTitle">Module Title</div>
+      <button class="vm-close" onclick="closeVideoModal()">✕</button>
+    </div>
+    <div class="vm-body">
+      <div class="vm-video">
+        <div class="vm-video-placeholder">
+          <span class="vm-video-icon">▶</span>
+          <div style="font-size:.78rem;color:var(--ts)">Video lesson</div>
+          <div style="font-size:.66rem;color:var(--tm);margin-top:.25rem">Replace with YouTube embed or Firebase Storage video URL</div>
+          <button class="vm-play-btn" onclick="startVideoProgress()">▶ &nbsp;Play Lesson</button>
+        </div>
+      </div>
+      <div class="vm-progress-row">
+        <div class="vm-prog-track"><div class="vm-prog-fill" id="vmProgFill" style="width:0%"></div></div>
+        <div class="vm-prog-time" id="vmProgTime">0:00 / 45:00</div>
+        <div class="vm-credit" id="vmCredit" style="display:none">✓ Hour credited</div>
+      </div>
+      <div class="vm-tabs">
+        <button class="vm-tab active" onclick="switchVmTab('notes',this)">Notes</button>
+        <button class="vm-tab" onclick="switchVmTab('resources',this)">Resources</button>
+        <button class="vm-tab" onclick="switchVmTab('quiz',this)">Quiz</button>
+      </div>
+      <div class="vm-tc active" id="vmTab-notes">
+        <div style="font-size:.78rem;color:var(--ts);line-height:1.9" id="vmNotes">Watch the lesson to access notes.</div>
+      </div>
+      <div class="vm-tc" id="vmTab-resources">
+        <div style="display:flex;flex-direction:column;gap:.5rem" id="vmResources"></div>
+      </div>
+      <div class="vm-tc" id="vmTab-quiz">
+        <div class="quiz-wrap" id="vmQuiz"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-c" id="toastC"></div>
+
+<script>
+/* ── DATA ── */
+const STUDENT = {
+  id:'STU-2A4F1C', name:'Maya Okonkwo', firstName:'Maya',
+  cohort:'Sep 2026 · Full-Time', cohortId:'c1',
+  pin:'1234', enrolledAt:'2026-02-22',
+  hours:{ inPerson:102, online:22, total:124 },
+  tuition:{ total:6800, paid:4550, balance:2250, plan:'2-Part Payment', nextDate:'April 1, 2026', nextAmount:1125 },
+};
+
+const MODULES = [
+  // Week 1
+  {id:'m1',week:1,title:'Welcome & Program Overview',type:'video',duration:'22 min',status:'complete',progress:100,quiz:true,resources:2},
+  {id:'m2',week:1,title:'Nail Anatomy: Structure & Function',type:'video',duration:'38 min',status:'complete',progress:100,quiz:true,resources:3},
+  {id:'m3',week:1,title:'Sanitation, Disinfection & State Board Requirements',type:'video',duration:'45 min',status:'complete',progress:100,quiz:true,resources:4},
+  // Week 2
+  {id:'m4',week:2,title:'Tools of the Trade: Kit Orientation',type:'video',duration:'31 min',status:'complete',progress:100,quiz:false,resources:2},
+  {id:'m5',week:2,title:'Client Consultation & Communication',type:'video',duration:'28 min',status:'complete',progress:100,quiz:true,resources:1},
+  {id:'m6',week:2,title:'Safety Protocols & Allergy Awareness',type:'video',duration:'42 min',status:'complete',progress:100,quiz:true,resources:2},
+  // Week 3
+  {id:'m7',week:3,title:'Natural Nail Care: Manicure Fundamentals',type:'video',duration:'52 min',status:'complete',progress:100,quiz:true,resources:3},
+  // Week 4 — current
+  {id:'m8',week:4,title:'Gel Systems: Chemistry & Application',type:'video',duration:'58 min',status:'active',progress:65,quiz:true,resources:4},
+  {id:'m9',week:4,title:'Gel Removal: Safe Techniques',type:'video',duration:'34 min',status:'locked',progress:0,quiz:false,resources:2},
+  {id:'m10',week:4,title:'Nail Art Fundamentals: Line Work & Gradients',type:'video',duration:'48 min',status:'locked',progress:0,quiz:true,resources:3},
+  // Week 5
+  {id:'m11',week:5,title:'Clinic Floor Orientation & Protocols',type:'video',duration:'25 min',status:'locked',progress:0,quiz:true,resources:2},
+  {id:'m12',week:5,title:'Working with Live Clients: The First Session',type:'video',duration:'40 min',status:'locked',progress:0,quiz:false,resources:1},
+];
+
+const ASSIGNMENTS = [
+  {id:'a1',title:'Week 1 Documentation: Kit Setup',module:'Tools of the Trade',week:1,due:'Feb 28, 2026',status:'graded',grade:94,feedback:"Excellent organization. Your labeling system is clean and professional. One note: keep your cuticle nippers in the sterilization pouch at all times when not in use.",files:['kit-setup-photo.jpg','sterilization-log.pdf']},
+  {id:'a2',title:'Week 2 Client Consultation Script',module:'Client Consultation',week:2,due:'Mar 7, 2026',status:'graded',grade:88,feedback:"Strong natural voice in your script. Practice the allergy intake section — it felt slightly rushed in your recorded submission. Overall, very confident delivery.",files:['consultation-script.pdf']},
+  {id:'a3',title:'Week 3 Nail Art Documentation',module:'Natural Nail Care',week:3,due:'Mar 23, 2026',status:'pending',grade:null,feedback:null,files:[]},
+  {id:'a4',title:'Week 4 Gel Application Photo Series',module:'Gel Systems',week:4,due:'Mar 30, 2026',status:'upcoming',grade:null,feedback:null,files:[]},
+];
+
+const SESSIONS = [
+  {date:'Mar 22',type:'technique_lab',in:'9:02 AM',out:'1:28 PM',hours:4.25,cumulative:124,signed:true},
+  {date:'Mar 21',type:'theory_class',in:'9:00 AM',out:'12:00 PM',hours:3.00,cumulative:119.75,signed:true},
+  {date:'Mar 20',type:'clinic_floor',in:'8:58 AM',out:'2:04 PM',hours:5.00,cumulative:116.75,signed:true},
+  {date:'Mar 19',type:'technique_lab',in:'9:01 AM',out:'1:32 PM',hours:4.25,cumulative:111.75,signed:true},
+  {date:'Mar 18',type:'theory_class',in:'9:00 AM',out:'12:01 PM',hours:3.00,cumulative:107.50,signed:true},
+  {date:'Mar 17',type:'technique_lab',in:'9:03 AM',out:'1:29 PM',hours:4.25,cumulative:104.50,signed:true},
+  {date:'Mar 16',type:'theory_class',in:'9:00 AM',out:'11:58 AM',hours:2.75,cumulative:100.25,signed:true},
+  {date:'Mar 15',type:'clinic_floor',in:'8:59 AM',out:'2:01 PM',hours:5.00,cumulative:97.50,signed:true},
+];
+
+const PAYMENTS = [
+  {date:'Feb 22, 2026',desc:'Enrollment Deposit',amount:'$500.00',receipt:'RCP-001'},
+  {date:'Feb 28, 2026',desc:'Application Fee',amount:'$50.00',receipt:'RCP-000'},
+  {date:'Mar 1, 2026', desc:'Part 1 of 2 — Tuition',amount:'$4,000.00',receipt:'RCP-002'},
+];
+
+const THREADS = [
+  {name:'Jade Laurent',role:'Lead Instructor',messages:[
+    {me:false,text:"Hi Maya! I wanted to reach out about your Week 3 submission. The nail art documentation looks beautiful — your line work on the geometric set is especially strong.",time:"Mar 21, 10:30 AM"},
+    {me:true, text:"Thank you so much! I was nervous about the gradient on Set 3 but I'm happy with how it turned out.",time:"Mar 21, 11:15 AM"},
+    {me:false,text:"Set 3 is actually my favorite. The color blending was seamless. Quick note: for Week 4, make sure you capture both the construction phase AND the finished set — I want to see your gel building technique.",time:"Mar 21, 11:42 AM"},
+    {me:true, text:"Got it — I'll document each step this time. Should I also photograph the form fitting?",time:"Mar 21, 12:05 PM"},
+    {me:false,text:"Yes, absolutely include form fitting. That's a core technique and I want to see your nail prep as well. See you Monday!",time:"Mar 21, 12:20 PM"},
+  ]},
+  {name:'Academy Admin',role:'Atelier Onyx Administration',messages:[
+    {me:false,text:"Hi Maya, just a reminder that clinic floor orientation is this Friday at 8 AM sharp. Please bring your full kit and ensure your sterilization log is up to date. Dress code is your academy uniform.",time:"Mar 21, 9:00 AM"},
+  ]},
+  {name:'Cohort Group',role:'Sep 2026 Full-Time',messages:[
+    {me:false,text:"Hey everyone — anyone else have trouble sourcing the gel base listed in the kit? My supply order shows it's back-ordered.",time:"Mar 19, 3:15 PM"},
+    {me:true, text:"I got mine from Nail Pro Supply — they had it in stock! Link: nailprosupply.com",time:"Mar 19, 3:45 PM"},
+    {me:false,text:"Thank you!! Ordering now 🙏",time:"Mar 19, 3:52 PM"},
+  ]},
+];
+
+const SESSION_TYPE_LABELS = {theory_class:'Theory Class',technique_lab:'Technique Lab',clinic_floor:'Clinic Floor'};
+const SESSION_TYPE_COLORS = {theory_class:'var(--blue)',technique_lab:'var(--gold)',clinic_floor:'var(--purple)'};
+let currentThread = 0;
+let videoProgress = 0, videoInterval = null;
+let activeModuleId = null;
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded', () => {
+  renderModules(); renderSchedule(); renderAssignments();
+  renderSessions(); renderPayHistory(); renderMessages();
+});
+
+/* ── NAV ── */
+function toggleMobileNav(){document.getElementById('sidenav').classList.toggle('open');document.getElementById('navOverlay').classList.toggle('show');}
+function closeMobileNav(){document.getElementById('sidenav').classList.remove('open');document.getElementById('navOverlay').classList.remove('show');}
+
+function showView(name, el) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  const lbl={dashboard:'Dashboard',learning:'Learning',schedule:'Schedule',assignments:'Assignments',hours:'Hours & Attendance',tuition:'Tuition & Payments',messages:'Messages',profile:'Profile & Settings'};
+  document.getElementById('bcCur').textContent = lbl[name]||name;
+  if(el) el.classList.add('active');
+  closeMobileNav();
+  // Update badge states
+  document.getElementById('navBadgeMsg').style.display='inline';
+}
+
+/* ── MODULES ── */
+function renderModules() {
+  const weeks = [...new Set(MODULES.map(m=>m.week))];
+  document.getElementById('moduleList').innerHTML = weeks.map(w => {
+    const mods = MODULES.filter(m=>m.week===w);
+    return `<div class="week-group">
+      <div class="week-label">Week ${w}</div>
+      ${mods.map(m => `
+        <div class="module-item ${m.status}" onclick="${m.status!=='locked'?`openModule('${m.id}')`:``}">
+          <div class="module-status-icon">${m.status==='complete'?'✓':m.status==='active'?'▶':'○'}</div>
+          <div style="flex:1;min-width:0">
+            <div class="module-title">${m.title}</div>
+            <div class="module-meta">
+              <span class="module-tag video">▶ Video · ${m.duration}</span>
+              ${m.quiz?`<span class="module-tag quiz">Quiz</span>`:''}
+              ${m.resources?`<span class="module-tag">${m.resources} resources</span>`:''}
+            </div>
+          </div>
+          ${m.status==='active'?`<div class="module-progress">${m.progress}%</div>`:''}
+          ${m.status==='locked'?`<div class="module-lock">🔒</div>`:''}
+        </div>
+      `).join('')}
+    </div>`;
+  }).join('');
+}
+
+function openModule(id) {
+  const m = MODULES.find(x=>x.id===id); if(!m) return;
+  activeModuleId = id;
+  document.getElementById('vmTitle').textContent = m.title;
+  videoProgress = m.progress || 0;
+  updateVideoProgress(videoProgress);
+  document.getElementById('vmNotes').innerHTML = m.status==='complete'
+    ? `<strong style="color:var(--tp)">Module Notes</strong><br><br>Key concepts from this lesson: nail structure layers (nail plate, nail bed, matrix, hyponychium), growth cycle, common pathologies and when to refer clients. Review slides 4–8 for the state board diagram reference.`
+    : 'Complete at least 80% of the video to unlock notes.';
+  document.getElementById('vmResources').innerHTML = `
+    <div class="uploaded-file"><span class="uploaded-file-name">📄 Module ${m.id.replace('m','')} — Slide Deck.pdf</span><button class="uploaded-file-remove" onclick="showToast('Downloading…','success')">↓</button></div>
+    <div class="uploaded-file"><span class="uploaded-file-name">📄 State Board Reference Sheet.pdf</span><button class="uploaded-file-remove" onclick="showToast('Downloading…','success')">↓</button></div>
+    ${m.resources>2?`<div class="uploaded-file"><span class="uploaded-file-name">📋 Practice Quiz Worksheet.pdf</span><button class="uploaded-file-remove" onclick="showToast('Downloading…','success')">↓</button></div>`:''}
+  `;
+  if(m.quiz) renderQuiz();
+  document.getElementById('videoModal').classList.add('open');
+  document.querySelectorAll('.vm-tab')[0].click();
+}
+
+function closeVideoModal(){
+  clearInterval(videoInterval); videoInterval=null;
+  document.getElementById('videoModal').classList.remove('open');
+}
+function switchVmTab(name,btn){
+  document.querySelectorAll('.vm-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.vm-tc').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('vmTab-'+name).classList.add('active');
+}
+function startVideoProgress(){
+  if(videoInterval) return;
+  videoInterval = setInterval(()=>{
+    videoProgress = Math.min(100, videoProgress + (100/540)); // simulates 9min video
+    updateVideoProgress(videoProgress);
+    if(videoProgress >= 80 && videoProgress < 81) {
+      document.getElementById('vmCredit').style.display='block';
+      showToast('Hour credited to your online log. ✓','success');
+    }
+    if(videoProgress >= 100) { clearInterval(videoInterval); videoInterval=null; }
+  }, 500);
+}
+function updateVideoProgress(pct){
+  document.getElementById('vmProgFill').style.width = pct+'%';
+  const total = 45*60, elapsed = Math.floor((pct/100)*total);
+  const fmt = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  document.getElementById('vmProgTime').textContent = `${fmt(elapsed)} / ${fmt(total)}`;
+}
+
+const QUIZ_QUESTIONS = [
+  {q:'What is the name of the area under the free edge of the nail?',opts:['Cuticle','Hyponychium','Lunula','Nail matrix'],ans:1},
+  {q:'Which layer is responsible for nail growth?',opts:['Nail plate','Nail bed','Nail matrix','Hyponychium'],ans:2},
+  {q:'How long does a complete nail growth cycle typically take?',opts:['1–2 months','3–6 months','9–12 months','18–24 months'],ans:1},
+];
+let quizAnswers = {};
+
+function renderQuiz(){
+  document.getElementById('vmQuiz').innerHTML = `
+    ${QUIZ_QUESTIONS.map((q,i)=>`
+      <div class="quiz-q">
+        <div class="quiz-q-text">${i+1}. ${q.q}</div>
+        <div class="quiz-opts">
+          ${q.opts.map((o,j)=>`<div class="quiz-opt" onclick="selectQuizOpt(${i},${j},this)"><div class="quiz-radio"></div><div class="quiz-opt-text">${o}</div></div>`).join('')}
+        </div>
+      </div>
+    `).join('')}
+    <button class="quiz-submit" onclick="submitQuiz()">Submit Quiz →</button>
+    <div id="quizResult" style="display:none"></div>
+  `;
+  quizAnswers = {};
+}
+function selectQuizOpt(qi,oi,el){
+  document.querySelectorAll(`#vmQuiz .quiz-q:nth-child(${qi+1}) .quiz-opt`).forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  quizAnswers[qi]=oi;
+}
+function submitQuiz(){
+  if(Object.keys(quizAnswers).length < QUIZ_QUESTIONS.length){ showToast('Please answer all questions.','warn'); return; }
+  let correct = 0;
+  QUIZ_QUESTIONS.forEach((q,i)=>{ if(quizAnswers[i]===q.ans) correct++; });
+  const score = Math.round((correct/QUIZ_QUESTIONS.length)*100);
+  const pass = score >= 70;
+  document.getElementById('quizResult').style.display='block';
+  document.getElementById('quizResult').className = `quiz-result ${pass?'pass':'fail'}`;
+  document.getElementById('quizResult').innerHTML = pass
+    ? `✓ Passed — ${score}% (${correct}/${QUIZ_QUESTIONS.length} correct). Module complete.`
+    : `✕ ${score}% — Need 70% to pass. Review the lesson and retake.`;
+  if(pass) showToast('Quiz passed! Module marked complete.','success');
+}
+
+/* ── SCHEDULE ── */
+const SCHEDULE_DATA = {
+  0:[
+    {time:'9:00–12:00',name:'Nail Anatomy: Advanced Structure',type:'theory',room:'Room 201'},
+    {time:'12:00–1:00',name:'Lunch',type:'break'},
+    {time:'1:00–4:00',name:'Technique Lab: Gel Application',type:'technique',room:'Lab Floor'},
+  ],
+  1:[
+    {time:'9:00–11:00',name:'Theory: Gel Chemistry',type:'theory',room:'Room 201'},
+    {time:'11:00–1:30',name:'Technique Lab: Form Fitting',type:'technique',room:'Lab Floor'},
+    {time:'2:00–3:00',name:'Office Hours — Jade Laurent',type:'live',link:'https://zoom.us/j/example'},
+  ],
+  2:[
+    {time:'9:00–12:00',name:'Theory: Client Pathology',type:'theory',room:'Room 201'},
+    {time:'12:00–1:00',name:'Lunch',type:'break'},
+    {time:'1:00–4:30',name:'Technique Lab: Nail Art I',type:'technique',room:'Lab Floor'},
+  ],
+  3:[
+    {time:'9:00–12:00',name:'Theory: Clinic Floor Prep',type:'theory',room:'Room 201'},
+    {time:'1:00–5:00',name:'Clinic Floor — Live Clients',type:'clinic',room:'Clinic Floor'},
+  ],
+  4:[
+    {time:'9:00–12:30',name:'Theory: Business of Nails',type:'theory',room:'Room 201'},
+    {time:'1:00–4:00',name:'Technique Lab: Portfolio Work',type:'technique',room:'Lab Floor'},
+    {time:'4:00–5:00',name:'Weekly Cohort Check-In (Zoom)',type:'live',link:'https://zoom.us/j/example'},
+  ],
+};
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+const DATES = ['Mar 23','Mar 24','Mar 25','Mar 26','Mar 27'];
+let schedWeekOffset = 0;
+
+function renderSchedule(){
+  const hdrs = DAYS.map((d,i)=>`<div class="sch-day-hdr"><div class="sch-day-name">${d}</div><div class="sch-day-num ${i===0?'today':''}">${DATES[i]}</div></div>`).join('');
+  const cols = DAYS.map((_,i)=>{
+    const evs = (SCHEDULE_DATA[i]||[]).map(e=>`
+      <div class="sch-event sch-event-${e.type==='break'?'theory':e.type}">
+        <div class="sch-event-time">${e.time}</div>
+        <div class="sch-event-name">${e.name}</div>
+        ${e.room?`<div style="font-size:.56rem;color:var(--tm)">${e.room}</div>`:''}
+        ${e.link?`<a class="sch-event-link" href="${e.link}" target="_blank">Join Zoom →</a>`:''}
+      </div>
+    `).join('');
+    return `<div class="sch-col">${evs}</div>`;
+  }).join('');
+  document.getElementById('schedGrid').innerHTML = hdrs + cols;
+}
+function changeWeek(dir){ schedWeekOffset+=dir; document.getElementById('schWeekLbl').textContent=`Week ${4+schedWeekOffset} · ${schedWeekOffset===0?'March 23–27':'April '+((schedWeekOffset)*7+22)+'–'+(schedWeekOffset*7+26)+', 2026'}`; }
+
+/* ── ASSIGNMENTS ── */
+function renderAssignments(){
+  document.getElementById('assignList').innerHTML = ASSIGNMENTS.map(a=>`
+    <div class="assign-item" onclick="toggleAssignDetail('${a.id}')">
+      <div class="assign-status-dot" style="background:${a.status==='graded'?'var(--ok)':a.status==='pending'?'var(--gold)':'var(--tm)'}"></div>
+      <div style="flex:1">
+        <div class="assign-title">${a.title}</div>
+        <div class="assign-meta">
+          <span>${a.module}</span><span>Due: ${a.due}</span>
+          <span style="text-transform:uppercase;letter-spacing:.1em;font-size:.62rem;color:${a.status==='graded'?'var(--ok)':a.status==='pending'?'var(--gold)':'var(--tm)'}">${a.status}</span>
+        </div>
+      </div>
+      ${a.grade!=null?`<div class="assign-grade"><div class="assign-grade-num">${a.grade}</div><div class="assign-grade-lbl">/ 100</div></div>`:''}
+    </div>
+    <div class="assign-detail" id="ad-${a.id}">
+      ${a.feedback?`<div class="instructor-feedback"><div class="feedback-label">Instructor Feedback</div><div class="feedback-text">${a.feedback}</div></div>`:''}
+      ${a.status!=='graded'?`
+        <div style="margin-top:.85rem">
+          <div style="font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tm);margin-bottom:.6rem">Submit Your Work</div>
+          <div class="upload-zone" onclick="fakeUpload('${a.id}')">
+            <span class="upload-zone-icon">↑</span>
+            <div class="upload-zone-text">Tap to upload files</div>
+            <div class="upload-zone-sub">JPG, PNG, PDF, MP4 · Max 50MB per file</div>
+          </div>
+          <div id="files-${a.id}"></div>
+          <button class="submit-assign-btn" onclick="submitAssignment('${a.id}')">Submit Assignment →</button>
+        </div>
+      `:''}
+      ${a.files&&a.files.length?`<div style="margin-top:.75rem">${a.files.map(f=>`<div class="uploaded-file"><span class="uploaded-file-name">📎 ${f}</span></div>`).join('')}</div>`:''}
+    </div>
+  `).join('');
+  const pending = ASSIGNMENTS.filter(a=>a.status==='pending').length;
+  if(pending){ document.getElementById('navBadgeAssign').textContent=pending; document.getElementById('navBadgeAssign').style.display='inline'; }
+}
+function toggleAssignDetail(id){
+  const el=document.getElementById('ad-'+id);
+  el.classList.toggle('open');
+}
+function fakeUpload(id){
+  const files = ['week-3-set-1.jpg','week-3-set-2.jpg','week-3-set-3.jpg'];
+  const container = document.getElementById('files-'+id);
+  container.innerHTML = files.map(f=>`<div class="uploaded-file"><span class="uploaded-file-name">📎 ${f}</span><button class="uploaded-file-remove">✕</button></div>`).join('');
+  showToast('3 files ready to submit.','success');
+}
+function submitAssignment(id){
+  const a = ASSIGNMENTS.find(x=>x.id===id);
+  if(a){ a.status='pending'; showToast('Assignment submitted successfully.','success'); renderAssignments(); }
+}
+
+/* ── SESSIONS ── */
+function renderSessions(){
+  const type_colors = {theory_class:'var(--blue)',technique_lab:'var(--gold)',clinic_floor:'var(--purple)'};
+  document.getElementById('sessionsList').innerHTML = SESSIONS.map(s=>`
+    <div class="hs-item">
+      <span class="hs-date">${s.date}</span>
+      <span><div class="hs-type-tag" style="border-color:${type_colors[s.type]};color:${type_colors[s.type]}">${SESSION_TYPE_LABELS[s.type]}</div></span>
+      <span class="hs-total">${s.in} → ${s.out}</span>
+      <span class="hs-hours">${s.hours}h</span>
+      <span class="hs-total">${s.cumulative}h total</span>
+      <span class="hs-sig ${s.signed?'':'missing'}">${s.signed?'✓ Signed':'✕ Missing'}</span>
+    </div>
+  `).join('');
+  document.getElementById('sessionCount').textContent = `${SESSIONS.length} sessions logged`;
+}
+function exportHours(){ showToast('Generating PDF… connect Firebase to download.','warn'); }
+
+/* ── PAYMENTS ── */
+function renderPayHistory(){
+  document.getElementById('payHistory').innerHTML = PAYMENTS.map(p=>`
+    <div class="ph-item">
+      <span class="ph-date">${p.date}</span>
+      <span class="ph-desc">${p.desc}</span>
+      <span class="ph-amount">${p.amount}</span>
+      <button class="ph-receipt" onclick="showToast('Receipt ${p.receipt} — connect Stripe to download.','warn')">Receipt ↓</button>
+    </div>
+  `).join('');
+}
+function makePayment(){
+  const amt = document.getElementById('payAmount').value;
+  showToast(`Payment of ${amt} processed. Connect Stripe to charge real cards.`,'success');
+}
+function fmtCard(inp){ let v=inp.value.replace(/\D/g,''); v=v.replace(/(.{4})/g,'$1 ').trim(); inp.value=v; }
+
+/* ── MESSAGES ── */
+function renderMessages(){ selectThread(currentThread, document.querySelectorAll('.msg-thread')[currentThread]); }
+
+function selectThread(idx, el){
+  currentThread = idx;
+  document.querySelectorAll('.msg-thread').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const t = THREADS[idx]; if(!t) return;
+  document.getElementById('msgMainName').textContent = t.name;
+  document.getElementById('msgBody').innerHTML = t.messages.map(m=>`
+    <div class="msg-bubble ${m.me?'me':'them'}">
+      <div class="msg-text">${m.text}</div>
+      <div class="msg-time">${m.time}</div>
+    </div>
+  `).join('');
+  const body = document.getElementById('msgBody');
+  body.scrollTop = body.scrollHeight;
+}
+
+function sendMessage(){
+  const inp = document.getElementById('msgInput');
+  const text = inp.value.trim(); if(!text) return;
+  const t = THREADS[currentThread];
+  t.messages.push({me:true,text,time:'Just now'});
+  inp.value=''; inp.style.height='42px';
+  selectThread(currentThread, null);
+  showToast('Message sent.','success');
+}
+function autoResize(el){ el.style.height='42px'; el.style.height=Math.min(el.scrollHeight,100)+'px'; }
+
+/* ── TOAST ── */
+function showToast(msg,type='success'){
+  const tc=document.getElementById('toastC');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span style="flex-shrink:0">${{success:'✓',warn:'◈',error:'✕'}[type]||'·'}</span>${msg}`;
+  tc.appendChild(t);
+  setTimeout(()=>{t.classList.add('removing');setTimeout(()=>t.remove(),260);},3200);
+}
+</script>
+</body>
+</html>

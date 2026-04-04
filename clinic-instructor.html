@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instructor Hub — Atelier Onyx Clinic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E0C0A;--bg2:#151210;--bg3:#1C1916;--bg4:#222018;--bg5:#2A2520;
+  --b:rgba(255,255,255,0.07);--bg-:rgba(201,169,110,0.3);
+  --gold:#C9A96E;--gold2:#E2C98A;--gold3:rgba(201,169,110,0.10);
+  --cream:#F7F3EE;--tp:rgba(237,232,226,0.92);--ts:rgba(237,232,226,0.50);
+  --tm:rgba(237,232,226,0.26);--td:rgba(237,232,226,0.10);
+  --ok:#6EAD7A;--ok2:rgba(110,173,122,0.12);--ok3:rgba(110,173,122,0.28);
+  --err:#C47A7A;--err2:rgba(196,122,122,0.12);
+  --blue:#7A9AC4;--blue2:rgba(122,154,196,0.12);
+  --purple:#9E8EC4;--amber:#C4A87A;
+  --fd:'Cormorant Garamond',Georgia,serif;--fb:'Jost',sans-serif;--fm:'DM Mono',monospace;
+  --nav:220px;--top:52px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:14px}
+body{background:var(--bg);color:var(--tp);font-family:var(--fb);font-weight:300;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-thumb{background:var(--b)}
+button{font-family:var(--fb);cursor:pointer}
+
+/* LAYOUT */
+.shell{display:flex;min-height:100vh}
+.sidenav{width:var(--nav);flex-shrink:0;background:var(--bg2);border-right:1px solid var(--b);position:fixed;top:0;left:0;bottom:0;z-index:60;display:flex;flex-direction:column;overflow-y:auto;transition:transform .3s}
+.nav-logo{padding:1.35rem 1.35rem .85rem;border-bottom:1px solid var(--b)}
+.nav-logo-name{font-family:var(--fd);font-size:1rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cream);display:block}
+.nav-logo-sub{font-size:.5rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-top:.15rem;display:block}
+.nav-sec{padding:.85rem .55rem .3rem}
+.nav-lbl{font-size:.5rem;letter-spacing:.28em;text-transform:uppercase;color:var(--tm);padding:.1rem .7rem .5rem;display:block}
+.nav-item{display:flex;align-items:center;gap:.7rem;padding:.6rem .75rem;cursor:pointer;transition:all .16s;color:var(--ts);font-size:.76rem;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--bg4);color:var(--tp)}
+.nav-item.active{background:var(--bg5);color:var(--cream)}
+.nav-item.active .ni{color:var(--gold)}
+.ni{font-size:.8rem;width:14px;text-align:center;flex-shrink:0}
+.nbadge{margin-left:auto;font-size:.52rem;padding:.1rem .35rem;border-radius:8px;font-family:var(--fm);line-height:1.4}
+.nbadge.red{background:var(--err);color:#fff}
+.nbadge.gold{background:var(--gold);color:var(--bg)}
+.nbadge.ok{background:var(--ok);color:var(--bg)}
+.nav-live{display:flex;align-items:center;gap:.45rem;padding:.75rem 1.35rem;font-size:.62rem;color:var(--ok);border-top:1px solid var(--b);margin-top:auto}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--ok);animation:lp 1.5s ease-in-out infinite;flex-shrink:0}
+@keyframes lp{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.4)}}
+.nav-ov{display:none;position:fixed;inset:0;z-index:55;background:rgba(14,12,10,.65);backdrop-filter:blur(3px)}
+.nav-ov.show{display:block}
+.main{margin-left:var(--nav);flex:1;display:flex;flex-direction:column}
+.topbar{height:var(--top);padding:0 1.4rem;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;background:var(--bg2);position:sticky;top:0;z-index:40;gap:1rem}
+.tb-l{display:flex;align-items:center;gap:.75rem}
+.hamburger{display:none;background:none;border:none;cursor:pointer;flex-direction:column;gap:4px;padding:.3rem;flex-shrink:0}
+.hamburger span{display:block;width:18px;height:1px;background:var(--ts)}
+.bc{font-size:.65rem;color:var(--tm);display:flex;align-items:center;gap:.35rem}
+.bc .cur{color:var(--tp)}
+.tb-r{display:flex;align-items:center;gap:.65rem;flex-shrink:0}
+.tb-btn{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;padding:.4rem .88rem;border:1px solid var(--bg-);color:var(--gold);background:transparent;cursor:pointer;transition:all .2s}
+.tb-btn:hover{background:var(--gold3)}
+.tb-btn.pri{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.tb-btn.pri:hover{background:var(--gold2)}
+.content{padding:1.35rem;flex:1}
+.view{display:none}
+.view.active{display:block;animation:vIn .2s ease}
+@keyframes vIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.page-title{font-family:var(--fd);font-size:clamp(1.5rem,3vw,2rem);color:var(--cream);margin-bottom:1.1rem}
+.page-title em{color:var(--gold);font-style:italic}
+
+/* STAT STRIP */
+.stat-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--b);margin-bottom:1.25rem}
+.sc{background:var(--bg3);padding:.9rem 1rem}
+.sc-lbl{font-size:.5rem;letter-spacing:.22em;text-transform:uppercase;color:var(--tm);margin-bottom:.3rem}
+.sc-num{font-family:var(--fd);font-size:1.85rem;color:var(--cream);line-height:1}
+.sc-num.ok{color:var(--ok)}.sc-num.gold{color:var(--gold)}.sc-num.err{color:var(--err)}
+
+/* PANELS */
+.panel{background:var(--bg3);border:1px solid var(--b);overflow:hidden}
+.ph{padding:.85rem 1.1rem;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.pt{font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ts)}
+
+/* GRID LAYOUTS */
+.two-col{display:grid;grid-template-columns:1fr 300px;gap:1.25rem;align-items:start}
+
+/* ALERT BANNER */
+.alert-banner{background:var(--err2);border:1px solid rgba(196,122,122,.3);padding:.75rem 1rem;display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.al-icon{font-size:1rem;color:var(--err);flex-shrink:0}
+.al-text{font-size:.76rem;color:var(--tp);flex:1}
+.al-btn{font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;padding:.3rem .75rem;border:1px solid rgba(196,122,122,.4);color:var(--err);background:none;cursor:pointer;transition:all .18s;flex-shrink:0}
+.al-btn:hover{background:var(--err);color:#fff}
+
+/* SERVICE CARDS */
+.svc-row{border-bottom:1px solid var(--b);padding:.9rem 1.1rem;transition:background .14s}
+.svc-row:last-child{border-bottom:none}
+.svc-row:hover{background:var(--bg4)}
+.svc-row.help{background:var(--err2);border-left:3px solid var(--err)}
+.svc-hd{display:flex;align-items:flex-start;gap:.75rem;margin-bottom:.65rem}
+.svc-av{width:32px;height:32px;border-radius:50%;background:var(--bg5);border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:.95rem;color:var(--gold);flex-shrink:0}
+.svc-nm{flex:1;min-width:0}
+.svc-stu{font-size:.82rem;color:var(--tp);margin-bottom:.1rem}
+.svc-guest{font-size:.68rem;color:var(--tm)}
+.svc-svc{font-size:.68rem;color:var(--ts)}
+.svc-tw{text-align:right;flex-shrink:0}
+.svc-timer{font-family:var(--fm);font-size:1.1rem;color:var(--tp);line-height:1}
+.svc-timer.late{color:var(--err);animation:tblink 1.5s ease-in-out infinite}
+@keyframes tblink{0%,100%{opacity:1}50%{opacity:.5}}
+.svc-eta{font-size:.58rem;color:var(--tm);margin-top:.12rem}
+.svc-prog{height:3px;background:var(--b);border-radius:2px;overflow:hidden;margin-bottom:.65rem}
+.svc-pf{height:100%;border-radius:2px;transition:width .5s}
+.chks{display:flex;gap:.4rem;margin-bottom:.65rem;flex-wrap:wrap}
+.chk{font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;padding:.2rem .5rem;border:1px solid var(--b);color:var(--tm)}
+.chk.done{border-color:rgba(110,173,122,.3);color:var(--ok);background:var(--ok2)}
+.svc-acts{display:flex;gap:.4rem;flex-wrap:wrap}
+.svc-btn{font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;padding:.3rem .7rem;border:1px solid var(--b);background:none;color:var(--ts);cursor:pointer;transition:all .18s}
+.svc-btn:hover{border-color:var(--bg-);color:var(--gold)}
+.svc-btn.done{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.svc-btn.help{background:var(--err2);border-color:rgba(196,122,122,.4);color:var(--err)}
+
+/* QUEUE TABLE */
+.qtbl{width:100%;border-collapse:collapse}
+.qtbl th{font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .9rem;text-align:left;border-bottom:1px solid var(--b);background:var(--bg2)}
+.qtbl td{padding:.75rem .9rem;font-size:.76rem;color:var(--ts);border-bottom:1px solid var(--b);vertical-align:middle}
+.qtbl tr:last-child td{border-bottom:none}
+.qtbl td.pri{color:var(--tp)}
+.q-pos{font-family:var(--fd);font-size:1.25rem;color:var(--gold);min-width:24px}
+.wait-badge{font-family:var(--fm);font-size:.64rem;padding:.2rem .55rem;border-radius:20px}
+.wb-ok{color:var(--ok);background:var(--ok2);border:1px solid rgba(110,173,122,.25)}
+.wb-warn{color:var(--amber);background:rgba(196,168,122,.1);border:1px solid rgba(196,168,122,.25)}
+.wb-late{color:var(--err);background:var(--err2);border:1px solid rgba(196,122,122,.25)}
+.req-badge{font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;padding:.16rem .5rem;border-radius:20px}
+.rb-soft{background:var(--gold3);color:var(--gold);border:1px solid var(--bg-)}
+.rb-hard{background:rgba(158,142,196,.15);color:var(--purple);border:1px solid rgba(158,142,196,.35)}
+.q-btn{font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;padding:.28rem .6rem;border:1px solid var(--b);background:none;color:var(--ts);cursor:pointer;transition:all .18s;white-space:nowrap}
+.q-btn:hover{border-color:var(--bg-);color:var(--gold)}
+.q-btn.pri{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.q-btn.pri:hover{background:var(--gold2)}
+.q-btn.danger:hover{border-color:rgba(196,122,122,.4);color:var(--err)}
+
+/* STUDENT ROSTER SIDEBAR */
+.stu-row{display:flex;align-items:center;gap:.75rem;padding:.75rem 1.1rem;border-bottom:1px solid var(--b);transition:background .14s;cursor:pointer}
+.stu-row:last-child{border-bottom:none}
+.stu-row:hover{background:var(--bg4)}
+.stu-av{width:28px;height:28px;border-radius:50%;border:1px solid var(--b);background:var(--bg5);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:.85rem;color:var(--gold);flex-shrink:0}
+.stu-name{font-size:.76rem;color:var(--tp);flex:1}
+.stu-sub{font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--tm)}
+.stu-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* TURN ENGINE */
+.turn-card{background:var(--bg4);border:1px solid var(--bg-);padding:1rem 1.1rem;margin-bottom:.75rem;display:flex;align-items:flex-start;gap:.9rem}
+.turn-rank{font-family:var(--fd);font-size:2rem;color:var(--gold);line-height:1;width:32px;flex-shrink:0;text-align:center}
+.turn-body{flex:1}
+.turn-name{font-size:.84rem;color:var(--cream);margin-bottom:.2rem}
+.turn-score{font-family:var(--fm);font-size:.64rem;color:var(--ts)}
+.turn-factors{display:flex;gap:.35rem;margin-top:.45rem;flex-wrap:wrap}
+.tf{font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;padding:.16rem .45rem;border:1px solid var(--b);color:var(--tm)}
+.tf.pos{border-color:rgba(110,173,122,.3);color:var(--ok)}
+.tf.neg{border-color:rgba(196,122,122,.3);color:var(--err)}
+.turn-assign-btn{background:var(--gold);color:var(--bg);border:none;padding:.45rem 1rem;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:background .2s;flex-shrink:0;align-self:center}
+.turn-assign-btn:hover{background:var(--gold2)}
+
+/* INVENTORY */
+.inv-row{display:flex;align-items:center;gap:.65rem;padding:.6rem .9rem;border-bottom:1px solid var(--b)}
+.inv-row:last-child{border-bottom:none}
+.inv-name{font-size:.76rem;color:var(--ts);flex:1}
+.inv-qty{font-family:var(--fm);font-size:.7rem;color:var(--tp);min-width:60px;text-align:right}
+.inv-bar{height:4px;background:var(--b);border-radius:2px;overflow:hidden;width:60px;flex-shrink:0}
+.inv-fill{height:100%;border-radius:2px;transition:width .5s}
+.inv-alert{background:var(--err2);border:1px solid rgba(196,122,122,.3);padding:.55rem .8rem;margin:.5rem .9rem;display:flex;align-items:center;gap:.55rem}
+.inv-al-icon{font-size:.8rem;color:var(--err);flex-shrink:0}
+.inv-al-text{font-size:.66rem;color:var(--err)}
+
+/* PERFORMANCE */
+.perf-row{display:grid;grid-template-columns:1fr 60px 60px 60px 60px;gap:.5rem;align-items:center;padding:.65rem .9rem;border-bottom:1px solid var(--b);font-size:.74rem}
+.perf-row:last-child{border-bottom:none}
+.perf-row.hdr{font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);background:var(--bg2)}
+.pbar-mini{height:4px;background:var(--b);border-radius:2px;overflow:hidden;margin-top:3px}
+.pbar-fill{height:100%;border-radius:2px;background:var(--gold)}
+
+/* MODAL */
+.modal-ov{position:fixed;inset:0;z-index:200;background:rgba(14,12,10,.88);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .22s;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal-ov.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--b);width:100%;max-width:480px;transform:scale(.97);transition:transform .22s}
+.modal-ov.open .modal{transform:scale(1)}
+.modal-h{padding:1.15rem 1.35rem;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:var(--fd);font-size:1.2rem;color:var(--cream)}
+.modal-cls{background:none;border:none;color:var(--tm);cursor:pointer;font-size:1rem;transition:color .2s}
+.modal-cls:hover{color:var(--tp)}
+.modal-b{padding:1.15rem 1.35rem;display:flex;flex-direction:column;gap:.9rem}
+.mf label{font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);display:block;margin-bottom:.35rem}
+.mf select,.mf input,.mf textarea{width:100%;background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;font-weight:300;padding:.55rem .78rem;outline:none;transition:border-color .2s;-webkit-appearance:none}
+.mf select:focus,.mf input:focus,.mf textarea:focus{border-color:var(--bg-)}
+.modal-foot{padding:1rem 1.35rem;border-top:1px solid var(--b);display:flex;justify-content:flex-end;gap:.6rem}
+.m-btn{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;padding:.52rem 1.05rem;border:1px solid var(--b);background:none;color:var(--ts);cursor:pointer;transition:all .2s}
+.m-btn:hover{background:var(--bg4);color:var(--tp)}
+.m-btn.ok{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.m-btn.ok:hover{background:var(--gold2)}
+
+/* TOAST */
+.toast-c{position:fixed;bottom:1.25rem;right:1.25rem;z-index:300;display:flex;flex-direction:column;gap:.4rem;pointer-events:none}
+.toast{background:var(--bg2);border:1px solid var(--b);padding:.65rem 1rem;min-width:200px;max-width:320px;display:flex;align-items:center;gap:.6rem;font-size:.74rem;color:var(--tp);box-shadow:0 6px 24px rgba(0,0,0,.4);animation:tIn .22s ease;pointer-events:all}
+.toast.success{border-left:2px solid var(--ok)}
+.toast.warn{border-left:2px solid var(--gold)}
+.toast.error{border-left:2px solid var(--err)}
+.toast.removing{animation:tOut .22s ease forwards}
+@keyframes tIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+@keyframes tOut{from{opacity:1}to{opacity:0;transform:translateX(12px)}}
+
+@media(max-width:1100px){.stat-strip{grid-template-columns:repeat(3,1fr)}.two-col{grid-template-columns:1fr}}
+@media(max-width:900px){.sidenav{transform:translateX(-100%)}.sidenav.open{transform:translateX(0)}.main{margin-left:0}.hamburger{display:flex}}
+@media(max-width:640px){.content{padding:1rem}.stat-strip{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#1A1410;padding:0.6rem 1.5rem;display:flex;align-items:center;gap:1rem;font-family:sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;">
+  <a href="index.html" style="color:#C9A96E;text-decoration:none;">&#8592; Back to Hub</a>
+  <span style="color:#3D2B1F;">|</span>
+  <span style="color:#8B7163;">Atelier Onyx</span>
+</div>
+<div class="shell">
+
+<!-- SIDENAV -->
+<nav class="sidenav" id="sidenav">
+  <div class="nav-logo">
+    <span class="nav-logo-name">Atelier Onyx</span>
+    <span class="nav-logo-sub">◈ Instructor Hub</span>
+  </div>
+  <div class="nav-sec">
+    <span class="nav-lbl">Clinic</span>
+    <button class="nav-item active" onclick="showView('floor',this)"><span class="ni">◈</span>Clinic Floor<span class="nbadge red" id="helpBadge" style="display:none">0</span></button>
+    <button class="nav-item" onclick="showView('queue',this)"><span class="ni">◇</span>Guest Queue<span class="nbadge gold" id="queueBadge">4</span></button>
+    <button class="nav-item" onclick="showView('turn',this)"><span class="ni">◉</span>Turn Engine</button>
+    <button class="nav-item" onclick="showView('students',this)"><span class="ni">◈</span>Student Roster</button>
+  </div>
+  <div class="nav-sec">
+    <span class="nav-lbl">Operations</span>
+    <button class="nav-item" onclick="showView('inventory',this)"><span class="ni">◇</span>Inventory<span class="nbadge red" id="invBadge" style="display:none">0</span></button>
+    <button class="nav-item" onclick="showView('performance',this)"><span class="ni">◉</span>Performance</button>
+    <button class="nav-item" onclick="showView('revenue',this)"><span class="ni">◈</span>Revenue</button>
+  </div>
+  <div class="nav-live"><div class="live-dot"></div><span>Live · <span id="liveTime">9:00 AM</span></span></div>
+</nav>
+<div class="nav-ov" id="navOv" onclick="closeNav()"></div>
+
+<!-- MAIN -->
+<div class="main">
+<div class="topbar">
+  <div class="tb-l">
+    <button class="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></button>
+    <div class="bc"><span>Clinic</span><span style="opacity:.3">›</span><span class="cur" id="bcCur">Clinic Floor</span></div>
+  </div>
+  <div class="tb-r">
+    <div style="display:flex;align-items:center;gap:.4rem;font-size:.62rem;color:var(--ok)"><div style="width:5px;height:5px;border-radius:50%;background:var(--ok)"></div><span id="activeLabel">3 active services</span></div>
+    <button class="tb-btn" onclick="openAssignModal()">⊕ Assign Next</button>
+    <button class="tb-btn pri" onclick="openAddGuestModal()">+ Add Guest</button>
+  </div>
+</div>
+<div class="content">
+
+<!-- FLOOR VIEW -->
+<div class="view active" id="view-floor">
+  <div class="stat-strip">
+    <div class="sc"><div class="sc-lbl">Active Services</div><div class="sc-num ok" id="sActive">3</div></div>
+    <div class="sc"><div class="sc-lbl">Queue</div><div class="sc-num gold" id="sQueue">4</div></div>
+    <div class="sc"><div class="sc-lbl">Completed Today</div><div class="sc-num" id="sDone">11</div></div>
+    <div class="sc"><div class="sc-lbl">Revenue Today</div><div class="sc-num gold" id="sRev">$0</div></div>
+    <div class="sc"><div class="sc-lbl">Help Alerts</div><div class="sc-num err" id="sHelp">1</div></div>
+  </div>
+  <div id="helpAlertsWrap"></div>
+  <div class="two-col">
+    <div>
+      <div class="panel">
+        <div class="ph"><span class="pt">Active Services</span><span style="font-family:var(--fm);font-size:.62rem;color:var(--tm)" id="activeCount">3 in progress</span></div>
+        <div id="activeList"></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="panel">
+        <div class="ph"><span class="pt">Student Status</span></div>
+        <div id="sideRoster"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="pt">Low Stock Alerts</span></div>
+        <div id="invAlertsMini"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUEUE VIEW -->
+<div class="view" id="view-queue">
+  <h1 class="page-title">Guest <em>Queue</em></h1>
+  <div class="panel">
+    <div class="ph">
+      <span class="pt">Waiting Guests</span>
+      <div style="display:flex;gap:.5rem">
+        <button class="tb-btn" onclick="openAssignModal()">Assign Next →</button>
+        <button class="tb-btn pri" onclick="openAddGuestModal()">+ Add Guest</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="qtbl">
+        <thead><tr><th>#</th><th>Guest</th><th>Service</th><th>Request</th><th>Wait</th><th>Source</th><th>Actions</th></tr></thead>
+        <tbody id="queueBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TURN ENGINE -->
+<div class="view" id="view-turn">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.65rem">
+    <h1 class="page-title">Turn <em>Engine</em></h1>
+    <div style="font-size:.68rem;color:var(--ts)">Weighted fairness algorithm · recalculates each assignment</div>
+  </div>
+  <div class="two-col">
+    <div>
+      <div class="panel" style="margin-bottom:1rem">
+        <div class="ph"><span class="pt">Current Turn Order</span></div>
+        <div style="padding:1rem 1.1rem" id="turnOrderList"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="pt">Scoring Factors</span></div>
+        <div style="padding:1rem 1.1rem;display:grid;grid-template-columns:1fr 1fr;gap:.65rem">
+          <div style="background:var(--bg4);border:1px solid var(--b);padding:.75rem"><div style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);margin-bottom:.25rem">Wait Time</div><div style="font-size:.72rem;color:var(--ok)">−0.40 / min</div><div style="font-size:.62rem;color:var(--ts);margin-top:.1rem">Rewards waiting students</div></div>
+          <div style="background:var(--bg4);border:1px solid var(--b);padding:.75rem"><div style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);margin-bottom:.25rem">Services Today</div><div style="font-size:.72rem;color:var(--err)">+2.50 / service</div><div style="font-size:.62rem;color:var(--ts);margin-top:.1rem">Prevents overload</div></div>
+          <div style="background:var(--bg4);border:1px solid var(--b);padding:.75rem"><div style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);margin-bottom:.25rem">Help Requests</div><div style="font-size:.72rem;color:var(--err)">+1.80 / request</div><div style="font-size:.62rem;color:var(--ts);margin-top:.1rem">Penalizes struggling</div></div>
+          <div style="background:var(--bg4);border:1px solid var(--b);padding:.75rem"><div style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);margin-bottom:.25rem">Performance</div><div style="font-size:.72rem;color:var(--ok)">−1.20 × score</div><div style="font-size:.62rem;color:var(--ts);margin-top:.1rem">Rewards high performers</div></div>
+          <div style="background:var(--bg4);border:1px solid var(--b);padding:.75rem"><div style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);margin-bottom:.25rem">Was Skipped</div><div style="font-size:.72rem;color:var(--ok)">−3.00 boost</div><div style="font-size:.62rem;color:var(--ts);margin-top:.1rem">Strong priority recovery</div></div>
+          <div style="background:var(--bg4);border:1px solid var(--b);padding:.75rem"><div style="font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);margin-bottom:.25rem">Soft Request</div><div style="font-size:.72rem;color:var(--gold)">−2.00 bonus</div><div style="font-size:.62rem;color:var(--ts);margin-top:.1rem">Honors preference</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span class="pt">Override Assignment</span></div>
+      <div style="padding:1rem 1.1rem">
+        <p style="font-size:.72rem;color:var(--ts);line-height:1.7;margin-bottom:.85rem">Override the algorithm for exceptional circumstances. All overrides are logged.</p>
+        <div class="mf" style="margin-bottom:.75rem"><label>Guest</label><select id="ovGuest"><option value="">— Select guest —</option></select></div>
+        <div class="mf" style="margin-bottom:.75rem"><label>Assign to</label><select id="ovStudent"><option value="">— Select student —</option></select></div>
+        <div class="mf" style="margin-bottom:.85rem"><label>Reason</label><select id="ovReason"><option>Educational — specific skill practice</option><option>Guest relationship — returning client</option><option>Instructor discretion</option><option>Technical issue</option></select></div>
+        <button class="tb-btn pri" style="width:100%" onclick="applyOverride()">Apply Override →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STUDENTS VIEW -->
+<div class="view" id="view-students">
+  <h1 class="page-title">Student <em>Roster</em></h1>
+  <div class="panel">
+    <div class="ph"><span class="pt">All Students — Today's Clinic</span></div>
+    <div class="perf-row hdr"><span>Student</span><span style="text-align:center">Services</span><span style="text-align:center">Rating</span><span style="text-align:center">Wallet</span><span style="text-align:center">Status</span></div>
+    <div id="studentsTable"></div>
+  </div>
+</div>
+
+<!-- INVENTORY VIEW -->
+<div class="view" id="view-inventory">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.65rem">
+    <h1 class="page-title"><em>Inventory</em> Tracker</h1>
+    <button class="tb-btn pri" onclick="showToast('Reorder report exported.','success')">↓ Export Reorder List</button>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 280px;gap:1.25rem">
+    <div class="panel">
+      <div class="ph"><span class="pt">Stock Levels</span><span style="font-family:var(--fm);font-size:.62rem;color:var(--tm)" id="invAlertCount">2 alerts</span></div>
+      <div id="invList"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="panel">
+        <div class="ph"><span class="pt">Today's Usage</span></div>
+        <div style="padding:1rem 1.1rem;font-size:.72rem;color:var(--ts);line-height:1.8">11 services completed.<br>Top consumed: IPA Wipes (33), Cuticle Oil (22ml), Slip Solution (55ml).</div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="pt">Low Stock</span></div>
+        <div id="invAlertDetail"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PERFORMANCE VIEW -->
+<div class="view" id="view-performance">
+  <h1 class="page-title">Student <em>Performance</em></h1>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem" id="perfCards"></div>
+  <div class="panel">
+    <div class="ph"><span class="pt">Leaderboard</span><span style="font-size:.62rem;color:var(--tm)">Services · Rating · Commission</span></div>
+    <div class="perf-row hdr"><span>Student</span><span style="text-align:center">Services</span><span style="text-align:center">Rating</span><span style="text-align:center">Commission</span><span style="text-align:center">Score</span></div>
+    <div id="leaderboard"></div>
+  </div>
+</div>
+
+<!-- REVENUE VIEW -->
+<div class="view" id="view-revenue">
+  <h1 class="page-title">Revenue & <em>Earnings</em></h1>
+  <div class="stat-strip" style="margin-bottom:1.25rem">
+    <div class="sc"><div class="sc-lbl">Revenue Today</div><div class="sc-num gold" id="revToday">$0</div></div>
+    <div class="sc"><div class="sc-lbl">Services</div><div class="sc-num" id="revSvcs">0</div></div>
+    <div class="sc"><div class="sc-lbl">Avg. Ticket</div><div class="sc-num" id="revAvg">$0</div></div>
+    <div class="sc"><div class="sc-lbl">Commissions</div><div class="sc-num gold" id="revComm">$0</div></div>
+    <div class="sc"><div class="sc-lbl">Clinic Net</div><div class="sc-num ok" id="revNet">$0</div></div>
+  </div>
+  <div class="two-col">
+    <div class="panel">
+      <div class="ph"><span class="pt">Today's Transactions</span></div>
+      <div id="txList"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span class="pt">Earnings by Student</span></div>
+      <div id="earningsList"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- MODALS -->
+<div class="modal-ov" id="assignModal" onclick="if(event.target===this)closeModal('assignModal')">
+  <div class="modal">
+    <div class="modal-h"><div class="modal-title">Assign Next Guest</div><button class="modal-cls" onclick="closeModal('assignModal')">✕</button></div>
+    <div class="modal-b">
+      <div id="assignDetails" style="background:var(--bg3);border:1px solid var(--b);padding:.85rem 1rem;font-size:.76rem;color:var(--ts);line-height:1.7"></div>
+      <div class="mf"><label>Recommended Student (ranked by algorithm)</label><select id="assignStudent"></select></div>
+      <div class="mf"><label>Override Note (optional)</label><input type="text" id="assignNote" placeholder="Leave blank to use algorithm recommendation"></div>
+    </div>
+    <div class="modal-foot"><button class="m-btn" onclick="closeModal('assignModal')">Cancel</button><button class="m-btn ok" onclick="confirmAssign()">Assign →</button></div>
+  </div>
+</div>
+
+<div class="modal-ov" id="addGuestModal" onclick="if(event.target===this)closeModal('addGuestModal')">
+  <div class="modal">
+    <div class="modal-h"><div class="modal-title">Add Guest to Queue</div><button class="modal-cls" onclick="closeModal('addGuestModal')">✕</button></div>
+    <div class="modal-b">
+      <div class="mf"><label>Guest Name</label><input type="text" id="ag-name" placeholder="First name"></div>
+      <div class="mf"><label>Service</label><select id="ag-svc"></select></div>
+      <div class="mf"><label>Technician Request (optional)</label><select id="ag-tech"><option value="">No preference — system assigns</option></select></div>
+      <div class="mf"><label>Request Type</label><select id="ag-reqtype"><option value="soft">Soft Request (flexible)</option><option value="hard">Hard Request (reserved)</option></select></div>
+    </div>
+    <div class="modal-foot"><button class="m-btn" onclick="closeModal('addGuestModal')">Cancel</button><button class="m-btn ok" onclick="addGuestToQueue()">Add to Queue →</button></div>
+  </div>
+</div>
+
+<div class="modal-ov" id="completeModal" onclick="if(event.target===this)closeModal('completeModal')">
+  <div class="modal">
+    <div class="modal-h"><div class="modal-title">Complete Service</div><button class="modal-cls" onclick="closeModal('completeModal')">✕</button></div>
+    <div class="modal-b">
+      <div id="completeDetails" style="background:var(--bg3);border:1px solid var(--b);padding:.85rem 1rem;font-size:.76rem;color:var(--ts);line-height:1.7"></div>
+      <div class="mf"><label>Guest Rating</label>
+        <div style="display:flex;gap:.5rem;margin-top:.35rem" id="ratingStars">
+          <button class="m-btn" onclick="setRating(1,this)">★1</button>
+          <button class="m-btn" onclick="setRating(2,this)">★2</button>
+          <button class="m-btn" onclick="setRating(3,this)">★3</button>
+          <button class="m-btn ok" onclick="setRating(4,this)">★4</button>
+          <button class="m-btn" onclick="setRating(5,this)">★5</button>
+        </div>
+      </div>
+      <div class="mf"><label>Notes</label><textarea id="completeNotes" placeholder="Observations for student record…" style="min-height:60px;resize:vertical"></textarea></div>
+    </div>
+    <div class="modal-foot"><button class="m-btn" onclick="closeModal('completeModal')">Cancel</button><button class="m-btn ok" onclick="confirmComplete()">Complete & Earn →</button></div>
+  </div>
+</div>
+
+<div class="toast-c" id="toastC"></div>
+
+<script>
+/* DATA */
+const STUDENTS=[
+  {id:'STU-001',name:'Maya Okonkwo',   first:'Maya',   photo:'M',skills:[1,2,3],wallet:342.50,stats:{servicesToday:2,ratingAvg:4.8,ratingCount:44,helpToday:0,lastEnd:null,skipped:false,commTotal:628.40},perf:{theory:88,technique:92,clinic:94,overall:92}},
+  {id:'STU-002',name:'Jordyn Rivera',  first:'Jordyn', photo:'J',skills:[1,2],  wallet:215.00,stats:{servicesToday:3,ratingAvg:4.6,ratingCount:35,helpToday:1,lastEnd:Date.now()-25*60000,skipped:false,commTotal:498.20},perf:{theory:82,technique:85,clinic:88,overall:85}},
+  {id:'STU-003',name:'Tara Mensah',    first:'Tara',   photo:'T',skills:[1,2,3],wallet:389.75,stats:{servicesToday:2,ratingAvg:4.9,ratingCount:50,helpToday:0,lastEnd:Date.now()-45*60000,skipped:false,commTotal:714.80},perf:{theory:94,technique:96,clinic:97,overall:96}},
+  {id:'STU-004',name:'Camille Dubois', first:'Camille',photo:'C',skills:[1,2,3],wallet:128.25,stats:{servicesToday:1,ratingAvg:4.7,ratingCount:20,helpToday:0,lastEnd:Date.now()-70*60000,skipped:true,commTotal:287.50},perf:{theory:78,technique:82,clinic:85,overall:82}},
+  {id:'STU-005',name:'Aaliyah Torres', first:'Aaliyah',photo:'A',skills:[1,2],  wallet:176.50,stats:{servicesToday:2,ratingAvg:4.5,ratingCount:28,helpToday:1,lastEnd:Date.now()-15*60000,skipped:false,commTotal:392.00},perf:{theory:80,technique:84,clinic:82,overall:82}},
+];
+const SERVICES=[
+  {id:'s1',name:'Classic Manicure',price:35,dur:45,comm:.4,skill:1},
+  {id:'s2',name:'Gel Manicure',price:55,dur:60,comm:.4,skill:2},
+  {id:'s3',name:'Gel-X Extensions',price:85,dur:90,comm:.4,skill:3},
+  {id:'s4',name:'Classic Pedicure',price:45,dur:50,comm:.4,skill:1},
+  {id:'s5',name:'Spa Pedicure',price:65,dur:70,comm:.4,skill:2},
+  {id:'s6',name:'Nail Art — Simple',price:25,dur:30,comm:.4,skill:2},
+  {id:'s7',name:'Nail Art — Complex',price:55,dur:60,comm:.4,skill:3},
+];
+let QUEUE=[
+  {id:'Q001',guest:'Serena Adeyemi', svcId:'s2',reqStu:null,reqType:null,arrivedAt:Date.now()-22*60000,source:'walkin'},
+  {id:'Q002',guest:'Priya Nair',     svcId:'s5',reqStu:'STU-003',reqType:'soft',arrivedAt:Date.now()-18*60000,source:'walkin'},
+  {id:'Q003',guest:'Rachel Kim',     svcId:'s3',reqStu:null,reqType:null,arrivedAt:Date.now()-10*60000,source:'booking'},
+  {id:'Q004',guest:'Destiny Morgan', svcId:'s1',reqStu:'STU-001',reqType:'soft',arrivedAt:Date.now()-5*60000,source:'walkin'},
+];
+let ACTIVE=[
+  {id:'SVC-001',guest:'Camille B.',stuId:'STU-001',svcId:'s2',startedAt:Date.now()-28*60000,status:'active',helpReq:false,checks:{prep:true,consult:true,service:false,cleanup:false}},
+  {id:'SVC-002',guest:'Jasmine T.',stuId:'STU-003',svcId:'s4',startedAt:Date.now()-18*60000,status:'active',helpReq:false,checks:{prep:true,consult:true,service:false,cleanup:false}},
+  {id:'SVC-003',guest:'Naomi W.',  stuId:'STU-002',svcId:'s1',startedAt:Date.now()-35*60000,status:'active',helpReq:true, checks:{prep:true,consult:true,service:true,cleanup:false}},
+];
+let COMPLETED=[];
+let HELP_ALERTS=[{stuId:'STU-002',msg:'Gel lamp not curing — needs instructor',time:Date.now()-4*60000,resolved:false}];
+const INV={'Gel Top':{qty:3,unit:'btl',min:2,max:12},'Gel Base':{qty:4,unit:'btl',min:2,max:12},'IPA Wipes':{qty:85,unit:'wipe',min:30,max:200},'Slip Solution':{qty:280,unit:'ml',min:50,max:500},'Nail Polish':{qty:45,unit:'btl',min:10,max:60},'Cuticle Oil':{qty:120,unit:'ml',min:30,max:300},'Gel Color':{qty:32,unit:'btl',min:8,max:40},'Paraffin Wax':{qty:1200,unit:'g',min:300,max:3000},'Gel-X Tips':{qty:14,unit:'set',min:5,max:30},'Base Coat':{qty:8,unit:'btl',min:3,max:15}};
+let selRating=4, completingSvcId=null;
+
+/* TURN ALGORITHM */
+function scoreStu(stu,q){
+  const now=Date.now();let s=0;
+  const mw=stu.stats.lastEnd?(now-stu.stats.lastEnd)/60000:999;
+  s-=Math.min(mw,120)*0.40;
+  s+=stu.stats.servicesToday*2.5;
+  s+=stu.stats.helpToday*1.8;
+  s-=(stu.perf.overall/100)*1.2;
+  if(stu.stats.skipped)s-=3.0;
+  if(q&&q.reqStu===stu.id){if(q.reqType==='soft')s-=2.0;if(q.reqType==='hard')s-=5.0;}
+  if(q){const sv=SERVICES.find(x=>x.id===q.svcId);if(sv&&!stu.skills.includes(sv.skill))s+=999;}
+  return Math.round(s*10)/10;
+}
+function getAvail(){return STUDENTS.filter(s=>!ACTIVE.find(a=>a.stuId===s.id&&a.status==='active'));}
+function rankFor(q){return getAvail().map(s=>({stu:s,score:scoreStu(s,q)})).filter(x=>x.score<500).sort((a,b)=>a.score-b.score);}
+
+/* NAV */
+function toggleNav(){document.getElementById('sidenav').classList.toggle('open');document.getElementById('navOv').classList.toggle('show');}
+function closeNav(){document.getElementById('sidenav').classList.remove('open');document.getElementById('navOv').classList.remove('show');}
+function showView(name,el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+  const lbl={floor:'Clinic Floor',queue:'Guest Queue',turn:'Turn Engine',students:'Student Roster',inventory:'Inventory',performance:'Performance',revenue:'Revenue'};
+  document.getElementById('bcCur').textContent=lbl[name]||name;
+  closeNav();
+  if(name==='turn')renderTurnOrder();
+  if(name==='performance')renderPerformance();
+  if(name==='inventory')renderInventory();
+  if(name==='revenue')renderRevenue();
+  if(name==='students')renderStudentsTable();
+}
+
+/* FLOOR */
+function renderFloor(){
+  const unresolved=HELP_ALERTS.filter(h=>!h.resolved);
+  const hb=document.getElementById('helpBadge');
+  hb.textContent=unresolved.length;hb.style.display=unresolved.length?'inline':'none';
+  document.getElementById('sHelp').textContent=unresolved.length;
+  document.getElementById('sActive').textContent=ACTIVE.length;
+  document.getElementById('activeCount').textContent=ACTIVE.length+' in progress';
+  document.getElementById('activeLabel').textContent=ACTIVE.length+' active services';
+  document.getElementById('helpAlertsWrap').innerHTML=unresolved.map(h=>{
+    const stu=STUDENTS.find(s=>s.id===h.stuId);
+    return`<div class="alert-banner"><div class="al-icon">⚠</div><div class="al-text"><strong>${stu?stu.name:'Student'}</strong> — ${h.msg} · ${Math.round((Date.now()-h.time)/60000)}m ago</div><button class="al-btn" onclick="resolveHelp('${h.stuId}')">Resolve ✓</button></div>`;
+  }).join('');
+  document.getElementById('activeList').innerHTML=ACTIVE.length
+    ? ACTIVE.map(svc=>renderSvcCard(svc)).join('')
+    : '<div style="padding:2rem;text-align:center;font-size:.76rem;color:var(--tm)">No active services. Assign from queue.</div>';
+  renderSideRoster();renderInvMini();
+}
+function renderSvcCard(svc){
+  const stu=STUDENTS.find(s=>s.id===svc.stuId);const sv=SERVICES.find(s=>s.id===svc.svcId);
+  if(!stu||!sv)return'';
+  const el=Date.now()-svc.startedAt;const tot=sv.dur*60000;const pct=Math.min(100,(el/tot)*100);const late=el>tot;
+  const rem=Math.round((tot-el)/60000);const timerStr=late?`+${Math.round((el-tot)/60000)}m over`:`${Math.abs(rem)}m rem.`;
+  const checks=['prep','consult','service','cleanup'];const cLabels={prep:'Prep',consult:'Consult',service:'Service',cleanup:'Cleanup'};
+  return`<div class="svc-row ${svc.helpReq?'help':''}">
+    <div class="svc-hd">
+      <div class="svc-av">${stu.photo}</div>
+      <div class="svc-nm"><div class="svc-stu">${stu.name}</div><div class="svc-guest">Guest: ${svc.guest}</div><div class="svc-svc">${sv.name}</div></div>
+      <div class="svc-tw"><div class="svc-timer ${late?'late':''}" id="stimer-${svc.id}">—</div><div class="svc-eta">${late?'OVERDUE':'ETA '+new Date(svc.startedAt+tot).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</div></div>
+    </div>
+    <div class="svc-prog"><div class="svc-pf" style="width:${pct}%;background:${late?'var(--err)':'var(--gold)'}"></div></div>
+    <div class="chks">${checks.map(k=>`<div class="chk ${svc.checks[k]?'done':''}">${cLabels[k]}</div>`).join('')}</div>
+    <div class="svc-acts">
+      ${svc.helpReq?`<button class="svc-btn help">⚠ Help Needed</button>`:''}
+      <button class="svc-btn" onclick="advanceCheck('${svc.id}')">→ Advance Step</button>
+      <button class="svc-btn done" onclick="openCompleteModal('${svc.id}')">✓ Complete</button>
+    </div>
+  </div>`;
+}
+function advanceCheck(id){const svc=ACTIVE.find(s=>s.id===id);if(!svc)return;const keys=['prep','consult','service','cleanup'];const next=keys.find(k=>!svc.checks[k]);if(next){svc.checks[next]=true;renderFloor();showToast(next+' step completed.','success');}}
+function renderSideRoster(){
+  document.getElementById('sideRoster').innerHTML=STUDENTS.map(s=>{
+    const a=ACTIVE.find(x=>x.stuId===s.id&&x.status==='active');
+    const c=a?'var(--ok)':'var(--tm)';
+    return`<div class="stu-row"><div class="stu-av">${s.photo}</div><div><div class="stu-name">${s.name}</div><div class="stu-sub">${a?'Serving '+a.guest:s.stats.servicesToday+' today'}</div></div><div class="stu-dot" style="background:${c}"></div></div>`;
+  }).join('');
+}
+function renderInvMini(){
+  const low=Object.entries(INV).filter(([,v])=>v.qty<=v.min);
+  const ib=document.getElementById('invBadge');ib.textContent=low.length;ib.style.display=low.length?'inline':'none';
+  document.getElementById('invAlertsMini').innerHTML=low.length
+    ? low.slice(0,4).map(([n,v])=>`<div class="inv-alert"><div class="inv-al-icon">!</div><div class="inv-al-text">${n} — ${v.qty} ${v.unit} left</div></div>`).join('')
+    : '<div style="padding:.85rem 1.1rem;font-size:.72rem;color:var(--ok)">✓ All stock normal</div>';
+}
+function resolveHelp(stuId){HELP_ALERTS.filter(h=>h.stuId===stuId).forEach(h=>h.resolved=true);const stu=STUDENTS.find(s=>s.id===stuId);if(stu){stu.stats.helpToday++;const svc=ACTIVE.find(a=>a.stuId===stuId);if(svc)svc.helpReq=false;}renderFloor();showToast('Help alert resolved.','success');}
+
+/* QUEUE */
+function renderQueue(){
+  const now=Date.now();const waiting=QUEUE;
+  document.getElementById('sQueue').textContent=waiting.length;
+  document.getElementById('queueBadge').textContent=waiting.length;
+  document.getElementById('queueBody').innerHTML=waiting.map((q,i)=>{
+    const sv=SERVICES.find(s=>s.id===q.svcId);const wait=Math.round((now-q.arrivedAt)/60000);
+    const wc=wait<15?'wb-ok':wait<30?'wb-warn':'wb-late';
+    const rs=q.reqStu?STUDENTS.find(s=>s.id===q.reqStu):null;
+    return`<tr>
+      <td class="q-pos">${i+1}</td>
+      <td class="pri">${q.guest}</td>
+      <td>${sv?sv.name:'—'}</td>
+      <td>${rs?`<span class="req-badge rb-${q.reqType}">${rs.first} (${q.reqType})</span>`:'<span style="color:var(--tm);font-size:.62rem">Any</span>'}</td>
+      <td><span class="wait-badge ${wc}">${wait}m</span></td>
+      <td><span style="font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--tm)">${q.source}</span></td>
+      <td><div style="display:flex;gap:.35rem;flex-wrap:wrap">
+        <button class="q-btn pri" onclick="openAssignForGuest('${q.id}')">Assign →</button>
+        <button class="q-btn" onclick="showToast('SMS sent.','success')">✉ SMS</button>
+        <button class="q-btn danger" onclick="removeFromQueue('${q.id}')">✕</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function removeFromQueue(id){QUEUE=QUEUE.filter(q=>q.id!==id);renderQueue();renderFloor();showToast('Guest removed from queue.','warn');}
+
+/* TURN ORDER */
+function renderTurnOrder(){
+  const nextQ=QUEUE[0];const ranked=nextQ?rankFor(nextQ):[];
+  document.getElementById('turnOrderList').innerHTML=ranked.length
+    ? ranked.map((r,i)=>{
+        const factors=[];
+        if(r.stu.stats.skipped)factors.push({l:'Was Skipped',t:'pos'});
+        if(r.stu.stats.helpToday>0)factors.push({l:`${r.stu.stats.helpToday} help req.`,t:'neg'});
+        if(r.stu.stats.servicesToday>2)factors.push({l:`${r.stu.stats.servicesToday} svcs today`,t:'neg'});
+        if(r.stu.perf.overall>=90)factors.push({l:'High performer',t:'pos'});
+        if(nextQ&&nextQ.reqStu===r.stu.id)factors.push({l:'Requested',t:'pos'});
+        return`<div class="turn-card">
+          <div class="turn-rank">${i+1}</div>
+          <div class="turn-body">
+            <div class="turn-name">${r.stu.name}</div>
+            <div class="turn-score">Score: ${r.score} · ★${r.stu.stats.ratingAvg.toFixed(1)} · ${r.stu.stats.servicesToday} today</div>
+            <div class="turn-factors">${factors.map(f=>`<span class="tf ${f.t}">${f.l}</span>`).join('')}</div>
+          </div>
+          ${i===0?`<button class="turn-assign-btn" onclick="openAssignModal()">Assign →</button>`:''}
+        </div>`;
+      }).join('')
+    : '<div style="font-size:.76rem;color:var(--tm);text-align:center;padding:1.5rem">No available students or empty queue.</div>';
+  const og=document.getElementById('ovGuest');const os=document.getElementById('ovStudent');
+  if(og){og.innerHTML='<option value="">— Select guest —</option>'+QUEUE.map(q=>`<option value="${q.id}">${q.guest}</option>`).join('');}
+  if(os){os.innerHTML='<option value="">— Select student —</option>'+getAvail().map(s=>`<option value="${s.id}">${s.name}</option>`).join('');}
+}
+function applyOverride(){
+  const g=document.getElementById('ovGuest').value;const s=document.getElementById('ovStudent').value;
+  if(!g||!s){showToast('Select a guest and student.','warn');return;}
+  const stu=STUDENTS.find(x=>x.id===s);const q=QUEUE.find(x=>x.id===g);const sv=SERVICES.find(x=>x.id===q?.svcId);
+  const nSvc={id:'SVC-OVR'+Date.now().toString(36).slice(-3).toUpperCase(),guest:q.guest,stuId:s,svcId:q.svcId,startedAt:Date.now(),estimatedEnd:Date.now()+(sv?.dur||45)*60000,status:'active',helpReq:false,checks:{prep:false,consult:false,service:false,cleanup:false}};
+  ACTIVE.push(nSvc);QUEUE=QUEUE.filter(x=>x.id!==g);renderFloor();renderQueue();showToast(`Override — ${stu?.name} → ${q.guest}`,'success');
+}
+
+/* INVENTORY */
+function renderInventory(){
+  const entries=Object.entries(INV);const low=entries.filter(([,v])=>v.qty<=v.min);
+  document.getElementById('invAlertCount').textContent=low.length+' alerts';
+  document.getElementById('invList').innerHTML=entries.map(([n,v])=>{
+    const pct=Math.min(100,(v.qty/v.max)*100);const c=v.qty<=v.min?'var(--err)':v.qty<v.max*.3?'var(--amber)':'var(--ok)';
+    return`<div class="inv-row"><div class="inv-name">${n}</div><div class="inv-qty">${v.qty} ${v.unit}</div><div class="inv-bar"><div class="inv-fill" style="width:${pct}%;background:${c}"></div></div></div>`;
+  }).join('');
+  document.getElementById('invAlertDetail').innerHTML=low.map(([n,v])=>`<div class="inv-alert"><div class="inv-al-icon">!</div><div class="inv-al-text">${n} low — ${v.qty}/${v.min} ${v.unit}</div></div>`).join('')||'<div style="padding:.85rem 1.1rem;font-size:.72rem;color:var(--ok)">No alerts</div>';
+}
+
+/* PERFORMANCE */
+function renderPerformance(){
+  document.getElementById('perfCards').innerHTML=STUDENTS.map(s=>`
+    <div class="panel">
+      <div class="ph" style="cursor:default"><span style="display:flex;align-items:center;gap:.65rem"><span style="width:26px;height:26px;border-radius:50%;background:var(--bg5);border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:.85rem;color:var(--gold)">${s.photo}</span><span style="font-size:.76rem;color:var(--tp)">${s.name}</span></span><span style="font-family:var(--fd);font-size:1.1rem;color:var(--gold)">★${s.stats.ratingAvg.toFixed(1)}</span></div>
+      <div style="padding:1rem 1.1rem">
+        ${['theory','technique','clinic'].map(k=>`<div style="margin-bottom:.65rem"><div style="display:flex;justify-content:space-between;font-size:.62rem;color:var(--ts);margin-bottom:.3rem"><span>${k.charAt(0).toUpperCase()+k.slice(1)}</span><span>${s.perf[k]}%</span></div><div style="height:5px;background:var(--b);border-radius:3px;overflow:hidden"><div style="height:100%;width:${s.perf[k]}%;background:var(--gold);border-radius:3px"></div></div></div>`).join('')}
+        <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--tm);margin-top:.65rem;padding-top:.65rem;border-top:1px solid var(--b)"><span>${s.stats.servicesToday} today</span><span>$${s.wallet.toFixed(2)} wallet</span></div>
+      </div>
+    </div>`).join('');
+  document.getElementById('leaderboard').innerHTML=[...STUDENTS].sort((a,b)=>b.perf.overall-a.perf.overall).map((s,i)=>`
+    <div class="perf-row">
+      <span style="display:flex;align-items:center;gap:.55rem"><span style="font-family:var(--fd);font-size:1rem;color:var(--gold);width:18px">${i+1}</span>${s.name}</span>
+      <span style="text-align:center;color:var(--tp)">${s.stats.servicesToday}</span>
+      <span style="text-align:center;color:var(--gold)">★${s.stats.ratingAvg.toFixed(1)}</span>
+      <span style="text-align:center;font-family:var(--fm);font-size:.68rem">$${s.stats.commTotal.toFixed(0)}</span>
+      <span style="text-align:center"><div style="font-size:.76rem;color:var(--tp)">${s.perf.overall}</div><div class="pbar-mini"><div class="pbar-fill" style="width:${s.perf.overall}%"></div></div></span>
+    </div>`).join('');
+}
+function renderStudentsTable(){
+  document.getElementById('studentsTable').innerHTML=STUDENTS.map(s=>{
+    const a=ACTIVE.find(x=>x.stuId===s.id);const c=a?'var(--ok)':'var(--tm)';
+    return`<div class="perf-row"><span style="display:flex;align-items:center;gap:.65rem"><span style="width:22px;height:22px;border-radius:50%;background:var(--bg5);border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:.75rem;color:var(--gold)">${s.photo}</span>${s.name}</span><span style="text-align:center;color:var(--tp)">${s.stats.servicesToday}</span><span style="text-align:center;color:var(--gold)">★${s.stats.ratingAvg.toFixed(1)}</span><span style="text-align:center;font-family:var(--fm);font-size:.68rem;color:var(--ok)">$${s.wallet.toFixed(2)}</span><span style="text-align:center;color:${c};font-size:.62rem;letter-spacing:.1em;text-transform:uppercase">${a?'Serving':'Available'}</span></div>`;
+  }).join('');
+}
+function renderRevenue(){
+  let total=0,cnt=0;[...ACTIVE,...COMPLETED].forEach(svc=>{const s=SERVICES.find(x=>x.id===svc.svcId);if(s){total+=s.price;cnt++;}});
+  const avg=cnt?total/cnt:0;const comm=total*0.4;
+  document.getElementById('revToday').textContent='$'+total.toFixed(2);
+  document.getElementById('revSvcs').textContent=cnt;
+  document.getElementById('revAvg').textContent='$'+avg.toFixed(2);
+  document.getElementById('revComm').textContent='$'+comm.toFixed(2);
+  document.getElementById('revNet').textContent='$'+(total-comm).toFixed(2);
+  document.getElementById('sRev').textContent='$'+total.toFixed(0);
+  document.getElementById('txList').innerHTML=[...ACTIVE,...COMPLETED].map(svc=>{
+    const stu=STUDENTS.find(s=>s.id===svc.stuId);const sv=SERVICES.find(s=>s.id===svc.svcId);
+    return`<div style="display:flex;align-items:center;gap:.75rem;padding:.65rem .9rem;border-bottom:1px solid var(--b);font-size:.76rem"><span style="font-family:var(--fm);font-size:.62rem;color:var(--tm)">${new Date(svc.startedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span><span style="flex:1;color:var(--tp)">${svc.guest}</span><span style="color:var(--ts)">${sv?sv.name:'—'}</span><span style="font-family:var(--fd);font-size:.95rem;color:var(--gold)">${sv?'$'+sv.price:''}</span></div>`;
+  }).join('')||'<div style="padding:1.5rem;text-align:center;font-size:.76rem;color:var(--tm)">No transactions yet.</div>';
+  document.getElementById('earningsList').innerHTML=STUDENTS.map(s=>`<div style="display:flex;align-items:center;gap:.75rem;padding:.65rem 1.1rem;border-bottom:1px solid var(--b)"><div style="width:24px;height:24px;border-radius:50%;background:var(--bg5);border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:.75rem;color:var(--gold);flex-shrink:0">${s.photo}</div><div style="flex:1"><div style="font-size:.76rem;color:var(--tp)">${s.name}</div><div style="font-size:.62rem;color:var(--tm)">${s.stats.servicesToday} svcs today</div></div><div style="text-align:right"><div style="font-family:var(--fd);font-size:.95rem;color:var(--ok)">$${s.wallet.toFixed(2)}</div><div style="font-size:.58rem;color:var(--tm)">Wallet</div></div></div>`).join('');
+}
+
+/* MODALS */
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openAssignModal(){
+  const nQ=QUEUE[0];if(!nQ){showToast('Queue is empty.','warn');return;}
+  const ranked=rankFor(nQ);const sv=SERVICES.find(s=>s.id===nQ.svcId);
+  document.getElementById('assignDetails').innerHTML=`<strong style="color:var(--tp)">${nQ.guest}</strong> — ${sv?sv.name:'—'} · Waited ${Math.round((Date.now()-nQ.arrivedAt)/60000)}m${nQ.reqStu?' · Requested: '+STUDENTS.find(s=>s.id===nQ.reqStu)?.name+' ('+nQ.reqType+')':''}`;
+  document.getElementById('assignStudent').innerHTML=ranked.map((r,i)=>`<option value="${r.stu.id}">${i===0?'★ ':''} ${r.stu.name} (score: ${r.score})</option>`).join('');
+  document.getElementById('assignNote').value='';
+  openModal('assignModal');
+}
+function openAssignForGuest(qId){QUEUE.sort((a,b)=>a.id===qId?-1:1);openAssignModal();}
+function confirmAssign(){
+  const nQ=QUEUE[0];if(!nQ){closeModal('assignModal');return;}
+  const stuId=document.getElementById('assignStudent').value;const stu=STUDENTS.find(s=>s.id===stuId);const sv=SERVICES.find(s=>s.id===nQ.svcId);
+  if(!stu||!sv){closeModal('assignModal');return;}
+  const nS={id:'SVC-'+Date.now().toString(36).toUpperCase().slice(-4),guest:nQ.guest,stuId,svcId:nQ.svcId,startedAt:Date.now(),estimatedEnd:Date.now()+sv.dur*60000,status:'active',helpReq:false,checks:{prep:false,consult:false,service:false,cleanup:false}};
+  ACTIVE.push(nS);QUEUE=QUEUE.filter(q=>q.id!==nQ.id);closeModal('assignModal');renderFloor();renderQueue();showToast(`${stu.name} assigned — ${nQ.guest} · ${sv.name}`,'success');
+}
+function openAddGuestModal(){
+  document.getElementById('ag-svc').innerHTML=SERVICES.map(s=>`<option value="${s.id}">${s.name} — $${s.price}</option>`).join('');
+  document.getElementById('ag-tech').innerHTML='<option value="">No preference</option>'+STUDENTS.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  document.getElementById('ag-name').value='';openModal('addGuestModal');
+}
+function addGuestToQueue(){
+  const n=document.getElementById('ag-name').value.trim();if(!n){showToast('Enter a guest name.','warn');return;}
+  const svcId=document.getElementById('ag-svc').value;const tId=document.getElementById('ag-tech').value||null;const rT=document.getElementById('ag-reqtype').value;
+  QUEUE.push({id:'Q'+Date.now(),guest:n,svcId,reqStu:tId,reqType:tId?rT:null,arrivedAt:Date.now(),source:'walkin'});
+  closeModal('addGuestModal');renderQueue();renderFloor();showToast(`${n} added to queue.`,'success');
+}
+function openCompleteModal(id){
+  completingSvcId=id;const svc=ACTIVE.find(s=>s.id===id);const stu=STUDENTS.find(s=>s.id===svc.stuId);const sv=SERVICES.find(s=>s.id===svc.svcId);
+  const dur=Math.round((Date.now()-svc.startedAt)/60000);const comm=(sv.price*sv.comm).toFixed(2);
+  document.getElementById('completeDetails').innerHTML=`<strong style="color:var(--tp)">${stu.name}</strong> completed <strong style="color:var(--tp)">${sv.name}</strong> for ${svc.guest}<br>Duration: ${dur} min · Commission: $${comm}`;
+  selRating=4;document.querySelectorAll('#ratingStars button').forEach((b,i)=>{b.classList.toggle('ok',i===3);});
+  document.getElementById('completeNotes').value='';openModal('completeModal');
+}
+function setRating(n,btn){selRating=n;document.querySelectorAll('#ratingStars button').forEach((b,i)=>{b.classList.toggle('ok',i<n);});}
+function confirmComplete(){
+  const svc=ACTIVE.find(s=>s.id===completingSvcId);if(!svc){closeModal('completeModal');return;}
+  const stu=STUDENTS.find(s=>s.id===svc.stuId);const sv=SERVICES.find(s=>s.id===svc.svcId);if(!stu||!sv)return;
+  const comm=sv.price*sv.comm;let bonus=0;if(selRating>=5)bonus+=2;if(selRating>=4)bonus+=1;
+  stu.wallet+=comm+bonus;stu.stats.servicesToday++;stu.stats.lastEnd=Date.now();
+  const prev=stu.stats.ratingAvg*stu.stats.ratingCount;stu.stats.ratingCount++;stu.stats.ratingAvg=(prev+selRating)/stu.stats.ratingCount;
+  svc.status='complete';COMPLETED.push({...svc});ACTIVE=ACTIVE.filter(s=>s.id!==completingSvcId);
+  closeModal('completeModal');renderFloor();renderQueue();renderRevenue();
+  showToast(`Complete — ${stu.name} earned $${(comm+bonus).toFixed(2)}`,'success');
+  if(bonus>0)setTimeout(()=>showToast(`Bonus $${bonus.toFixed(2)} for ★${selRating} rating!`,'success'),700);
+}
+
+/* TIMERS */
+setInterval(()=>{ACTIVE.forEach(svc=>{const el=document.getElementById('stimer-'+svc.id);if(!el)return;const sv=SERVICES.find(x=>x.id===svc.svcId);const tot=sv?sv.dur*60000:3600000;const diff=tot-(Date.now()-svc.startedAt);const sign=diff<0?'-':'';const abs=Math.abs(diff);const m=Math.floor(abs/60000);const s=Math.floor((abs%60000)/1000);el.textContent=`${sign}${m}:${String(s).padStart(2,'0')}`;el.className='svc-timer '+(diff<0?'late':'');});},1000);
+
+/* CLOCK */
+(()=>{const u=()=>{document.getElementById('liveTime').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};u();setInterval(u,1000);})();
+
+/* INIT */
+document.addEventListener('DOMContentLoaded',()=>{renderFloor();renderQueue();renderRevenue();});
+function showToast(msg,type='success'){const tc=document.getElementById('toastC');const t=document.createElement('div');t.className=`toast ${type}`;t.innerHTML=`<span style="flex-shrink:0">${{success:'✓',warn:'◈',error:'✕'}[type]||'·'}</span>${msg}`;tc.appendChild(t);setTimeout(()=>{t.classList.add('removing');setTimeout(()=>t.remove(),250);},3200);}
+</script>
+</body>
+</html>

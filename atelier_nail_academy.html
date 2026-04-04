@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATELIER ONYX — Nail Arts Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7F3EE;
+    --warm-white: #FDFAF7;
+    --sand: #E8DDD2;
+    --taupe: #C4B5A5;
+    --mocha: #8B7163;
+    --espresso: #3D2B1F;
+    --onyx: #1A1410;
+    --gold: #C9A96E;
+    --gold-light: #E8D5B0;
+    --accent-rose: #D4A5A0;
+    --text-body: #4A3728;
+    --text-light: #8B7163;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--cream);
+    color: var(--espresso);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ─── TYPOGRAPHY ─────────────────────────────────── */
+  .display { font-family: 'Cormorant Garamond', serif; }
+  h1, h2, h3 { font-family: 'Cormorant Garamond', serif; font-weight: 400; line-height: 1.05; }
+  h1 { font-size: clamp(3rem, 7vw, 7rem); letter-spacing: -0.02em; }
+  h2 { font-size: clamp(2.2rem, 4.5vw, 4.5rem); letter-spacing: -0.01em; }
+  h3 { font-size: clamp(1.4rem, 2.5vw, 2.2rem); }
+  p { line-height: 1.75; font-size: clamp(0.9rem, 1.1vw, 1.05rem); color: var(--text-body); }
+  .overline { font-family: 'Jost', sans-serif; font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; font-weight: 400; color: var(--mocha); }
+  .italic { font-style: italic; }
+
+  /* ─── LAYOUT UTILS ────────────────────────────────── */
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 clamp(1.5rem, 5vw, 5rem); }
+  .section { padding: clamp(5rem, 10vw, 10rem) 0; }
+  .section-sm { padding: clamp(3rem, 6vw, 6rem) 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 4vw, 5rem); align-items: center; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.5rem, 2.5vw, 2.5rem); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+  .flex-center { display: flex; align-items: center; justify-content: center; }
+  .text-center { text-align: center; }
+  .gap-sm { gap: 0.75rem; }
+  .gap-md { gap: 1.5rem; }
+  .stack { display: flex; flex-direction: column; }
+  .stack-sm { gap: 0.75rem; }
+  .stack-md { gap: 1.5rem; }
+  .stack-lg { gap: 2.5rem; }
+
+  /* ─── BUTTONS ─────────────────────────────────────── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.75rem;
+    font-family: 'Jost', sans-serif; font-size: 0.7rem;
+    letter-spacing: 0.25em; text-transform: uppercase; font-weight: 400;
+    text-decoration: none; cursor: pointer; border: none;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    padding: 1rem 2.5rem;
+  }
+  .btn-primary {
+    background: var(--onyx); color: var(--cream);
+  }
+  .btn-primary:hover { background: var(--espresso); transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent; color: var(--onyx);
+    border: 1px solid var(--espresso);
+  }
+  .btn-outline:hover { background: var(--onyx); color: var(--cream); }
+  .btn-gold {
+    background: var(--gold); color: var(--onyx);
+  }
+  .btn-gold:hover { background: var(--espresso); color: var(--cream); transform: translateY(-2px); }
+  .btn-ghost {
+    background: transparent; color: var(--cream);
+    border: 1px solid rgba(255,255,255,0.4); padding: 0.9rem 2rem;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.7); }
+  .btn-arrow::after { content: '→'; font-size: 1rem; font-style: normal; transition: transform 0.3s; }
+  .btn-arrow:hover::after { transform: translateX(4px); }
+
+  /* ─── NAV ─────────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.5rem clamp(1.5rem, 5vw, 5rem);
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all 0.5s ease;
+  }
+  nav.scrolled {
+    background: rgba(247, 243, 238, 0.95);
+    backdrop-filter: blur(20px);
+    padding-top: 1rem; padding-bottom: 1rem;
+    box-shadow: 0 1px 0 var(--sand);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.3rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--cream); text-decoration: none;
+    transition: color 0.5s;
+  }
+  nav.scrolled .nav-logo { color: var(--onyx); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(255,255,255,0.8); text-decoration: none;
+    transition: color 0.3s; font-weight: 400;
+  }
+  nav.scrolled .nav-links a { color: var(--mocha); }
+  .nav-links a:hover { color: var(--cream); }
+  nav.scrolled .nav-links a:hover { color: var(--onyx); }
+  .nav-cta {
+    font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 0.7rem 1.5rem; border: 1px solid rgba(255,255,255,0.5);
+    color: var(--cream); text-decoration: none;
+    transition: all 0.3s; background: transparent;
+  }
+  nav.scrolled .nav-cta { border-color: var(--espresso); color: var(--onyx); }
+  .nav-cta:hover { background: var(--cream); color: var(--onyx); }
+  nav.scrolled .nav-cta:hover { background: var(--onyx); color: var(--cream); }
+  .nav-mobile-toggle { display: none; background: none; border: none; cursor: pointer; flex-direction: column; gap: 5px; }
+  .nav-mobile-toggle span { display: block; width: 22px; height: 1px; background: var(--cream); transition: all 0.3s; }
+  nav.scrolled .nav-mobile-toggle span { background: var(--onyx); }
+
+  /* ─── HERO ────────────────────────────────────────── */
+  #hero {
+    min-height: 100vh;
+    background: var(--onyx);
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding-bottom: clamp(4rem, 8vw, 8rem);
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 40%, rgba(201,169,110,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 80% at 20% 80%, rgba(212,165,160,0.08) 0%, transparent 50%),
+      linear-gradient(165deg, #2A1F18 0%, #1A1410 40%, #0F0C09 100%);
+  }
+  .hero-texture {
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+  .hero-line {
+    position: absolute; top: 0; bottom: 0;
+    width: 1px; background: linear-gradient(to bottom, transparent, rgba(201,169,110,0.3), transparent);
+  }
+  .hero-line-1 { left: 33%; }
+  .hero-line-2 { left: 66%; }
+  .hero-content { position: relative; z-index: 2; }
+  .hero-content .container { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: end; }
+  .hero-eyebrow {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: block; width: 40px; height: 1px; background: var(--gold);
+  }
+  .hero-eyebrow span { font-size: 0.6rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); }
+  h1.hero-title { color: var(--cream); line-height: 0.95; }
+  h1.hero-title .line-accent { color: var(--gold); font-style: italic; }
+  .hero-sub {
+    color: rgba(247,243,238,0.6); font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+    line-height: 1.7; max-width: 400px; margin-bottom: 2.5rem;
+  }
+  .hero-ctas { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .hero-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 2rem; }
+  .hero-stat-row { display: flex; gap: 3rem; }
+  .hero-stat { text-align: right; }
+  .hero-stat .num { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 3.5vw, 3.5rem); color: var(--cream); line-height: 1; }
+  .hero-stat .label { font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(247,243,238,0.4); margin-top: 0.3rem; }
+  .hero-scroll {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(247,243,238,0.3);
+  }
+  .hero-scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, rgba(201,169,110,0.6), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse { 0%,100%{opacity:0.4;transform:scaleY(1)} 50%{opacity:1;transform:scaleY(0.8)} }
+  .hero-image-frame {
+    position: absolute; right: 5%; top: 10%; bottom: 10%; width: 30%;
+    border: 1px solid rgba(201,169,110,0.2);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-image-inner {
+    width: calc(100% - 20px); height: calc(100% - 20px);
+    background: linear-gradient(135deg, rgba(201,169,110,0.05) 0%, rgba(212,165,160,0.08) 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-image-placeholder {
+    font-family: 'Cormorant Garamond', serif; font-size: 0.8rem;
+    letter-spacing: 0.2em; color: rgba(201,169,110,0.3);
+    text-transform: uppercase; font-style: italic; text-align: center; line-height: 2;
+  }
+
+  /* ─── MARQUEE ─────────────────────────────────────── */
+  .marquee-strip {
+    background: var(--onyx); overflow: hidden; padding: 1rem 0;
+    border-top: 1px solid rgba(201,169,110,0.2);
+    border-bottom: 1px solid rgba(201,169,110,0.2);
+  }
+  .marquee-track {
+    display: flex; gap: 0;
+    animation: marquee 25s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    display: inline-flex; align-items: center; gap: 1.5rem;
+    font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: rgba(247,243,238,0.35); padding-right: 3rem;
+  }
+  .marquee-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--gold); }
+  @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* ─── ABOUT ───────────────────────────────────────── */
+  #about { background: var(--warm-white); }
+  .about-intro { max-width: 700px; }
+  .about-intro h2 { margin-bottom: 1.5rem; }
+  .about-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(3rem, 6vw, 8rem); align-items: start; margin-top: 5rem; }
+  .about-image-col { position: relative; }
+  .about-image-box {
+    aspect-ratio: 3/4; background: var(--sand);
+    position: relative; overflow: hidden;
+  }
+  .about-image-fill {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--sand) 0%, var(--taupe) 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .placeholder-img-text {
+    font-family: 'Cormorant Garamond', serif; font-style: italic;
+    font-size: 0.85rem; color: var(--mocha); letter-spacing: 0.1em; opacity: 0.5;
+    text-align: center; line-height: 2;
+  }
+  .about-badge {
+    position: absolute; bottom: -1.5rem; right: -1.5rem;
+    width: 120px; height: 120px; border-radius: 50%;
+    background: var(--onyx); color: var(--cream);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; text-align: center;
+  }
+  .about-badge .big { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; line-height: 1; }
+  .about-badge .small { font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase; margin-top: 0.2rem; opacity: 0.7; }
+  .pillars { margin-top: 3rem; display: flex; flex-direction: column; gap: 1.5rem; }
+  .pillar { display: flex; gap: 1.5rem; align-items: flex-start; padding-bottom: 1.5rem; border-bottom: 1px solid var(--sand); }
+  .pillar:last-child { border-bottom: none; }
+  .pillar-num { font-family: 'Cormorant Garamond', serif; font-size: 3rem; color: var(--sand); line-height: 1; flex-shrink: 0; width: 50px; text-align: right; }
+  .pillar-content h4 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; margin-bottom: 0.4rem; }
+  .differentiators { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--sand); margin-top: 4rem; }
+  .diff-cell { background: var(--warm-white); padding: 2rem; }
+  .diff-cell.dark { background: var(--onyx); color: var(--cream); }
+  .diff-cell.dark p { color: rgba(247,243,238,0.6); }
+  .diff-label { font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--mocha); margin-bottom: 0.75rem; }
+  .diff-cell.dark .diff-label { color: var(--gold); }
+
+  /* ─── PROGRAMS ─────────────────────────────────────── */
+  #programs { background: var(--cream); }
+  .programs-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4rem; }
+  .program-cards { display: flex; flex-direction: column; gap: 0; }
+  .program-card {
+    display: grid; grid-template-columns: 80px 1fr auto;
+    gap: 2.5rem; align-items: center;
+    padding: 2.5rem 0; border-bottom: 1px solid var(--sand);
+    transition: all 0.4s ease; cursor: pointer;
+    position: relative; overflow: hidden;
+  }
+  .program-card::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 0; background: var(--onyx); transition: width 0.4s ease; z-index: 0;
+  }
+  .program-card:hover::before { width: 4px; }
+  .program-card > * { position: relative; z-index: 1; }
+  .program-num { font-family: 'Cormorant Garamond', serif; font-size: 3.5rem; color: var(--sand); font-weight: 300; line-height: 1; }
+  .program-info h3 { font-size: clamp(1.3rem, 2vw, 1.8rem); margin-bottom: 0.5rem; }
+  .program-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+  .tag { font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase; padding: 0.3rem 0.75rem; border: 1px solid var(--taupe); color: var(--mocha); }
+  .program-meta { text-align: right; flex-shrink: 0; }
+  .program-duration { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--onyx); }
+  .program-duration-label { font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mocha); }
+  .program-detail { display: none; padding: 1.5rem 0 1.5rem 80px; }
+  .program-detail p { font-size: 0.9rem; max-width: 600px; }
+  .program-detail ul { list-style: none; margin-top: 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .program-detail ul li { font-size: 0.85rem; color: var(--text-body); display: flex; gap: 0.75rem; }
+  .program-detail ul li::before { content: '–'; color: var(--gold); flex-shrink: 0; }
+
+  /* ─── CLINIC FLOOR ─────────────────────────────────── */
+  #clinic {
+    background: var(--onyx);
+    position: relative; overflow: hidden;
+  }
+  .clinic-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 50% at 30% 50%, rgba(201,169,110,0.06) 0%, transparent 60%);
+  }
+  .clinic-content { position: relative; z-index: 1; }
+  .clinic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+  .clinic-text .overline { color: var(--gold); margin-bottom: 1.5rem; display: block; }
+  .clinic-text h2 { color: var(--cream); margin-bottom: 2rem; }
+  .clinic-text p { color: rgba(247,243,238,0.65); margin-bottom: 2rem; }
+  .clinic-features { display: flex; flex-direction: column; gap: 0; }
+  .clinic-feature { padding: 1.25rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; gap: 1.25rem; align-items: flex-start; }
+  .clinic-feature-icon { width: 36px; height: 36px; border: 1px solid rgba(201,169,110,0.3); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--gold); }
+  .clinic-feature-text h5 { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--cream); margin-bottom: 0.3rem; }
+  .clinic-feature-text p { font-size: 0.85rem; color: rgba(247,243,238,0.5); margin-bottom: 0; }
+  .clinic-visual { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(201,169,110,0.15); }
+  .clinic-cell { aspect-ratio: 1; background: rgba(26,20,16,1); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 0.75rem; padding: 1.5rem; text-align: center; }
+  .clinic-cell-num { font-family: 'Cormorant Garamond', serif; font-size: 3rem; color: var(--gold); line-height: 1; }
+  .clinic-cell-label { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(247,243,238,0.35); }
+  .clinic-cell.feature-cell { background: rgba(201,169,110,0.06); }
+
+  /* ─── STUDENT LIFE ─────────────────────────────────── */
+  #student-life { background: var(--warm-white); }
+  .week-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--sand); margin-top: 3rem; }
+  .day-card { background: var(--warm-white); padding: 2rem 1.5rem; }
+  .day-card:hover { background: var(--onyx); }
+  .day-card:hover .day-name, .day-card:hover .day-focus, .day-card:hover .day-items li { color: var(--cream); }
+  .day-card:hover .day-items li::before { color: var(--gold); }
+  .day-name { font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--mocha); margin-bottom: 1rem; transition: color 0.3s; }
+  .day-focus { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; margin-bottom: 1rem; transition: color 0.3s; }
+  .day-items { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+  .day-items li { font-size: 0.8rem; color: var(--text-body); transition: color 0.3s; display: flex; gap: 0.5rem; }
+  .day-items li::before { content: '·'; color: var(--gold); }
+  .support-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 5rem; }
+  .support-card { padding: 2.5rem; background: var(--cream); }
+  .support-icon { font-size: 1.5rem; margin-bottom: 1.5rem; }
+  .support-card h4 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; margin-bottom: 0.75rem; }
+
+  /* ─── OUTCOMES ─────────────────────────────────────── */
+  #outcomes { background: var(--cream); }
+  .outcomes-hero { text-align: center; max-width: 700px; margin: 0 auto 5rem; }
+  .outcomes-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--sand); margin-bottom: 5rem; }
+  .stat-box { background: var(--cream); padding: 3rem 2rem; text-align: center; }
+  .stat-box .big-num { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.5rem, 4vw, 4rem); color: var(--onyx); line-height: 1; }
+  .stat-box .stat-desc { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--mocha); margin-top: 0.5rem; }
+  .outcomes-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+  .outcome-card { padding: 2.5rem; border: 1px solid var(--sand); }
+  .outcome-card h4 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; margin-bottom: 1rem; }
+  .income-range { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--gold); margin-bottom: 0.5rem; }
+
+  /* ─── ENROLLMENT ─────────────────────────────────────  */
+  #enrollment { background: var(--onyx); position: relative; overflow: hidden; }
+  .enrollment-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(201,169,110,0.08) 0%, transparent 60%); }
+  .enrollment-content { position: relative; z-index: 1; }
+  .enrollment-header { text-align: center; margin-bottom: 5rem; }
+  .enrollment-header h2 { color: var(--cream); }
+  .enrollment-header p { color: rgba(247,243,238,0.55); max-width: 500px; margin: 1.5rem auto 0; }
+  .steps-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; position: relative; }
+  .steps-row::before {
+    content: ''; position: absolute; top: 60px; left: 16%; right: 16%; height: 1px;
+    background: linear-gradient(to right, transparent, rgba(201,169,110,0.3), rgba(201,169,110,0.3), transparent);
+    z-index: 0;
+  }
+  .step { text-align: center; position: relative; z-index: 1; }
+  .step-circle {
+    width: 120px; height: 120px; border-radius: 50%;
+    border: 1px solid rgba(201,169,110,0.3);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 2rem; flex-direction: column; gap: 0.3rem;
+    background: rgba(26,20,16,1);
+    transition: border-color 0.3s;
+  }
+  .step:hover .step-circle { border-color: var(--gold); }
+  .step-circle .s-num { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; color: var(--gold); line-height: 1; }
+  .step h4 { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--cream); margin-bottom: 0.75rem; }
+  .step p { color: rgba(247,243,238,0.5); font-size: 0.85rem; }
+  .limited-note {
+    text-align: center; margin-top: 4rem;
+    font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold); display: flex; align-items: center; justify-content: center; gap: 1rem;
+  }
+  .limited-note::before, .limited-note::after { content: ''; flex: 1; max-width: 80px; height: 1px; background: rgba(201,169,110,0.3); }
+
+  /* ─── TUITION ──────────────────────────────────────── */
+  #tuition { background: var(--warm-white); }
+  .tuition-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 6rem; align-items: start; }
+  .price-card { background: var(--onyx); color: var(--cream); padding: 3.5rem; position: relative; overflow: hidden; }
+  .price-card::after { content: ''; position: absolute; bottom: 0; right: 0; width: 150px; height: 150px; background: radial-gradient(circle, rgba(201,169,110,0.1), transparent); }
+  .price-label { font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
+  .price-from { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(247,243,238,0.4); }
+  .price-amount { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 5vw, 5rem); line-height: 1; }
+  .price-note { font-size: 0.8rem; color: rgba(247,243,238,0.5); margin-top: 1rem; margin-bottom: 2.5rem; }
+  .price-includes { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 2rem; }
+  .price-includes li { font-size: 0.85rem; color: rgba(247,243,238,0.7); display: flex; gap: 0.75rem; }
+  .price-includes li::before { content: '✓'; color: var(--gold); }
+  .payment-options { display: flex; flex-direction: column; gap: 1.5rem; }
+  .payment-option { padding: 2rem; border: 1px solid var(--sand); transition: border-color 0.3s; }
+  .payment-option:hover { border-color: var(--mocha); }
+  .payment-option h5 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin-bottom: 0.5rem; }
+  .investment-note { margin-top: 3rem; padding: 2rem; background: var(--cream); border-left: 2px solid var(--gold); }
+  .investment-note p { font-style: italic; font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; line-height: 1.6; }
+
+  /* ─── TESTIMONIALS ─────────────────────────────────── */
+  #testimonials { background: var(--cream); overflow: hidden; }
+  .testimonials-header { text-align: center; margin-bottom: 4rem; }
+  .testimonials-track { display: flex; gap: 2rem; overflow-x: auto; padding-bottom: 2rem; scrollbar-width: none; scroll-snap-type: x mandatory; }
+  .testimonials-track::-webkit-scrollbar { display: none; }
+  .testimonial-card { min-width: 380px; padding: 3rem; background: var(--warm-white); border: 1px solid var(--sand); scroll-snap-align: start; flex-shrink: 0; }
+  .testimonial-stars { display: flex; gap: 0.25rem; margin-bottom: 1.5rem; color: var(--gold); font-size: 0.8rem; }
+  .testimonial-quote { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-style: italic; line-height: 1.7; margin-bottom: 2rem; color: var(--espresso); }
+  .testimonial-author { display: flex; align-items: center; gap: 1rem; }
+  .testimonial-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--sand); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--mocha); flex-shrink: 0; }
+  .testimonial-name { font-weight: 500; font-size: 0.9rem; }
+  .testimonial-role { font-size: 0.75rem; color: var(--mocha); }
+  .scroll-hint { text-align: center; margin-top: 1.5rem; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--taupe); }
+
+  /* ─── FAQ ──────────────────────────────────────────── */
+  #faq { background: var(--warm-white); }
+  .faq-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 8rem; align-items: start; }
+  .faq-sticky { position: sticky; top: 120px; }
+  .faq-list { display: flex; flex-direction: column; gap: 0; }
+  .faq-item { border-bottom: 1px solid var(--sand); }
+  .faq-question {
+    width: 100%; text-align: left; background: none; border: none; cursor: pointer;
+    padding: 1.5rem 0; display: flex; justify-content: space-between; align-items: center; gap: 2rem;
+    font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--espresso);
+    transition: color 0.3s;
+  }
+  .faq-question:hover { color: var(--onyx); }
+  .faq-icon { font-size: 1rem; color: var(--gold); transition: transform 0.3s; flex-shrink: 0; }
+  .faq-item.open .faq-icon { transform: rotate(45deg); }
+  .faq-answer { display: none; padding-bottom: 1.5rem; }
+  .faq-item.open .faq-answer { display: block; }
+  .faq-answer p { font-size: 0.9rem; line-height: 1.8; }
+
+  /* ─── FINAL CTA ─────────────────────────────────────── */
+  #final-cta {
+    background: var(--onyx); position: relative; overflow: hidden;
+    padding: clamp(6rem, 12vw, 14rem) 0;
+    text-align: center;
+  }
+  .final-cta-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 60% at 50% 50%, rgba(201,169,110,0.1) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(212,165,160,0.06) 0%, transparent 50%);
+  }
+  .final-cta-content { position: relative; z-index: 1; }
+  .final-cta-content .overline { color: var(--gold); display: block; margin-bottom: 2rem; }
+  .final-cta-content h2 { color: var(--cream); margin-bottom: 1.5rem; max-width: 700px; margin-left: auto; margin-right: auto; }
+  .final-cta-content p { color: rgba(247,243,238,0.5); max-width: 450px; margin: 0 auto 3rem; }
+  .final-ctas { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .final-availability {
+    margin-top: 3rem; font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: rgba(247,243,238,0.25); display: flex; align-items: center; justify-content: center; gap: 0.75rem;
+  }
+  .availability-dot { width: 6px; height: 6px; border-radius: 50%; background: #6EAD7A; }
+
+  /* ─── FOOTER ──────────────────────────────────────── */
+  footer {
+    background: var(--onyx); border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 3rem 0;
+  }
+  .footer-inner {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;
+  }
+  .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(247,243,238,0.4); text-decoration: none; }
+  .footer-links { display: flex; gap: 2rem; flex-wrap: wrap; }
+  .footer-links a { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(247,243,238,0.25); text-decoration: none; transition: color 0.3s; }
+  .footer-links a:hover { color: rgba(247,243,238,0.6); }
+  .footer-copy { font-size: 0.6rem; letter-spacing: 0.1em; color: rgba(247,243,238,0.2); }
+
+  /* ─── ANIMATIONS ──────────────────────────────────── */
+  .fade-up { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+  .fade-up-delay-1 { transition-delay: 0.1s; }
+  .fade-up-delay-2 { transition-delay: 0.2s; }
+  .fade-up-delay-3 { transition-delay: 0.3s; }
+  .fade-up-delay-4 { transition-delay: 0.4s; }
+
+  /* ─── RESPONSIVE ──────────────────────────────────── */
+  @media (max-width: 1024px) {
+    .grid-2, .about-grid, .clinic-grid, .tuition-grid, .faq-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .hero-content .container { grid-template-columns: 1fr; }
+    .hero-right { align-items: flex-start; }
+    .grid-3, .outcomes-cards { grid-template-columns: 1fr 1fr; }
+    .outcomes-stats, .steps-row { grid-template-columns: 1fr 1fr; }
+    .steps-row::before { display: none; }
+    .week-grid { grid-template-columns: repeat(3, 1fr); }
+    .hero-image-frame { display: none; }
+    .programs-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  }
+  @media (max-width: 768px) {
+    .nav-links, .nav-cta { display: none; }
+    .nav-mobile-toggle { display: flex; }
+    .grid-3, .outcomes-cards, .outcomes-stats, .steps-row, .support-grid { grid-template-columns: 1fr; }
+    .week-grid { grid-template-columns: 1fr 1fr; }
+    .differentiators { grid-template-columns: 1fr; }
+    .hero-stat-row { flex-wrap: wrap; justify-content: flex-start; }
+    .clinic-visual { grid-template-columns: 1fr 1fr; }
+    .program-card { grid-template-columns: 60px 1fr; }
+    .program-meta { display: none; }
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+    .footer-inner { flex-direction: column; align-items: flex-start; }
+    .faq-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .faq-sticky { position: static; }
+  }
+  @media (max-width: 480px) {
+    .week-grid { grid-template-columns: 1fr; }
+    .testimonial-card { min-width: 300px; }
+    .hero-ctas { flex-direction: column; }
+    .final-ctas { flex-direction: column; align-items: center; }
+    .tuition-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#1A1410;padding:0.6rem 1.5rem;display:flex;align-items:center;gap:1rem;font-family:sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;">
+  <a href="index.html" style="color:#C9A96E;text-decoration:none;">&#8592; Back to Hub</a>
+  <span style="color:#3D2B1F;">|</span>
+  <span style="color:#8B7163;">Atelier Onyx</span>
+</div>
+
+<!-- ══════════════════ NAV ══════════════════ -->
+<nav id="main-nav">
+  <a href="#" class="nav-logo">Atelier Onyx</a>
+  <ul class="nav-links">
+    <li><a href="#programs">Programs</a></li>
+    <li><a href="#clinic">The Clinic</a></li>
+    <li><a href="#outcomes">Outcomes</a></li>
+    <li><a href="#tuition">Tuition</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <a href="#enrollment" class="nav-cta">Apply Now</a>
+  <button class="nav-mobile-toggle" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ══════════════════ HERO ══════════════════ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-texture"></div>
+  <div class="hero-line hero-line-1"></div>
+  <div class="hero-line hero-line-2"></div>
+
+  <div class="hero-content">
+    <div class="container">
+      <div>
+        <div class="hero-eyebrow">
+          <span>Est. 2024 · New York</span>
+        </div>
+        <h1 class="hero-title">
+          Where Nail<br>
+          Artists Become<br>
+          <span class="line-accent">Industry Leaders.</span>
+        </h1>
+        <p class="hero-sub">
+          Atelier Onyx is a private nail arts academy where technical mastery, creative discipline, and real-world salon experience converge. This is career training—elevated.
+        </p>
+        <div class="hero-ctas">
+          <a href="#enrollment" class="btn btn-gold btn-arrow">Apply Now</a>
+          <a href="#enrollment" class="btn btn-ghost">Schedule a Tour</a>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-stat-row">
+          <div class="hero-stat">
+            <div class="num">94%</div>
+            <div class="label">Graduate Employment</div>
+          </div>
+          <div class="hero-stat">
+            <div class="num">8:1</div>
+            <div class="label">Student-Mentor Ratio</div>
+          </div>
+          <div class="hero-stat">
+            <div class="num">12</div>
+            <div class="label">Seats Per Cohort</div>
+          </div>
+        </div>
+        <a href="#programs" class="btn btn-outline" style="color:rgba(247,243,238,0.6);border-color:rgba(255,255,255,0.2)" class="btn-arrow">Explore Programs ↓</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-image-frame">
+    <div class="hero-image-inner">
+      <div class="hero-image-placeholder">
+        Editorial Photography<br>— nail artistry,<br>hands, texture,<br>close-up detail —
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- ══════════════════ MARQUEE ══════════════════ -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <!-- Repeated twice for infinite effect -->
+    <span class="marquee-item">Nail Foundations<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Gel Systems<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Advanced Acrylic<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Gel-X Application<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Salon Operations<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Client Experience<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Portfolio Development<span class="marquee-dot"></span></span>
+    <span class="marquee-item">State Board Prep<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Nail Foundations<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Gel Systems<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Advanced Acrylic<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Gel-X Application<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Salon Operations<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Client Experience<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Portfolio Development<span class="marquee-dot"></span></span>
+    <span class="marquee-item">State Board Prep<span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<!-- ══════════════════ ABOUT ══════════════════ -->
+<section id="about" class="section">
+  <div class="container">
+    <div class="about-intro fade-up">
+      <span class="overline">The Academy</span>
+      <h2 style="margin-top:1rem">Not a nail school.<br><em>A nail institution.</em></h2>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-image-col fade-up">
+        <div class="about-image-box">
+          <div class="about-image-fill">
+            <div class="placeholder-img-text">
+              Academy interior<br>editorial photo<br>—marble, light, detail—
+            </div>
+          </div>
+        </div>
+        <div class="about-badge">
+          <span class="big">100+</span>
+          <span class="small">Hours<br>Clinic</span>
+        </div>
+      </div>
+
+      <div class="fade-up fade-up-delay-2">
+        <p style="max-width:500px;margin-bottom:2.5rem">
+          Atelier Onyx was built on a single belief: that nail artistry deserves the same rigor, structure, and reverence as any fine craft. Our curriculum was developed alongside working nail artists, salon directors, and industry educators who refused to accept mediocrity as the standard.
+        </p>
+        <p style="max-width:500px;margin-bottom:3rem">
+          Every element—from your first lesson in anatomy and nail structure to your final client portfolio review—is designed to produce a technician who is not just licensed, but genuinely, confidently ready to perform at the highest level.
+        </p>
+
+        <div class="pillars">
+          <div class="pillar">
+            <div class="pillar-num">01</div>
+            <div class="pillar-content">
+              <h4>Technical Mastery</h4>
+              <p>Precision over shortcuts. We build correct technique from day one so it becomes instinct.</p>
+            </div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-num">02</div>
+            <div class="pillar-content">
+              <h4>Creative Discipline</h4>
+              <p>Artistry without structure is decoration. We teach you to design with intention.</p>
+            </div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-num">03</div>
+            <div class="pillar-content">
+              <h4>Real-World Readiness</h4>
+              <p>Salon floor experience, real clients, real expectations. You graduate prepared—not in theory, in practice.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="differentiators fade-up" style="margin-top:5rem">
+      <div class="diff-cell">
+        <div class="diff-label">Traditional Nail Schools</div>
+        <p>Hours-focused curriculum designed to meet minimum state requirements. Large classrooms, limited mentorship, generic technique training.</p>
+      </div>
+      <div class="diff-cell dark">
+        <div class="diff-label">Atelier Onyx</div>
+        <p>Outcome-focused curriculum built around career readiness. Small cohorts, direct mentorship, and a live clinic floor from week four. We don't teach you to pass. We teach you to perform.</p>
+      </div>
+      <div class="diff-cell">
+        <div class="diff-label">What Others Skip</div>
+        <p>Client psychology, pricing strategy, portfolio development, salon operations, brand-building, and the business of being a nail professional.</p>
+      </div>
+      <div class="diff-cell dark">
+        <div class="diff-label">What We Include</div>
+        <p>Everything above—built into every module. You don't learn this after. You learn it alongside the technical training, because the two are inseparable.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ PROGRAMS ══════════════════ -->
+<section id="programs" class="section" style="background:var(--cream)">
+  <div class="container">
+    <div class="programs-header fade-up">
+      <div>
+        <span class="overline">Curriculum</span>
+        <h2 style="margin-top:0.75rem">Four Levels.<br><em>One Clear Path.</em></h2>
+      </div>
+      <p style="max-width:350px;color:var(--text-light)">Each level builds on the last. Students progress on demonstrated mastery—not just time completed.</p>
+    </div>
+
+    <div class="program-cards fade-up">
+
+      <div class="program-card" onclick="toggleProgram(this)">
+        <div class="program-num">01</div>
+        <div class="program-info">
+          <h3>Foundation Intensive</h3>
+          <p style="font-size:0.85rem;color:var(--text-light);margin-top:0.3rem">Nail anatomy, sanitation, tool mastery, manicure & pedicure fundamentals</p>
+          <div class="program-tags">
+            <span class="tag">Entry Level</span>
+            <span class="tag">Theory + Hands-On</span>
+            <span class="tag">State Board Prep</span>
+          </div>
+        </div>
+        <div class="program-meta">
+          <div class="program-duration">4</div>
+          <div class="program-duration-label">Weeks</div>
+        </div>
+      </div>
+      <div class="program-detail">
+        <p>Your foundation is everything. Before product touches a nail, you master the science behind it—nail structure, growth cycles, skin conditions, sanitation protocols, and proper ergonomics. This module is not skippable. It is the difference between a technician who guesses and one who knows.</p>
+        <ul>
+          <li>Nail anatomy & pathology</li>
+          <li>Professional sanitation standards (OSHA compliant)</li>
+          <li>File technique, cuticle work, manicure & pedicure service flows</li>
+          <li>Client consultation & intake forms</li>
+          <li>Introduction to retail and service pricing</li>
+        </ul>
+      </div>
+
+      <div class="program-card" onclick="toggleProgram(this)">
+        <div class="program-num">02</div>
+        <div class="program-info">
+          <h3>Gel Systems — Soft Gel & Gel-X</h3>
+          <p style="font-size:0.85rem;color:var(--text-light);margin-top:0.3rem">Builder gel, soft gel overlays, Gel-X application, structure & maintenance</p>
+          <div class="program-tags">
+            <span class="tag">Product Science</span>
+            <span class="tag">Application Mastery</span>
+            <span class="tag">Nail Art Intro</span>
+          </div>
+        </div>
+        <div class="program-meta">
+          <div class="program-duration">5</div>
+          <div class="program-duration-label">Weeks</div>
+        </div>
+      </div>
+      <div class="program-detail">
+        <p>The most in-demand services in today's market. We go deep on gel chemistry, cure science, adhesion theory, and proper removal to protect the natural nail. By the end, you apply Gel-X and builder gel with clean confidence—on natural nails, tips, and extensions.</p>
+        <ul>
+          <li>Gel chemistry & UV/LED cure science</li>
+          <li>Soft gel overlays & full coverage tips</li>
+          <li>Gel-X sizing, prep, application & maintenance</li>
+          <li>Builder gel structure (apex, c-curve, balance)</li>
+          <li>French, ombre, single color & nail art basics</li>
+        </ul>
+      </div>
+
+      <div class="program-card" onclick="toggleProgram(this)">
+        <div class="program-num">03</div>
+        <div class="program-info">
+          <h3>Advanced Systems — Acrylic & Design</h3>
+          <p style="font-size:0.85rem;color:var(--text-light);margin-top:0.3rem">Liquid & powder mastery, advanced shapes, nail art, and encapsulation</p>
+          <div class="program-tags">
+            <span class="tag">Acrylic Mastery</span>
+            <span class="tag">Shaping</span>
+            <span class="tag">Advanced Nail Art</span>
+          </div>
+        </div>
+        <div class="program-meta">
+          <div class="program-duration">6</div>
+          <div class="program-duration-label">Weeks</div>
+        </div>
+      </div>
+      <div class="program-detail">
+        <p>Acrylic remains the gold standard for durability and versatility. This module covers liquid-to-powder ratios, bead consistency, full sets and fills, advanced shaping (almond, stiletto, coffin, square, and squoval), and design techniques including chrome, foils, and 3D art.</p>
+        <ul>
+          <li>Monomer/polymer chemistry & ratios</li>
+          <li>Full set sculpture & tip application</li>
+          <li>Advanced shaping: all major nail silhouettes</li>
+          <li>Encapsulation, chrome, foil, and art gel techniques</li>
+          <li>Fill & maintenance timing and protocols</li>
+        </ul>
+      </div>
+
+      <div class="program-card" onclick="toggleProgram(this)">
+        <div class="program-num">04</div>
+        <div class="program-info">
+          <h3>Clinic Floor & Salon Operations</h3>
+          <p style="font-size:0.85rem;color:var(--text-light);margin-top:0.3rem">Live client services, booking systems, retail, professional business practice</p>
+          <div class="program-tags">
+            <span class="tag">Real Clients</span>
+            <span class="tag">Business Skills</span>
+            <span class="tag">Portfolio Build</span>
+          </div>
+        </div>
+        <div class="program-meta">
+          <div class="program-duration">7</div>
+          <div class="program-duration-label">Weeks</div>
+        </div>
+      </div>
+      <div class="program-detail">
+        <p>The clinic floor is where theory becomes instinct. You serve real, paying guests under instructor observation—managing full appointment flows, handling client expectations, and building your professional portfolio. Business operations are taught alongside service delivery, not as an afterthought.</p>
+        <ul>
+          <li>Full appointment management (booking, intake, closeout)</li>
+          <li>Retail selling & upsell techniques</li>
+          <li>Professional social media & portfolio photography</li>
+          <li>Pricing strategy, client retention & scheduling</li>
+          <li>Final portfolio review & graduate presentation</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ CLINIC ══════════════════ -->
+<section id="clinic" class="section">
+  <div class="clinic-bg"></div>
+  <div class="clinic-content">
+    <div class="container">
+      <div class="clinic-grid">
+        <div class="clinic-text fade-up">
+          <span class="overline">The Clinic Floor</span>
+          <h2 style="color:var(--cream)">Real Clients.<br><em style="color:var(--gold)">Real Pressure.</em><br style="color:var(--cream)">Real Confidence.</h2>
+          <p>Beginning in Week 4, students transition from practice hands to the Atelier Onyx Clinic Floor—a working nail studio open to the public. Every service is supervised, every appointment intentional.</p>
+          <p>This is how you build speed without losing precision. How you learn to manage nerves, read a client, and deliver a luxury experience—before your first job depends on it.</p>
+          <a href="#enrollment" class="btn btn-gold btn-arrow" style="margin-top:1rem">See How It Works</a>
+
+          <div class="clinic-features" style="margin-top:3rem">
+            <div class="clinic-feature">
+              <div class="clinic-feature-icon">◈</div>
+              <div class="clinic-feature-text">
+                <h5>Concierge Guest Experience</h5>
+                <p>Digital intake, beverage service, curated ambiance. Guests experience a luxury appointment—students learn to deliver one.</p>
+              </div>
+            </div>
+            <div class="clinic-feature">
+              <div class="clinic-feature-icon">◇</div>
+              <div class="clinic-feature-text">
+                <h5>Supervised from Every Angle</h5>
+                <p>Instructors observe, consult, and intervene. Every session is a learning opportunity, not a solo performance.</p>
+              </div>
+            </div>
+            <div class="clinic-feature">
+              <div class="clinic-feature-icon">◉</div>
+              <div class="clinic-feature-text">
+                <h5>100+ Client Hours</h5>
+                <p>More hands-on time than most programs offer in total. Repetition is not optional—it's the curriculum.</p>
+              </div>
+            </div>
+            <div class="clinic-feature">
+              <div class="clinic-feature-icon">◈</div>
+              <div class="clinic-feature-text">
+                <h5>Portfolio-Ready Documentation</h5>
+                <p>Professional lighting stations allow students to photograph every set. You graduate with a portfolio, not just a diploma.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="clinic-visual fade-up fade-up-delay-2">
+          <div class="clinic-cell">
+            <div class="clinic-cell-num">Week 4</div>
+            <div class="clinic-cell-label">First Live Client</div>
+          </div>
+          <div class="clinic-cell feature-cell">
+            <div class="clinic-cell-num">12</div>
+            <div class="clinic-cell-label">Max Cohort Size</div>
+          </div>
+          <div class="clinic-cell feature-cell">
+            <div class="clinic-cell-num">100+</div>
+            <div class="clinic-cell-label">Clinic Hours</div>
+          </div>
+          <div class="clinic-cell">
+            <div class="clinic-cell-num">8:1</div>
+            <div class="clinic-cell-label">Student / Mentor Ratio</div>
+          </div>
+          <div class="clinic-cell" style="grid-column:span 2;aspect-ratio:2/1;">
+            <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.2rem;color:rgba(247,243,238,0.5);text-align:center;line-height:1.8;padding:1rem">
+              "The clinic floor is not the end of your training.<br>It is the beginning of your career."
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ STUDENT LIFE ══════════════════ -->
+<section id="student-life" class="section">
+  <div class="container">
+    <div class="text-center fade-up" style="max-width:600px;margin:0 auto 1rem">
+      <span class="overline">Student Experience</span>
+      <h2 style="margin-top:0.75rem">A Week in the<br><em>Atelier.</em></h2>
+      <p style="margin-top:1.5rem">Structure is not a constraint—it's the framework that produces mastery. Here's what a full-time week looks like.</p>
+    </div>
+
+    <div class="week-grid fade-up">
+      <div class="day-card">
+        <div class="day-name">Monday</div>
+        <div class="day-focus">Theory & Science</div>
+        <ul class="day-items">
+          <li>Anatomy & product chemistry</li>
+          <li>Guest lecture or brand education</li>
+          <li>Visual study + note review</li>
+        </ul>
+      </div>
+      <div class="day-card">
+        <div class="day-name">Tuesday</div>
+        <div class="day-focus">Technique Lab</div>
+        <ul class="day-items">
+          <li>Supervised hands-on practice</li>
+          <li>Skill benchmarking</li>
+          <li>Technique refinement session</li>
+        </ul>
+      </div>
+      <div class="day-card">
+        <div class="day-name">Wednesday</div>
+        <div class="day-focus">Clinic Floor</div>
+        <ul class="day-items">
+          <li>Live client appointments</li>
+          <li>Service flow management</li>
+          <li>Post-session debrief</li>
+        </ul>
+      </div>
+      <div class="day-card">
+        <div class="day-name">Thursday</div>
+        <div class="day-focus">Design Studio</div>
+        <ul class="day-items">
+          <li>Nail art + creative work</li>
+          <li>Portfolio shoots</li>
+          <li>Peer critique + feedback</li>
+        </ul>
+      </div>
+      <div class="day-card">
+        <div class="day-name">Friday</div>
+        <div class="day-focus">Business & Growth</div>
+        <ul class="day-items">
+          <li>Pricing, booking & social media</li>
+          <li>Industry Q&A or alumni panel</li>
+          <li>Weekly reflection + goal-set</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="support-grid fade-up" style="margin-top:5rem">
+      <div class="support-card">
+        <div class="support-icon">◈</div>
+        <h4>Direct Mentorship</h4>
+        <p>Every student is assigned a lead mentor—an active industry professional. Office hours, 1:1 check-ins, and email access throughout the program.</p>
+      </div>
+      <div class="support-card">
+        <div class="support-icon">◇</div>
+        <h4>Hybrid Flexibility</h4>
+        <p>Theory modules are available for on-demand review. Weekend cohorts available for working professionals. All hands-on instruction is in-person.</p>
+      </div>
+      <div class="support-card">
+        <div class="support-icon">◉</div>
+        <h4>High Expectations</h4>
+        <p>We hold the bar high because the industry does. Attendance, professionalism, and progression benchmarks are non-negotiable. That's what makes the credential mean something.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ OUTCOMES ══════════════════ -->
+<section id="outcomes" class="section" style="background:var(--cream)">
+  <div class="container">
+    <div class="outcomes-hero fade-up">
+      <span class="overline">Career Outcomes</span>
+      <h2 style="margin-top:0.75rem">Graduate Ready.<br><em>Not Eventually—Day One.</em></h2>
+      <p style="margin-top:1.5rem">Atelier Onyx graduates don't spend their first year learning on the job. They walk in already knowing how to perform, how to communicate with clients, and how to grow.</p>
+    </div>
+
+    <div class="outcomes-stats fade-up">
+      <div class="stat-box">
+        <div class="big-num">94%</div>
+        <div class="stat-desc">Employed within 60 days</div>
+      </div>
+      <div class="stat-box">
+        <div class="big-num">$65K+</div>
+        <div class="stat-desc">Average first-year earnings</div>
+      </div>
+      <div class="stat-box">
+        <div class="big-num">3.8×</div>
+        <div class="stat-desc">ROI within 18 months</div>
+      </div>
+      <div class="stat-box">
+        <div class="big-num">100%</div>
+        <div class="stat-desc">Portfolio at graduation</div>
+      </div>
+    </div>
+
+    <div class="outcomes-cards fade-up">
+      <div class="outcome-card">
+        <span class="overline">Path 01</span>
+        <h4>Salon Employment</h4>
+        <div class="income-range">$50–85K</div>
+        <p style="font-size:0.8rem;color:var(--mocha);margin-bottom:1rem">First-year range · varies by market</p>
+        <p>We maintain active relationships with partner salons and submit graduate profiles directly. Many students have interviews booked before they graduate.</p>
+      </div>
+      <div class="outcome-card">
+        <span class="overline">Path 02</span>
+        <h4>Independent / Suite</h4>
+        <div class="income-range">$70–130K+</div>
+        <p style="font-size:0.8rem;color:var(--mocha);margin-bottom:1rem">Potential once established</p>
+        <p>With your client base, pricing strategy, and social presence built during training, you leave with the tools to go independent without starting from scratch.</p>
+      </div>
+      <div class="outcome-card">
+        <span class="overline">Path 03</span>
+        <h4>Editorial & Brand</h4>
+        <div class="income-range">Varies</div>
+        <p style="font-size:0.8rem;color:var(--mocha);margin-bottom:1rem">Supplement or full career path</p>
+        <p>Your portfolio is built with editorial aesthetics in mind. Graduates have gone on to work with photographers, stylists, and brand campaigns within their first year.</p>
+      </div>
+    </div>
+
+    <div class="fade-up" style="margin-top:4rem;padding:3rem;background:var(--onyx);display:grid;grid-template-columns:1fr auto;gap:3rem;align-items:center">
+      <div>
+        <h3 style="color:var(--cream);margin-bottom:1rem">Salon Placement Partnership</h3>
+        <p style="color:rgba(247,243,238,0.6)">Atelier Onyx maintains active placement partnerships with curated salons and nail studios. Graduates are submitted directly—no cold applications, no starting from zero.</p>
+      </div>
+      <a href="#enrollment" class="btn btn-gold btn-arrow" style="flex-shrink:0">Apply Today</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ ENROLLMENT ══════════════════ -->
+<section id="enrollment" class="section">
+  <div class="enrollment-bg"></div>
+  <div class="enrollment-content">
+    <div class="container">
+      <div class="enrollment-header fade-up">
+        <span class="overline" style="color:var(--gold)">How to Enroll</span>
+        <h2>Three Steps.<br><em style="color:var(--gold)">One Decision.</em></h2>
+        <p>Admission to Atelier Onyx is selective. We limit cohorts to 12 students per session to ensure every student receives the mentorship and floor time they deserve.</p>
+      </div>
+
+      <div class="steps-row fade-up">
+        <div class="step">
+          <div class="step-circle">
+            <div class="s-num">01</div>
+          </div>
+          <h4>Apply</h4>
+          <p>Complete our short application. Tell us who you are, where you're coming from, and where you're headed. No experience required—only commitment.</p>
+          <a href="#" class="btn btn-gold btn-arrow" style="margin-top:1.5rem;font-size:0.6rem">Start Application</a>
+        </div>
+        <div class="step">
+          <div class="step-circle">
+            <div class="s-num">02</div>
+          </div>
+          <h4>Interview & Tour</h4>
+          <p>Qualified applicants are invited for an in-person or virtual interview. See the space, meet a mentor, and ask everything. We want you to be certain.</p>
+          <a href="#" class="btn btn-ghost btn-arrow" style="margin-top:1.5rem;font-size:0.6rem">Book a Tour</a>
+        </div>
+        <div class="step">
+          <div class="step-circle">
+            <div class="s-num">03</div>
+          </div>
+          <h4>Enroll</h4>
+          <p>Accepted students receive an offer with enrollment instructions, deposit options, and program start date. Your seat is reserved upon deposit.</p>
+          <a href="#tuition" class="btn btn-ghost btn-arrow" style="margin-top:1.5rem;font-size:0.6rem">View Tuition</a>
+        </div>
+      </div>
+
+      <div class="limited-note fade-up">
+        12 Seats Per Cohort · New Cohorts Begin Quarterly · Applications Reviewed on a Rolling Basis
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ TUITION ══════════════════ -->
+<section id="tuition" class="section" style="background:var(--warm-white)">
+  <div class="container">
+    <div class="fade-up" style="margin-bottom:4rem">
+      <span class="overline">Investment</span>
+      <h2 style="margin-top:0.75rem">Tuition &<br><em>Payment Options.</em></h2>
+    </div>
+
+    <div class="tuition-grid fade-up">
+      <div>
+        <div class="price-card">
+          <div class="price-label">Full Program · 22 Weeks</div>
+          <div class="price-from">Starting from</div>
+          <div class="price-amount">$6,800</div>
+          <p class="price-note">Full program includes all four modules, clinic floor access, and materials kit. Pricing varies by cohort and payment plan selection.</p>
+          <ul class="price-includes">
+            <li>All course materials & textbooks</li>
+            <li>Professional starter kit (valued at $400+)</li>
+            <li>Clinic floor access & supervised client hours</li>
+            <li>Portfolio photography sessions</li>
+            <li>State board exam preparation</li>
+            <li>Graduate placement support</li>
+            <li>1 year alumni network access</li>
+          </ul>
+          <a href="#enrollment" class="btn btn-gold btn-arrow" style="margin-top:2.5rem;width:100%;justify-content:center">Apply for Your Seat</a>
+        </div>
+
+        <div class="investment-note" style="margin-top:2rem">
+          <p>"The average Atelier Onyx graduate recovers their full tuition investment within the first 7 months of employment. This is not an expense. It is a return."</p>
+        </div>
+      </div>
+
+      <div>
+        <p style="margin-bottom:2rem;color:var(--text-light)">We believe financial accessibility should not be a barrier to a serious education. Multiple payment structures are available.</p>
+
+        <div class="payment-options">
+          <div class="payment-option">
+            <span class="overline">Option 01</span>
+            <h5>Pay in Full</h5>
+            <p style="font-size:0.85rem">Pay the full program cost upfront and receive a 5% courtesy discount. No additional fees.</p>
+          </div>
+          <div class="payment-option">
+            <span class="overline">Option 02</span>
+            <h5>2-Part Payment</h5>
+            <p style="font-size:0.85rem">50% deposit at enrollment, remaining 50% due at Week 8. A simple split with no interest.</p>
+          </div>
+          <div class="payment-option">
+            <span class="overline">Option 03</span>
+            <h5>Flexible Installment Plan</h5>
+            <p style="font-size:0.85rem">Spread payments across the full program duration. Monthly installments with a small processing fee. Available to approved applicants.</p>
+          </div>
+          <div class="payment-option" style="border-color:var(--gold)">
+            <span class="overline" style="color:var(--gold)">Option 04</span>
+            <h5>Scholarship Consideration</h5>
+            <p style="font-size:0.85rem">A limited number of partial scholarships are available each cohort for applicants who demonstrate exceptional potential. Ask about eligibility during your interview.</p>
+          </div>
+        </div>
+
+        <p style="font-size:0.75rem;color:var(--taupe);margin-top:1.5rem">A non-refundable deposit of $500 reserves your seat upon enrollment confirmation. All tuition is subject to our published cancellation and refund policy.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ TESTIMONIALS ══════════════════ -->
+<section id="testimonials" class="section" style="background:var(--cream)">
+  <div class="container">
+    <div class="testimonials-header fade-up">
+      <span class="overline">Student Stories</span>
+      <h2 style="margin-top:0.75rem">They Came to Learn.<br><em>They Left to Lead.</em></h2>
+    </div>
+
+    <div class="testimonials-track fade-up">
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">"I came from corporate finance. I thought I was starting over. Atelier Onyx showed me I was leveling up. I had my own suite within four months of graduating."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">M</div>
+          <div>
+            <div class="testimonial-name">Maya Okonkwo</div>
+            <div class="testimonial-role">Independent Nail Artist · Cohort 03</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">"The clinic floor terrified me at first. By week six, I was managing four appointments a day and my clients were asking to book me for their events. That confidence is something you cannot fake."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">J</div>
+          <div>
+            <div class="testimonial-name">Jordyn Rivera</div>
+            <div class="testimonial-role">Senior Nail Tech, LUXE Studio · Cohort 01</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">"I've taken other nail courses. They taught me to do a set. Atelier Onyx taught me to build a career. The difference is obvious the moment you walk in."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">T</div>
+          <div>
+            <div class="testimonial-name">Tara Mensah</div>
+            <div class="testimonial-role">Brand Educator + Nail Artist · Cohort 02</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">"The mentorship here is real. My lead mentor answered my texts at 11pm before a big client shoot. That level of investment in my success—I never expected it."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">C</div>
+          <div>
+            <div class="testimonial-name">Camille Dubois</div>
+            <div class="testimonial-role">Editorial Nail Artist · Cohort 04</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">"My portfolio is what got me hired before I even officially graduated. The photography sessions, the feedback, the standard they hold for your work—it shows."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">A</div>
+          <div>
+            <div class="testimonial-name">Aaliyah Torres</div>
+            <div class="testimonial-role">In-House Nail Artist, Hotel Spa · Cohort 02</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="scroll-hint">← Scroll to read more →</p>
+  </div>
+</section>
+
+<!-- ══════════════════ FAQ ══════════════════ -->
+<section id="faq" class="section" style="background:var(--warm-white)">
+  <div class="container">
+    <div class="faq-grid">
+      <div class="faq-sticky fade-up">
+        <span class="overline">FAQ</span>
+        <h2 style="margin-top:0.75rem">Common<br><em>Questions.</em></h2>
+        <p style="margin-top:1.5rem;color:var(--text-light)">Still wondering? Everything you need to make an informed decision—direct and clear.</p>
+        <a href="#enrollment" class="btn btn-primary btn-arrow" style="margin-top:2.5rem">Ask Us Directly</a>
+      </div>
+
+      <div class="faq-list fade-up fade-up-delay-1">
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Do I need prior nail experience to apply?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>No prior experience is required for admission. Our Foundation module is built to take complete beginners to competency. What we look for in applicants is commitment, professionalism, and a genuine desire to build a career—not existing skill.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Will I be eligible to take the state board exam?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Yes. Atelier Onyx is designed to meet and exceed state licensing hour requirements. Our state board preparation is embedded throughout the curriculum, not added at the end. Upon graduation, students receive documentation required to apply for licensure in their state.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Is the program full-time only, or are there weekend options?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>We offer both a full-time weekday cohort (Monday–Friday) and a weekend-extended cohort for working professionals. The weekend program runs approximately 30 weeks versus 22 weeks for the full-time track. Both cohorts receive identical instruction and clinic floor hours.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            What supplies are included, and what do I need to purchase separately?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Tuition includes a professional-grade starter kit valued at $400+, covering core tools, files, implements, and an introductory product kit. As you advance, you'll build your own professional kit—we provide guidance on sourcing and brand selection. There is no mandatory branded supply purchase.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            How many students are in each cohort?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Every cohort is capped at 12 students. This is non-negotiable. Small cohorts are the foundation of our mentorship model—you are a student here, not a number.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            What is the cancellation or refund policy?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>The $500 enrollment deposit is non-refundable. Tuition is refundable on a prorated basis within the first two weeks of the program start date. After that, no tuition refunds are issued, though in cases of documented emergency, a program deferral to a future cohort may be considered. Full policy documentation is provided at enrollment.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Is there job placement assistance after graduation?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <p>Yes. Atelier Onyx maintains active partnerships with curated salons, spas, and nail studios. Graduates are submitted directly to partner employers, and career support—including resume review, interview prep, and portfolio guidance—continues for 90 days post-graduation.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ FINAL CTA ══════════════════ -->
+<section id="final-cta">
+  <div class="final-cta-bg"></div>
+  <div class="final-cta-content">
+    <div class="container">
+      <span class="overline">Begin Your Application</span>
+      <h2>Your Next Chapter<br><em style="color:var(--gold)">Starts Here.</em></h2>
+      <p>Twelve seats. Four cohorts per year. A program that changes careers, not just adds credentials. When you're ready to be serious about it—we're ready for you.</p>
+      <div class="final-ctas">
+        <a href="#" class="btn btn-gold btn-arrow">Apply Now — It's Free</a>
+        <a href="#" class="btn btn-ghost">Schedule an In-Person Tour</a>
+      </div>
+      <div class="final-availability">
+        <div class="availability-dot"></div>
+        Applications Open · Next Cohort Starts September 2026
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ FOOTER ══════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <a href="#" class="footer-logo">Atelier Onyx</a>
+      <div class="footer-links">
+        <a href="#about">About</a>
+        <a href="#programs">Programs</a>
+        <a href="#clinic">Clinic</a>
+        <a href="#outcomes">Outcomes</a>
+        <a href="#tuition">Tuition</a>
+        <a href="#faq">FAQ</a>
+        <a href="#">Instagram</a>
+        <a href="#">Contact</a>
+      </div>
+      <div class="footer-copy">© 2026 Atelier Onyx Academy · All Rights Reserved</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── NAV scroll behavior ──
+const nav = document.getElementById('main-nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ── Scroll animations ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// ── Program accordion ──
+function toggleProgram(card) {
+  const detail = card.nextElementSibling;
+  const isOpen = detail.style.display === 'block';
+  document.querySelectorAll('.program-detail').forEach(d => d.style.display = 'none');
+  document.querySelectorAll('.program-card').forEach(c => c.style.background = '');
+  if (!isOpen) {
+    detail.style.display = 'block';
+    card.style.background = 'rgba(58,43,31,0.04)';
+  }
+}
+
+// ── FAQ accordion ──
+function toggleFaq(btn) {
+  const item = btn.closest('.faq-item');
+  const wasOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!wasOpen) item.classList.add('open');
+}
+
+// ── Mobile nav ──
+let menuOpen = false;
+function toggleMenu() {
+  menuOpen = !menuOpen;
+  // Simple mobile menu - create overlay on demand
+  let overlay = document.getElementById('mobile-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'mobile-overlay';
+    overlay.style.cssText = `
+      position:fixed;top:0;left:0;right:0;bottom:0;
+      background:rgba(26,20,16,0.97);z-index:99;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;
+      font-family:'Cormorant Garamond',serif;
+    `;
+    const links = ['#programs','#clinic','#outcomes','#tuition','#enrollment','#faq'];
+    const labels = ['Programs','The Clinic','Outcomes','Tuition','Apply Now','FAQ'];
+    links.forEach((href, i) => {
+      const a = document.createElement('a');
+      a.href = href; a.textContent = labels[i];
+      a.style.cssText = `color:rgba(247,243,238,0.8);font-size:2rem;text-decoration:none;letter-spacing:0.05em;transition:color 0.3s;`;
+      a.addEventListener('click', () => { overlay.remove(); menuOpen = false; });
+      overlay.appendChild(a);
+    });
+    const closeBtn = document.createElement('button');
+    closeBtn.textContent = '×';
+    closeBtn.style.cssText = `position:absolute;top:1.5rem;right:2rem;background:none;border:none;color:rgba(247,243,238,0.5);font-size:2rem;cursor:pointer;`;
+    closeBtn.onclick = () => { overlay.remove(); menuOpen = false; };
+    overlay.appendChild(closeBtn);
+    document.body.appendChild(overlay);
+  } else {
+    overlay.remove();
+  }
+}
+
+// ── Stagger child fades ──
+document.querySelectorAll('.outcomes-stats .stat-box, .program-card, .support-card, .outcome-card').forEach((el, i) => {
+  el.classList.add('fade-up');
+  el.style.transitionDelay = `${i * 0.08}s`;
+  observer.observe(el);
+});
+</script>
+</body>
+</html>

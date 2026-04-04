@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Atelier Onyx — Time Clock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Mono:wght@300;400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0E0C0A; --surface:#151210; --raised:#1C1916; --hover:#221F1B;
+  --border:rgba(255,255,255,0.07); --border-gold:rgba(201,169,110,0.3);
+  --gold:#C9A96E; --cream:#F7F3EE; --tp:rgba(237,232,226,0.9);
+  --ts:rgba(237,232,226,0.5); --tm:rgba(237,232,226,0.25);
+  --green:#6EAD7A; --green-bg:rgba(110,173,122,0.12);
+  --amber:#C9A96E; --amber-bg:rgba(201,169,110,0.12);
+  --red:#C47A7A;   --red-bg:rgba(196,122,122,0.12);
+  --blue:#7A9AC4;  --blue-bg:rgba(122,154,196,0.12);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:'Jost',sans-serif;font-weight:300;color:var(--tp);display:flex;flex-direction:column;user-select:none}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;width:100%;height:100%}
+.screen.active{display:flex}
+
+/* ══ HOME SCREEN ══ */
+.home-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(201,169,110,0.06),transparent 55%)}
+.home-header{padding:2rem 2.5rem 0;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.home-logo{font-family:'Cormorant Garamond',serif;font-size:1.1rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cream)}
+.home-clock{text-align:right}
+.home-time{font-family:'DM Mono',monospace;font-size:1.8rem;color:var(--cream);line-height:1}
+.home-date{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--ts);margin-top:.2rem;letter-spacing:.08em}
+.home-body{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.5rem;padding:1.5rem;position:relative;z-index:1}
+.home-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,6vw,3.2rem);color:var(--cream);text-align:center;line-height:1.05}
+.home-title em{color:var(--gold);font-style:italic}
+.home-sub{font-size:.82rem;color:var(--ts);text-align:center;letter-spacing:.05em;margin-bottom:.5rem}
+.home-actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;width:100%;max-width:580px}
+.action-card{flex:1;min-width:180px;max-width:260px;padding:2rem 1.5rem;border:1px solid var(--border);background:var(--surface);cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center;border-radius:2px}
+.action-card:hover,.action-card:active{background:var(--raised);border-color:var(--border-gold);transform:translateY(-2px)}
+.action-icon{font-size:2rem;line-height:1}
+.action-label{font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--ts)}
+.action-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--cream)}
+.clocked-in-panel{width:100%;max-width:480px;background:var(--green-bg);border:1px solid rgba(110,173,122,.3);padding:1.25rem 1.5rem;display:none;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.cip-info .cip-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--green)}
+.cip-info .cip-time{font-size:.7rem;color:rgba(110,173,122,.7);margin-top:.2rem;font-family:'DM Mono',monospace}
+.cip-duration{font-family:'DM Mono',monospace;font-size:1.4rem;color:var(--green);letter-spacing:.05em}
+.home-footer{padding:1rem 2.5rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.hf-note{font-size:.62rem;color:var(--tm);letter-spacing:.08em}
+.hf-admin{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tm);cursor:pointer;padding:.4rem .75rem;border:1px solid var(--border);background:none;transition:color .2s}
+.hf-admin:hover{color:var(--ts)}
+
+/* ══ PIN SCREEN ══ */
+.pin-bg{position:absolute;inset:0;background:var(--bg)}
+.pin-shell{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;gap:1.5rem}
+.pin-back{position:absolute;top:1.5rem;left:1.5rem;background:none;border:none;color:var(--ts);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:.4rem;padding:.5rem;transition:color .2s}
+.pin-back:hover{color:var(--tp)}
+.pin-type-badge{font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;padding:.3rem .85rem;border-radius:20px}
+.badge-in{color:var(--green);background:var(--green-bg);border:1px solid rgba(110,173,122,.3)}
+.badge-out{color:var(--amber);background:var(--amber-bg);border:1px solid var(--border-gold)}
+.pin-title{font-family:'Cormorant Garamond',serif;font-size:1.9rem;color:var(--cream);text-align:center}
+.pin-sub{font-size:.78rem;color:var(--ts);text-align:center;max-width:320px;line-height:1.65}
+.pin-display{display:flex;gap:.75rem;align-items:center;justify-content:center;height:28px}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:1px solid var(--border-gold);background:transparent;transition:all .2s}
+.pin-dot.filled{background:var(--gold);border-color:var(--gold)}
+.pin-dot.error-dot{background:var(--red);border-color:var(--red);animation:shake .4s ease}
+.pin-keypad{display:grid;grid-template-columns:repeat(3,88px);gap:.65rem;justify-content:center}
+.key{width:88px;height:72px;background:var(--surface);border:1px solid var(--border);color:var(--tp);cursor:pointer;transition:all .16s;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.18rem;border-radius:2px}
+.key:hover,.key:active{background:var(--raised);border-color:var(--border-gold)}
+.key .k-num{font-family:'DM Mono',monospace;font-size:1.4rem;color:var(--cream);line-height:1}
+.key .k-sub{font-size:.42rem;letter-spacing:.25em;text-transform:uppercase;color:var(--tm);line-height:1}
+.key-del{background:none;border-color:transparent}
+.key-del:hover{border-color:var(--border)}
+.key-enter{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.key-enter:hover{background:#D4B87A}
+.key-enter .k-num{color:var(--bg)}
+.pin-error{font-size:.72rem;color:var(--red);height:18px;text-align:center;transition:opacity .2s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ══ SESSION TYPE SCREEN ══ */
+.stype-shell{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;gap:1.5rem}
+.stype-title{font-family:'Cormorant Garamond',serif;font-size:1.9rem;color:var(--cream);text-align:center}
+.stype-sub{font-size:.8rem;color:var(--ts);text-align:center}
+.stype-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem;width:100%;max-width:560px}
+.stype-card{padding:1.5rem 1rem;border:1px solid var(--border);background:var(--surface);cursor:pointer;transition:all .2s;text-align:center;display:flex;flex-direction:column;gap:.65rem;border-radius:2px}
+.stype-card:hover,.stype-card:active{background:var(--raised);border-color:var(--border-gold)}
+.stype-card.selected{border-color:var(--gold);background:rgba(201,169,110,.08)}
+.stype-icon{font-size:1.5rem;line-height:1}
+.stype-name{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--cream)}
+.stype-desc{font-size:.62rem;color:var(--ts);line-height:1.5;letter-spacing:.03em}
+.stype-hours{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--gold)}
+.stype-btn{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;padding:.85rem 2.5rem;background:var(--gold);color:var(--bg);border:none;cursor:pointer;transition:all .2s}
+.stype-btn:hover{background:#D4B87A}
+.stype-btn:disabled{background:var(--border);color:var(--tm);cursor:not-allowed}
+
+/* ══ CLOCK OUT CONFIRM ══ */
+.cout-shell{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;gap:1.25rem}
+.cout-card{background:var(--surface);border:1px solid var(--border);padding:2rem 2.5rem;text-align:center;width:100%;max-width:420px}
+.cout-name{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--cream);margin-bottom:.5rem}
+.cout-session{font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ts);margin-bottom:1.5rem}
+.cout-hours{font-family:'DM Mono',monospace;font-size:3rem;color:var(--green);line-height:1;margin-bottom:.25rem}
+.cout-hours-label{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ts)}
+.cout-meta{display:flex;gap:0;margin:1.5rem 0;border:1px solid var(--border)}
+.cout-meta-item{flex:1;padding:.85rem;border-right:1px solid var(--border);text-align:center}
+.cout-meta-item:last-child{border-right:none}
+.cout-meta-lbl{font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);margin-bottom:.3rem}
+.cout-meta-val{font-family:'DM Mono',monospace;font-size:.82rem;color:var(--tp)}
+.cout-actions{display:flex;gap:.75rem;justify-content:center}
+.cout-btn{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;padding:.75rem 1.5rem;border:none;cursor:pointer;transition:all .2s}
+.cout-btn-cancel{background:none;border:1px solid var(--border);color:var(--ts)}
+.cout-btn-cancel:hover{border-color:var(--border-gold);color:var(--tp)}
+.cout-btn-confirm{background:var(--amber);color:var(--bg)}
+.cout-btn-confirm:hover{background:#D4B87A}
+.cout-total-bar{background:var(--raised);border:1px solid var(--border);padding:1rem 1.5rem;width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center}
+.ctb-label{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ts)}
+.ctb-vals{display:flex;gap:1.5rem;align-items:center}
+.ctb-item{text-align:right}
+.ctb-num{font-family:'DM Mono',monospace;font-size:1rem;color:var(--cream)}
+.ctb-lbl{font-size:.52rem;letter-spacing:.15em;text-transform:uppercase;color:var(--tm)}
+
+/* ══ SUCCESS SCREEN ══ */
+.success-shell{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;gap:1rem;text-align:center}
+.success-icon{font-size:3rem;animation:popIn .4s cubic-bezier(.175,.885,.32,1.275)}
+.success-title{font-family:'Cormorant Garamond',serif;font-size:2.2rem;color:var(--cream)}
+.success-title em{font-style:italic}
+.success-detail{font-family:'DM Mono',monospace;font-size:.9rem;color:var(--ts)}
+.success-countdown{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tm);margin-top:1rem}
+.success-countdown strong{color:var(--gold)}
+@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ══ ADMIN MODAL ══ */
+.admin-modal{display:none;position:fixed;inset:0;z-index:100;background:rgba(14,12,10,.9);align-items:center;justify-content:center;padding:1.5rem}
+.admin-modal.open{display:flex}
+.admin-box{background:var(--surface);border:1px solid var(--border);padding:2rem;width:100%;max-width:380px}
+.adm-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--cream);margin-bottom:1.25rem}
+.adm-field{margin-bottom:1rem}
+.adm-field label{font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ts);display:block;margin-bottom:.4rem}
+.adm-field input{width:100%;background:var(--raised);border:1px solid var(--border);color:var(--tp);font-family:'Jost',sans-serif;font-size:.85rem;padding:.6rem .8rem;outline:none}
+.adm-field input:focus{border-color:var(--border-gold)}
+.adm-actions{display:flex;gap:.65rem;margin-top:1.25rem}
+.adm-btn{flex:1;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;padding:.65rem;border:1px solid var(--border);background:none;color:var(--ts);cursor:pointer;transition:all .2s}
+.adm-btn:hover{background:var(--hover);color:var(--tp)}
+.adm-btn.ok{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.adm-btn.ok:hover{background:#D4B87A}
+</style>
+</head>
+<body>
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#1A1410;padding:0.6rem 1.5rem;display:flex;align-items:center;gap:1rem;font-family:sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;">
+  <a href="index.html" style="color:#C9A96E;text-decoration:none;">&#8592; Back to Hub</a>
+  <span style="color:#3D2B1F;">|</span>
+  <span style="color:#8B7163;">Atelier Onyx</span>
+</div>
+
+<!-- ══════ HOME SCREEN ══════ -->
+<div class="screen active" id="screen-home">
+  <div class="home-bg"></div>
+  <div class="home-header">
+    <div class="home-logo">Atelier Onyx</div>
+    <div class="home-clock">
+      <div class="home-time" id="clockTime">--:--</div>
+      <div class="home-date" id="clockDate">---</div>
+    </div>
+  </div>
+
+  <div class="home-body">
+    <div>
+      <h1 class="home-title">Student <em>Time Clock</em></h1>
+      <p class="home-sub">Tap an option to begin</p>
+    </div>
+
+    <div class="home-actions">
+      <div class="action-card" onclick="startAction('in')">
+        <div class="action-icon">◈</div>
+        <div>
+          <div class="action-label">Tap to</div>
+          <div class="action-title">Clock In</div>
+        </div>
+      </div>
+      <div class="action-card" onclick="startAction('out')">
+        <div class="action-icon">◇</div>
+        <div>
+          <div class="action-label">Tap to</div>
+          <div class="action-title">Clock Out</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="clocked-in-panel" id="clockedInPanel">
+      <div class="cip-info">
+        <div class="cip-name" id="cipName">—</div>
+        <div class="cip-time" id="cipTime">Clocked in at —</div>
+      </div>
+      <div class="cip-duration" id="cipDuration">0:00:00</div>
+    </div>
+  </div>
+
+  <div class="home-footer">
+    <div class="hf-note">◈ &nbsp;Atelier Onyx — All sessions logged to student record</div>
+    <button class="hf-admin" onclick="openAdminModal()">Admin ▸</button>
+  </div>
+</div>
+
+<!-- ══════ PIN SCREEN ══════ -->
+<div class="screen" id="screen-pin">
+  <div class="pin-bg"></div>
+  <div class="pin-shell">
+    <button class="pin-back" onclick="goHome()">← Back</button>
+    <div class="pin-type-badge" id="pinBadge">Clock In</div>
+    <h2 class="pin-title" id="pinTitle">Enter your PIN</h2>
+    <p class="pin-sub">Your 4-digit PIN was set during portal onboarding.</p>
+    <div class="pin-display" id="pinDisplay">
+      <div class="pin-dot" id="d0"></div>
+      <div class="pin-dot" id="d1"></div>
+      <div class="pin-dot" id="d2"></div>
+      <div class="pin-dot" id="d3"></div>
+    </div>
+    <div class="pin-error" id="pinError"></div>
+    <div class="pin-keypad" id="pinKeypad">
+      <div class="key" onclick="keyPress('1')"><span class="k-num">1</span></div>
+      <div class="key" onclick="keyPress('2')"><span class="k-num">2</span><span class="k-sub">ABC</span></div>
+      <div class="key" onclick="keyPress('3')"><span class="k-num">3</span><span class="k-sub">DEF</span></div>
+      <div class="key" onclick="keyPress('4')"><span class="k-num">4</span><span class="k-sub">GHI</span></div>
+      <div class="key" onclick="keyPress('5')"><span class="k-num">5</span><span class="k-sub">JKL</span></div>
+      <div class="key" onclick="keyPress('6')"><span class="k-num">6</span><span class="k-sub">MNO</span></div>
+      <div class="key" onclick="keyPress('7')"><span class="k-num">7</span><span class="k-sub">PQRS</span></div>
+      <div class="key" onclick="keyPress('8')"><span class="k-num">8</span><span class="k-sub">TUV</span></div>
+      <div class="key" onclick="keyPress('9')"><span class="k-num">9</span><span class="k-sub">WXYZ</span></div>
+      <div class="key key-del" onclick="keyDel()"><span class="k-num" style="font-size:1.1rem">⌫</span></div>
+      <div class="key" onclick="keyPress('0')"><span class="k-num">0</span></div>
+      <div class="key key-enter" onclick="submitPin()"><span class="k-num" style="font-size:.7rem;letter-spacing:.1em">OK</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SESSION TYPE SCREEN ══════ -->
+<div class="screen" id="screen-stype">
+  <div class="home-bg"></div>
+  <div class="stype-shell">
+    <h2 class="stype-title" id="stypeName">Good morning, Maya</h2>
+    <p class="stype-sub">What type of session are you starting?</p>
+    <div class="stype-grid">
+      <div class="stype-card" onclick="selectSessionType('classroom', this)">
+        <div class="stype-icon">◈</div>
+        <div class="stype-name">Theory Class</div>
+        <div class="stype-desc">Lecture, demonstration, product science</div>
+        <div class="stype-hours">In-Person Hours</div>
+      </div>
+      <div class="stype-card" onclick="selectSessionType('lab', this)">
+        <div class="stype-icon">◇</div>
+        <div class="stype-name">Technique Lab</div>
+        <div class="stype-desc">Hands-on practice, skill work, drills</div>
+        <div class="stype-hours">In-Person Hours</div>
+      </div>
+      <div class="stype-card" onclick="selectSessionType('clinic', this)">
+        <div class="stype-icon">◉</div>
+        <div class="stype-name">Clinic Floor</div>
+        <div class="stype-desc">Live clients, supervised service</div>
+        <div class="stype-hours">In-Person Hours</div>
+      </div>
+    </div>
+    <button class="stype-btn" id="stypeConfirm" onclick="confirmClockIn()" disabled>Start Session →</button>
+  </div>
+</div>
+
+<!-- ══════ CLOCK OUT CONFIRM ══════ -->
+<div class="screen" id="screen-cout">
+  <div class="home-bg"></div>
+  <div class="cout-shell">
+    <button class="pin-back" onclick="goHome()">← Back</button>
+    <div class="cout-card">
+      <div class="cout-name" id="coutName">Maya Okonkwo</div>
+      <div class="cout-session" id="coutSession">Clinic Floor</div>
+      <div class="cout-hours" id="coutHours">3:42</div>
+      <div class="cout-hours-label">Hours this session</div>
+      <div class="cout-meta">
+        <div class="cout-meta-item"><div class="cout-meta-lbl">Clocked In</div><div class="cout-meta-val" id="coutIn">9:00 AM</div></div>
+        <div class="cout-meta-item"><div class="cout-meta-lbl">Clocking Out</div><div class="cout-meta-val" id="coutOut">12:42 PM</div></div>
+        <div class="cout-meta-item"><div class="cout-meta-lbl">Session Type</div><div class="cout-meta-val" id="coutType">Clinic</div></div>
+      </div>
+      <div class="cout-actions">
+        <button class="cout-btn cout-btn-cancel" onclick="goHome()">Cancel</button>
+        <button class="cout-btn cout-btn-confirm" onclick="confirmClockOut()">Confirm Clock Out</button>
+      </div>
+    </div>
+    <div class="cout-total-bar">
+      <div class="ctb-label">Running Totals</div>
+      <div class="ctb-vals">
+        <div class="ctb-item"><div class="ctb-num" id="ctbInPerson">—</div><div class="ctb-lbl">In-Person Hrs</div></div>
+        <div class="ctb-item"><div class="ctb-num" id="ctbOnline">—</div><div class="ctb-lbl">Online Hrs</div></div>
+        <div class="ctb-item"><div class="ctb-num" id="ctbTotal">—</div><div class="ctb-lbl">Total / 300</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SUCCESS SCREEN ══════ -->
+<div class="screen" id="screen-success">
+  <div class="home-bg"></div>
+  <div class="success-shell">
+    <div class="success-icon" id="successIcon">◈</div>
+    <h2 class="success-title" id="successTitle">You're <em>clocked in.</em></h2>
+    <div class="success-detail" id="successDetail">9:00 AM · Clinic Floor</div>
+    <div class="success-countdown">Returning to home in <strong id="countdown">5</strong> seconds</div>
+  </div>
+</div>
+
+<!-- ══════ ADMIN MODAL ══════ -->
+<div class="admin-modal" id="adminModal">
+  <div class="admin-box">
+    <div class="adm-title">Admin Access</div>
+    <div class="adm-field">
+      <label>Admin PIN</label>
+      <input type="password" id="adminPin" placeholder="Enter admin PIN" onkeydown="if(event.key==='Enter')checkAdminPin()">
+    </div>
+    <div class="adm-actions">
+      <button class="adm-btn" onclick="closeAdminModal()">Cancel</button>
+      <button class="adm-btn ok" onclick="checkAdminPin()">Access Dashboard →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── Firebase Config ── */
+const FIREBASE_ENABLED = false;
+const firebaseConfig = { apiKey:"YOUR_KEY", projectId:"YOUR_ID" };
+
+/* ── DEMO STUDENT DATA
+   In production loaded from Firestore /students
+   Keyed by PIN (in production: hash the PIN, don't store plain)
+── */
+const STUDENTS = {
+  '1234': { id:'STU-001', name:'Maya Okonkwo',    cohort:'Sep 2026', inPersonHours:47.5, onlineHours:12.5 },
+  '2345': { id:'STU-002', name:'Jordyn Rivera',   cohort:'Sep 2026', inPersonHours:38.0, onlineHours:9.5  },
+  '3456': { id:'STU-003', name:'Tara Mensah',     cohort:'Sep 2026', inPersonHours:21.0, onlineHours:6.0  },
+  '4567': { id:'STU-004', name:'Camille Dubois',  cohort:'Jan 2027', inPersonHours:62.5, onlineHours:18.0 },
+  '5678': { id:'STU-005', name:'Aaliyah Torres',  cohort:'Sep 2026', inPersonHours:15.5, onlineHours:4.0  },
+};
+
+/* ── STATE ── */
+let clockAction = 'in'; // 'in' | 'out'
+let pinInput = '';
+let currentStudent = null;
+let sessionType = null;
+let clockInTime = null;
+let countdownTimer = null;
+let sessionDurationTimer = null;
+let activeSession = JSON.parse(sessionStorage.getItem('activeSession') || 'null');
+
+/* ── CLOCK ── */
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clockTime').textContent = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  document.getElementById('clockDate').textContent = now.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'});
+  if (activeSession) updateSessionDuration();
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+function updateSessionDuration() {
+  if (!activeSession) return;
+  const elapsed = Date.now() - activeSession.clockInMs;
+  const h = Math.floor(elapsed / 3600000);
+  const m = Math.floor((elapsed % 3600000) / 60000);
+  const s = Math.floor((elapsed % 60000) / 1000);
+  document.getElementById('cipDuration').textContent = `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  document.getElementById('cipName').textContent = activeSession.studentName;
+  document.getElementById('cipTime').textContent = `Clocked in at ${activeSession.clockInTime} · ${activeSession.sessionType}`;
+  document.getElementById('clockedInPanel').style.display = 'flex';
+}
+
+/* ── SCREEN SWITCHING ── */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function goHome() {
+  pinInput = '';
+  sessionType = null;
+  currentStudent = null;
+  renderPinDots();
+  showScreen('home');
+}
+
+/* ── HOME ACTIONS ── */
+function startAction(action) {
+  clockAction = action;
+  pinInput = '';
+  renderPinDots();
+  document.getElementById('pinError').textContent = '';
+  document.getElementById('pinBadge').textContent = action === 'in' ? 'Clock In' : 'Clock Out';
+  document.getElementById('pinBadge').className = `pin-type-badge ${action === 'in' ? 'badge-in' : 'badge-out'}`;
+  document.getElementById('pinTitle').textContent = action === 'in' ? 'Enter your PIN to clock in' : 'Enter your PIN to clock out';
+  showScreen('pin');
+}
+
+/* ── PIN ── */
+function keyPress(digit) {
+  if (pinInput.length >= 4) return;
+  pinInput += digit;
+  renderPinDots();
+  if (pinInput.length === 4) setTimeout(submitPin, 150);
+}
+
+function keyDel() {
+  pinInput = pinInput.slice(0,-1);
+  renderPinDots();
+  document.getElementById('pinError').textContent = '';
+}
+
+function renderPinDots(error = false) {
+  for (let i = 0; i < 4; i++) {
+    const dot = document.getElementById('d' + i);
+    dot.classList.remove('filled', 'error-dot');
+    if (i < pinInput.length) dot.classList.add(error ? 'error-dot' : 'filled');
+  }
+}
+
+function submitPin() {
+  if (pinInput.length < 4) {
+    document.getElementById('pinError').textContent = 'Please enter your full 4-digit PIN.';
+    return;
+  }
+  const student = STUDENTS[pinInput];
+  if (!student) {
+    renderPinDots(true);
+    document.getElementById('pinError').textContent = 'PIN not recognized. Try again.';
+    setTimeout(() => {
+      pinInput = '';
+      renderPinDots(false);
+      document.getElementById('pinError').textContent = '';
+    }, 1200);
+    return;
+  }
+  currentStudent = student;
+  if (clockAction === 'in') {
+    if (activeSession && activeSession.studentId === student.id) {
+      document.getElementById('pinError').textContent = `${student.name.split(' ')[0]} is already clocked in.`;
+      return;
+    }
+    document.getElementById('stypeName').textContent = `Good ${getGreeting()}, ${student.name.split(' ')[0]}`;
+    showScreen('stype');
+  } else {
+    if (!activeSession || activeSession.studentId !== student.id) {
+      document.getElementById('pinError').textContent = `${student.name.split(' ')[0]} is not currently clocked in.`;
+      return;
+    }
+    prepareClockOut();
+    showScreen('cout');
+  }
+}
+
+function getGreeting() {
+  const h = new Date().getHours();
+  return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+}
+
+/* ── SESSION TYPE ── */
+function selectSessionType(type, card) {
+  sessionType = type;
+  document.querySelectorAll('.stype-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  document.getElementById('stypeConfirm').disabled = false;
+}
+
+function confirmClockIn() {
+  if (!sessionType || !currentStudent) return;
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  clockInTime = now;
+
+  activeSession = {
+    studentId: currentStudent.id,
+    studentName: currentStudent.name,
+    sessionType: formatSessionType(sessionType),
+    clockInTime: timeStr,
+    clockInMs: now.getTime(),
+    date: now.toISOString().slice(0,10),
+  };
+  sessionStorage.setItem('activeSession', JSON.stringify(activeSession));
+
+  // Write to Firestore in production
+  if (FIREBASE_ENABLED) clockInFirestore(activeSession);
+
+  showSuccessScreen('in', timeStr);
+}
+
+/* ── CLOCK OUT ── */
+function prepareClockOut() {
+  const now = new Date();
+  const elapsed = now.getTime() - activeSession.clockInMs;
+  const hours = elapsed / 3600000;
+  const hDisplay = formatDuration(elapsed);
+  document.getElementById('coutName').textContent = activeSession.studentName;
+  document.getElementById('coutSession').textContent = activeSession.sessionType;
+  document.getElementById('coutHours').textContent = hDisplay;
+  document.getElementById('coutIn').textContent = activeSession.clockInTime;
+  document.getElementById('coutOut').textContent = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  document.getElementById('coutType').textContent = activeSession.sessionType;
+
+  // Running totals
+  const s = currentStudent;
+  const newIP = (s.inPersonHours + hours).toFixed(1);
+  document.getElementById('ctbInPerson').textContent = `${newIP}h`;
+  document.getElementById('ctbOnline').textContent = `${s.onlineHours}h`;
+  document.getElementById('ctbTotal').textContent = `${(parseFloat(newIP)+s.onlineHours).toFixed(1)}h`;
+}
+
+function confirmClockOut() {
+  const now = new Date();
+  const elapsed = now.getTime() - activeSession.clockInMs;
+  const hours = (elapsed / 3600000).toFixed(2);
+  const timeStr = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+  // Write attendance record to Firestore
+  if (FIREBASE_ENABLED) clockOutFirestore(activeSession, hours, now);
+
+  activeSession = null;
+  sessionStorage.removeItem('activeSession');
+  document.getElementById('clockedInPanel').style.display = 'none';
+  showSuccessScreen('out', timeStr, hours);
+}
+
+/* ── SUCCESS SCREEN ── */
+function showSuccessScreen(action, timeStr, hours = null) {
+  const isIn = action === 'in';
+  document.getElementById('successIcon').textContent = isIn ? '◈' : '◇';
+  document.getElementById('successTitle').innerHTML = isIn
+    ? `You're <em>clocked in.</em>`
+    : `Session <em>complete.</em>`;
+  document.getElementById('successDetail').textContent = isIn
+    ? `${timeStr} · ${formatSessionType(sessionType)}`
+    : `${hours} hours logged · ${activeSession?.sessionType || ''}`;
+
+  showScreen('success');
+
+  let count = 5;
+  document.getElementById('countdown').textContent = count;
+  clearInterval(countdownTimer);
+  countdownTimer = setInterval(() => {
+    count--;
+    document.getElementById('countdown').textContent = count;
+    if (count <= 0) { clearInterval(countdownTimer); goHome(); }
+  }, 1000);
+}
+
+/* ── ADMIN MODAL ── */
+function openAdminModal() { document.getElementById('adminModal').classList.add('open'); document.getElementById('adminPin').focus(); }
+function closeAdminModal() { document.getElementById('adminModal').classList.remove('open'); document.getElementById('adminPin').value = ''; }
+function checkAdminPin() {
+  const pin = document.getElementById('adminPin').value;
+  if (pin === '0000') { // Replace with real admin PIN check
+    window.location.href = 'admin-dashboard.html';
+  } else {
+    document.getElementById('adminPin').style.borderColor = 'var(--red)';
+    setTimeout(() => document.getElementById('adminPin').style.borderColor = '', 1000);
+  }
+}
+
+/* ── HELPERS ── */
+function formatSessionType(type) {
+  return {classroom:'Theory Class', lab:'Technique Lab', clinic:'Clinic Floor'}[type] || type;
+}
+function formatDuration(ms) {
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  return `${h}:${String(m).padStart(2,'0')}`;
+}
+
+/* ── FIREBASE HELPERS ── */
+async function clockInFirestore(session) {
+  try {
+    const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
+    const { getFirestore, collection, addDoc, serverTimestamp } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+    const db = getFirestore(initializeApp(firebaseConfig));
+    await addDoc(collection(db, 'attendance'), {
+      studentId: session.studentId,
+      date: session.date,
+      sessionType: session.sessionType,
+      clockIn: serverTimestamp(),
+      status: 'active'
+    });
+  } catch(e) { console.error(e); }
+}
+
+async function clockOutFirestore(session, hours, clockOutTime) {
+  // In production: update the attendance doc with clockOut time + hours
+  console.log('Clock out:', session.studentId, hours, 'hours');
+}
+
+/* ── RESTORE ACTIVE SESSION ── */
+if (activeSession) {
+  updateSessionDuration();
+  document.getElementById('clockedInPanel').style.display = 'flex';
+}
+
+/* ── KEYBOARD SUPPORT ── */
+document.addEventListener('keydown', e => {
+  const screen = document.querySelector('.screen.active').id;
+  if (screen === 'screen-pin') {
+    if (e.key >= '0' && e.key <= '9') keyPress(e.key);
+    else if (e.key === 'Backspace') keyDel();
+    else if (e.key === 'Enter') submitPin();
+  }
+  if (screen === 'screen-admin') {
+    if (e.key === 'Escape') closeAdminModal();
+  }
+});
+</script>
+</body>
+</html>

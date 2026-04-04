@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinic Credits — Atelier Onyx</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E0C0A;--bg2:#151210;--bg3:#1C1916;--bg4:#222018;--bg5:#2A2520;
+  --b:rgba(255,255,255,0.07);--bg-:rgba(201,169,110,0.3);
+  --gold:#C9A96E;--gold2:#E2C98A;--gold3:rgba(201,169,110,0.10);
+  --cream:#F7F3EE;--tp:rgba(237,232,226,0.92);--ts:rgba(237,232,226,0.50);
+  --tm:rgba(237,232,226,0.26);--td:rgba(237,232,226,0.10);
+  --ok:#6EAD7A;--ok2:rgba(110,173,122,0.12);
+  --err:#C47A7A;--err2:rgba(196,122,122,0.12);
+  --amber:#C4A87A;--blue:#7A9AC4;--purple:#9E8EC4;
+  --bronze:#C4A87A;--silver:#9E9E9E;--elite:#E2C98A;
+  --fd:'Cormorant Garamond',Georgia,serif;--fb:'Jost',sans-serif;--fm:'DM Mono',monospace;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:14px}
+body{background:var(--bg);color:var(--tp);font-family:var(--fb);font-weight:300;min-height:100vh;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-thumb{background:var(--b)}
+button{font-family:var(--fb);cursor:pointer}
+input,select,textarea{font-family:var(--fb)}
+
+/* LAYOUT */
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.sidenav{background:var(--bg2);border-right:1px solid var(--b);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.nl{padding:1.25rem 1.25rem .85rem;border-bottom:1px solid var(--b)}
+.nl-name{font-family:var(--fd);font-size:1rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cream);display:block}
+.nl-badge{font-size:.5rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-top:.15rem;display:block}
+.ns{padding:.75rem .5rem .25rem}
+.ns-lbl{font-size:.5rem;letter-spacing:.28em;text-transform:uppercase;color:var(--tm);padding:.1rem .65rem .4rem;display:block}
+.ni{display:flex;align-items:center;gap:.65rem;padding:.58rem .7rem;cursor:pointer;transition:all .16s;color:var(--ts);font-size:.74rem;border:none;background:none;width:100%;text-align:left}
+.ni:hover{background:var(--bg4);color:var(--tp)}
+.ni.active{background:var(--bg5);color:var(--cream)}
+.ni.active .ic{color:var(--gold)}
+.ic{font-size:.78rem;width:13px;text-align:center;flex-shrink:0}
+.nb{margin-left:auto;font-size:.52rem;padding:.1rem .35rem;border-radius:8px;font-family:var(--fm);line-height:1.4}
+.nb.gold{background:var(--gold);color:var(--bg)}
+.nb.ok{background:var(--ok);color:var(--bg)}
+.nav-bottom{margin-top:auto;padding:.65rem 1.25rem;border-top:1px solid var(--b);font-size:.6rem;color:var(--tm)}
+
+.main{display:flex;flex-direction:column}
+.topbar{height:50px;padding:0 1.35rem;border-bottom:1px solid var(--b);background:var(--bg2);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.bc{font-size:.65rem;color:var(--tm);display:flex;align-items:center;gap:.35rem}
+.bc .cur{color:var(--tp)}
+.tb-r{display:flex;align-items:center;gap:.6rem}
+.btn{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;padding:.38rem .85rem;border:1px solid var(--bg-);color:var(--gold);background:transparent;cursor:pointer;transition:all .2s}
+.btn:hover{background:var(--gold3)}
+.btn.pri{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.btn.pri:hover{background:var(--gold2)}
+.btn.ok{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.btn.danger{border-color:rgba(196,122,122,.4);color:var(--err)}
+.content{padding:1.25rem;flex:1}
+.view{display:none}
+.view.active{display:block;animation:vi .2s ease}
+@keyframes vi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.pt{font-family:var(--fd);font-size:clamp(1.4rem,3vw,1.9rem);color:var(--cream);margin-bottom:1.1rem}
+.pt em{color:var(--gold);font-style:italic}
+
+/* LEGAL BANNER */
+.legal-banner{background:rgba(201,169,110,.07);border:1px solid var(--bg-);padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;gap:.85rem;align-items:flex-start}
+.lb-icon{font-size:1rem;color:var(--gold);flex-shrink:0;margin-top:.05rem}
+.lb-body{font-size:.72rem;color:var(--ts);line-height:1.75}
+.lb-body strong{color:var(--tp);font-weight:400}
+
+/* STAT STRIP */
+.stat-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--b);margin-bottom:1.25rem}
+.sc{background:var(--bg3);padding:.9rem 1rem}
+.sc-l{font-size:.5rem;letter-spacing:.22em;text-transform:uppercase;color:var(--tm);margin-bottom:.3rem}
+.sc-v{font-family:var(--fd);font-size:1.85rem;color:var(--cream);line-height:1}
+.sc-v.gold{color:var(--gold)}.sc-v.ok{color:var(--ok)}.sc-v.err{color:var(--err)}
+
+/* STUDENT CREDIT CARDS */
+.student-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-bottom:1.25rem}
+.credit-card{background:var(--bg3);border:1px solid var(--b);overflow:hidden;cursor:pointer;transition:all .2s;position:relative}
+.credit-card:hover{border-color:rgba(201,169,110,.22);background:var(--bg4);transform:translateY(-1px)}
+.credit-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.credit-card.bronze::before{background:var(--bronze)}
+.credit-card.silver::before{background:var(--silver)}
+.credit-card.gold::before{background:var(--gold)}
+.credit-card.elite::before{background:var(--elite);box-shadow:0 0 12px rgba(226,201,138,.4)}
+.cc-header{padding:1rem 1.1rem .75rem;display:flex;align-items:flex-start;justify-content:space-between}
+.cc-left{flex:1}
+.cc-name{font-family:var(--fd);font-size:1.1rem;color:var(--cream);margin-bottom:.15rem}
+.cc-cohort{font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--tm)}
+.cc-tier-badge{font-size:.52rem;letter-spacing:.14em;text-transform:uppercase;padding:.22rem .6rem;border:1px solid;display:flex;align-items:center;gap:.3rem;white-space:nowrap;flex-shrink:0}
+.cc-tier-badge.bronze{color:var(--bronze);border-color:rgba(196,168,122,.4);background:rgba(196,168,122,.08)}
+.cc-tier-badge.silver{color:var(--silver);border-color:rgba(158,158,158,.4);background:rgba(158,158,158,.08)}
+.cc-tier-badge.gold{color:var(--gold);border-color:var(--bg-);background:var(--gold3)}
+.cc-tier-badge.elite{color:var(--elite);border-color:rgba(226,201,138,.5);background:rgba(226,201,138,.1)}
+.cc-balance{padding:0 1.1rem .85rem}
+.cc-bal-num{font-family:var(--fd);font-size:2.2rem;color:var(--ok);line-height:1}
+.cc-bal-lbl{font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);margin-top:.1rem}
+.cc-bar-wrap{padding:0 1.1rem .85rem}
+.cc-bar-row{display:flex;justify-content:space-between;font-size:.62rem;color:var(--tm);margin-bottom:.3rem}
+.cc-bar{height:4px;background:var(--b);border-radius:2px;overflow:hidden}
+.cc-bar-fill{height:100%;border-radius:2px;transition:width .6s}
+.cc-footer{padding:.65rem 1.1rem;border-top:1px solid var(--b);display:flex;justify-content:space-between;align-items:center;background:var(--bg2)}
+.cc-services{font-size:.62rem;color:var(--ts)}
+.cc-exp-warn{font-size:.58rem;color:var(--amber);display:flex;align-items:center;gap:.3rem}
+
+/* TRANSACTION FEED */
+.txn-row{display:flex;align-items:center;gap:.75rem;padding:.65rem 1.1rem;border-bottom:1px solid var(--b);transition:background .14s}
+.txn-row:last-child{border-bottom:none}
+.txn-row:hover{background:var(--bg4)}
+.txn-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.txn-info{flex:1;min-width:0}
+.txn-label{font-size:.76rem;color:var(--tp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.txn-meta{font-size:.62rem;color:var(--tm);margin-top:.06rem}
+.txn-amount{font-family:var(--fd);font-size:1rem;flex-shrink:0}
+.txn-amount.earn{color:var(--ok)}
+.txn-amount.spend{color:var(--err)}
+.txn-amount.bonus{color:var(--gold)}
+.txn-amount.expire{color:var(--amber)}
+
+/* TIER DISPLAY */
+.tier-card{background:var(--bg3);border:1px solid var(--b);padding:1.25rem;margin-bottom:.85rem;position:relative;overflow:hidden}
+.tier-card::after{content:'';position:absolute;top:0;bottom:0;left:0;width:3px}
+.tier-card.bronze::after{background:var(--bronze)}
+.tier-card.silver::after{background:var(--silver)}
+.tier-card.gold::after{background:var(--gold)}
+.tier-card.elite::after{background:var(--elite)}
+.tier-name{font-family:var(--fd);font-size:1.25rem;color:var(--cream);margin-bottom:.25rem}
+.tier-req{font-size:.65rem;color:var(--ts);margin-bottom:.65rem}
+.tier-mult{font-family:var(--fm);font-size:.72rem;color:var(--gold);background:var(--gold3);border:1px solid var(--bg-);padding:.2rem .6rem;display:inline-block;margin-bottom:.65rem}
+.tier-perks{display:flex;flex-direction:column;gap:.3rem}
+.tier-perk{font-size:.72rem;color:var(--ts);display:flex;align-items:flex-start;gap:.5rem}
+.tier-perk::before{content:'◈';color:var(--gold);flex-shrink:0}
+
+/* EARNING RATES TABLE */
+.earn-tbl{width:100%;border-collapse:collapse}
+.earn-tbl th{font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .85rem;text-align:left;border-bottom:1px solid var(--b);background:var(--bg2)}
+.earn-tbl td{padding:.65rem .85rem;font-size:.76rem;color:var(--ts);border-bottom:1px solid var(--b)}
+.earn-tbl tr:last-child td{border-bottom:none}
+.earn-tbl tr:hover td{background:var(--bg4)}
+.earn-rate{font-family:var(--fm);font-size:.72rem;color:var(--ok);font-weight:500}
+.earn-pct{font-size:.64rem;color:var(--tm);margin-top:.06rem}
+
+/* CREDIT STORE */
+.store-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.85rem}
+.store-card{background:var(--bg3);border:1px solid var(--b);padding:1.1rem;transition:all .2s;cursor:pointer;position:relative;overflow:hidden}
+.store-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--gold);transform:scaleX(0);transition:transform .2s}
+.store-card:hover{background:var(--bg4);border-color:rgba(201,169,110,.22)}
+.store-card:hover::after{transform:scaleX(1)}
+.store-card.locked{opacity:.45;cursor:not-allowed}
+.store-card.locked::after{display:none}
+.sc-cat{font-size:.5rem;letter-spacing:.16em;text-transform:uppercase;color:var(--tm);margin-bottom:.4rem}
+.sc-name{font-size:.78rem;color:var(--cream);line-height:1.3;margin-bottom:.5rem}
+.sc-price-row{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.25rem}
+.sc-credit{font-family:var(--fd);font-size:1.2rem;color:var(--gold)}
+.sc-worth{font-size:.62rem;color:var(--tm);text-decoration:line-through}
+.sc-savings{font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ok);background:var(--ok2);padding:.14rem .4rem;border:1px solid rgba(110,173,122,.25)}
+
+/* GOALS */
+.goal-card{background:var(--bg3);border:1px solid var(--b);padding:1rem 1.1rem;margin-bottom:.75rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.goal-card.achieved{border-color:rgba(110,173,122,.3);background:var(--ok2)}
+.goal-icon{font-size:1.1rem;flex-shrink:0}
+.goal-icon.achieved{color:var(--ok)}
+.goal-icon.pending{color:var(--tm)}
+.goal-body{flex:1;min-width:0}
+.goal-title{font-size:.8rem;color:var(--tp);margin-bottom:.18rem}
+.goal-reward{font-size:.65rem;color:var(--ts);line-height:1.55}
+.goal-prog{margin-top:.45rem}
+.goal-bar{height:4px;background:var(--b);border-radius:2px;overflow:hidden;margin-top:.3rem}
+.goal-fill{height:100%;border-radius:2px;background:var(--ok);transition:width .6s}
+.goal-pct{font-size:.58rem;color:var(--tm)}
+
+/* ADMIN CONTROLS */
+.issue-form{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:.75rem;align-items:end;margin-bottom:1rem}
+.form-f{display:flex;flex-direction:column;gap:.3rem}
+.fl{font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm)}
+.fi{background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-family:var(--fb);font-size:.8rem;padding:.55rem .78rem;outline:none;transition:border-color .2s;width:100%;-webkit-appearance:none}
+.fi:focus{border-color:var(--bg-)}
+
+/* PANEL */
+.panel{background:var(--bg3);border:1px solid var(--b);overflow:hidden;margin-bottom:1.1rem}
+.ph{padding:.85rem 1.1rem;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.ph-t{font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ts)}
+
+/* MODAL */
+.modal-ov{position:fixed;inset:0;z-index:200;background:rgba(14,12,10,.9);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .22s;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal-ov.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--b);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;transform:scale(.97);transition:transform .22s}
+.modal-ov.open .modal{transform:scale(1)}
+.modal-h{padding:1.1rem 1.3rem;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:5}
+.m-title{font-family:var(--fd);font-size:1.2rem;color:var(--cream)}
+.m-cls{background:none;border:none;color:var(--tm);cursor:pointer;font-size:1rem}
+.modal-b{padding:1.1rem 1.3rem}
+.modal-foot{padding:1rem 1.3rem;border-top:1px solid var(--b);display:flex;justify-content:flex-end;gap:.55rem;position:sticky;bottom:0;background:var(--bg2)}
+.mbtn{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;padding:.52rem 1.05rem;border:1px solid var(--b);background:none;color:var(--ts);cursor:pointer;transition:all .2s}
+.mbtn:hover{background:var(--bg4);color:var(--tp)}
+.mbtn.ok{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+
+/* TOAST */
+.toast-c{position:fixed;bottom:1.25rem;right:1.25rem;z-index:300;display:flex;flex-direction:column;gap:.4rem}
+.toast{background:var(--bg2);border:1px solid var(--b);padding:.65rem 1rem;min-width:200px;max-width:320px;display:flex;align-items:center;gap:.55rem;font-size:.74rem;color:var(--tp);box-shadow:0 6px 24px rgba(0,0,0,.4);animation:tIn .22s ease}
+.toast.success{border-left:2px solid var(--ok)}.toast.warn{border-left:2px solid var(--gold)}.toast.error{border-left:2px solid var(--err)}
+.toast.removing{animation:tOut .22s ease forwards}
+@keyframes tIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+@keyframes tOut{to{opacity:0;transform:translateX(10px)}}
+
+@media(max-width:900px){.shell{grid-template-columns:1fr}.sidenav{display:none}}
+/* ── TIPS ── */
+.tip-row{display:flex;align-items:center;gap:.85rem;padding:.9rem 1.1rem;border-bottom:1px solid var(--b);transition:background .14s}
+.tip-row:hover{background:var(--bg4)}
+.tip-avatar{width:30px;height:30px;border-radius:50%;background:var(--bg5);border:1px solid var(--bg-);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:.9rem;color:var(--gold);flex-shrink:0}
+.tip-info{flex:1;min-width:0}
+.tip-name{font-size:.78rem;color:var(--tp)}
+.tip-svc{font-size:.62rem;color:var(--tm);margin-top:.06rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tip-amount{font-family:var(--fd);font-size:1.35rem;color:var(--gold);flex-shrink:0}
+.tip-pending{background:rgba(201,169,110,.06);border:1px solid var(--bg-);padding:.45rem .85rem;font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);flex-shrink:0;cursor:pointer;transition:all .18s}
+.tip-pending:hover{background:var(--gold3)}
+.tip-assigned{font-size:.62rem;color:var(--ok);flex-shrink:0}
+/* Tip total strip */
+.tip-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--b);margin-bottom:1.25rem}
+/* ── ACCOUNTING ── */
+.acct-row{display:flex;align-items:center;gap:.65rem;padding:.62rem 1.1rem;border-bottom:1px solid var(--b);font-size:.74rem}
+.acct-row:last-child{border-bottom:none}
+.acct-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.acct-desc{flex:1;color:var(--ts);line-height:1.4}
+.acct-dr{font-family:var(--fd);font-size:.88rem;min-width:72px;text-align:right}
+.acct-cr{font-family:var(--fd);font-size:.88rem;min-width:72px;text-align:right}
+.acct-section{font-size:.5rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ts);padding:.55rem 1.1rem;background:var(--bg2);border-bottom:1px solid var(--b)}
+/* P&L panel */
+.pl-row{display:flex;justify-content:space-between;padding:.5rem 1.1rem;border-bottom:1px solid var(--b);font-size:.78rem}
+.pl-row.header{background:var(--bg2);font-size:.5rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ts)}
+.pl-row.subtotal{background:var(--bg4);font-size:.76rem}
+.pl-row.total{background:rgba(110,173,122,.08);border-top:2px solid var(--ok);font-size:.85rem}
+.pl-row.total .pl-label{color:var(--ok)}
+.pl-row.total .pl-val{color:var(--ok);font-family:var(--fd);font-size:1.25rem}
+.pl-label{color:var(--ts)}
+.pl-val{font-family:var(--fm);font-size:.7rem;color:var(--tp)}
+@media(max-width:640px){.content{padding:1rem}.stat-strip{grid-template-columns:1fr 1fr}.student-grid{grid-template-columns:1fr}.store-grid{grid-template-columns:1fr 1fr}.issue-form{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#1A1410;padding:0.6rem 1.5rem;display:flex;align-items:center;gap:1rem;font-family:sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;">
+  <a href="index.html" style="color:#C9A96E;text-decoration:none;">&#8592; Back to Hub</a>
+  <span style="color:#3D2B1F;">|</span>
+  <span style="color:#8B7163;">Atelier Onyx</span>
+</div>
+<div class="shell">
+
+<!-- SIDENAV -->
+<nav class="sidenav">
+  <div class="nl">
+    <span class="nl-name">Atelier Onyx</span>
+    <span class="nl-badge">◈ Clinic Credits</span>
+  </div>
+  <div class="ns">
+    <span class="ns-lbl">Overview</span>
+    <button class="ni active" onclick="showView('dashboard',this)"><span class="ic">◈</span>Dashboard</button>
+    <button class="ni" onclick="showView('ledger',this)"><span class="ic">◇</span>Credit Ledger</button>
+    <button class="ni" onclick="showView('students',this)"><span class="ic">◉</span>All Students<span class="nb gold">5</span></button>
+  </div>
+  <div class="ns">
+    <span class="ns-lbl">Structure</span>
+    <button class="ni" onclick="showView('tiers',this)"><span class="ic">◈</span>Tiers & Rates</button>
+    <button class="ni" onclick="showView('goals',this)"><span class="ic">◇</span>Goals & Rewards</button>
+    <button class="ni" onclick="showView('store',this)"><span class="ic">◉</span>Credit Store</button>
+  </div>
+  <div class="ns">
+    <span class="ns-lbl">Admin</span>
+    <button class="ni" onclick="showView('issue',this)"><span class="ic">◈</span>Issue / Adjust</button>
+    <button class="ni" onclick="showView('policy',this)"><span class="ic">◇</span>Policy & Legal</button>
+  </div>
+  <div class="ns">
+    <span class="ns-lbl">Operations</span>
+    <button class="ni" onclick="showView('tips',this)"><span class="ic">◈</span>Tip Assignment<span class="nb gold" id="tipsBadge">3</span></button>
+    <button class="ni" onclick="showView('accounting',this)"><span class="ic">◇</span>Auto Accounting</button>
+  </div>
+  <div class="nav-bottom">Credits · Atelier Onyx Academy</div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="bc"><span>Clinic</span><span style="opacity:.3">›</span><span class="cur" id="bcCur">Dashboard</span></div>
+    <div class="tb-r">
+      <div style="display:flex;align-items:center;gap:.35rem;font-size:.62rem;color:var(--gold)"><span>◈</span><span>Non-cash institutional credit</span></div>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <h1 class="pt">Clinic <em>Credit Dashboard</em></h1>
+      <div class="legal-banner">
+        <div class="lb-icon">◈</div>
+        <div class="lb-body"><strong>Clinic Credit (non-cash).</strong> Credits earned through clinic participation and performance. Non-transferable, non-redeemable for cash. Spend on school-approved products and classes only. Maximum balance: $500. Expires 12 months after issuance.</div>
+      </div>
+      <div class="stat-strip" id="dashStats"></div>
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:1.25rem">
+        <div>
+          <div class="panel">
+            <div class="ph"><span class="ph-t">Student Credit Balances</span><button class="btn" onclick="showView('issue',null)">+ Issue Credits</button></div>
+            <div id="dashStudentList"></div>
+          </div>
+        </div>
+        <div>
+          <div class="panel" style="margin-bottom:1rem">
+            <div class="ph"><span class="ph-t">Recent Transactions</span></div>
+            <div id="dashRecentTxns" style="max-height:260px;overflow-y:auto"></div>
+          </div>
+          <div class="panel">
+            <div class="ph"><span class="ph-t">Credit Cost Ratio</span></div>
+            <div style="padding:1rem 1.1rem">
+              <div style="font-family:var(--fd);font-size:2rem;color:var(--gold);line-height:1;margin-bottom:.15rem" id="ccrNum">0%</div>
+              <div style="font-size:.62rem;color:var(--tm);margin-bottom:.85rem">Credits issued ÷ total service revenue</div>
+              <div style="height:6px;background:var(--b);border-radius:3px;overflow:hidden;margin-bottom:.6rem"><div id="ccrBar" style="height:100%;border-radius:3px;background:var(--ok);transition:width .6s;width:0%"></div></div>
+              <div style="font-size:.64rem;color:var(--ts);line-height:1.7">Target: <strong style="color:var(--tp)">15–30%</strong> of service revenue. Below 15% feels unmotivating. Above 30% compresses clinic margin.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEDGER -->
+    <div class="view" id="view-ledger">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.65rem">
+        <h1 class="pt">Credit <em>Ledger</em></h1>
+        <div style="display:flex;gap:.5rem;align-items:center">
+          <select onchange="filterLedger(this.value)" style="background:var(--bg3);border:1px solid var(--b);color:var(--ts);font-family:var(--fb);font-size:.72rem;padding:.35rem .65rem;outline:none;cursor:pointer;-webkit-appearance:none">
+            <option value="all">All Students</option>
+            <option value="STU-001">Maya Okonkwo</option>
+            <option value="STU-002">Jordyn Rivera</option>
+            <option value="STU-003">Tara Mensah</option>
+            <option value="STU-004">Camille Dubois</option>
+            <option value="STU-005">Aaliyah Torres</option>
+          </select>
+          <select onchange="filterLedgerType(this.value)" style="background:var(--bg3);border:1px solid var(--b);color:var(--ts);font-family:var(--fb);font-size:.72rem;padding:.35rem .65rem;outline:none;cursor:pointer;-webkit-appearance:none">
+            <option value="all">All Types</option>
+            <option value="earn">Earned</option>
+            <option value="bonus">Bonus</option>
+            <option value="spend">Spent</option>
+            <option value="expire">Expired</option>
+            <option value="adjust">Adjusted</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel">
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse" id="ledgerTable">
+            <thead><tr>
+              <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .85rem;text-align:left;border-bottom:1px solid var(--b);background:var(--bg2);white-space:nowrap">Date</th>
+              <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .85rem;text-align:left;border-bottom:1px solid var(--b);background:var(--bg2)">Student</th>
+              <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .85rem;text-align:left;border-bottom:1px solid var(--b);background:var(--bg2)">Description</th>
+              <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .85rem;text-align:left;border-bottom:1px solid var(--b);background:var(--bg2)">Type</th>
+              <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .85rem;text-align:right;border-bottom:1px solid var(--b);background:var(--bg2)">Amount</th>
+              <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .85rem;text-align:right;border-bottom:1px solid var(--b);background:var(--bg2)">Balance After</th>
+            </tr></thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL STUDENTS -->
+    <div class="view" id="view-students">
+      <h1 class="pt">Student <em>Credit Accounts</em></h1>
+      <div class="student-grid" id="studentGrid"></div>
+    </div>
+
+    <!-- TIERS & RATES -->
+    <div class="view" id="view-tiers">
+      <h1 class="pt">Tiers & <em>Earning Rates</em></h1>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem" id="tierCards"></div>
+      <div class="panel">
+        <div class="ph"><span class="ph-t">Service Earning Rates (before tier multiplier)</span></div>
+        <div style="overflow-x:auto">
+          <table class="earn-tbl" id="earningRatesTable">
+            <thead><tr><th>Service</th><th>Price</th><th>Base Credit</th><th>Bronze (1×)</th><th>Silver (1.15×)</th><th>Gold (1.30×)</th><th>Elite (1.50×)</th><th>% of Price</th></tr></thead>
+            <tbody id="earningRatesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:1rem">
+        <div class="ph"><span class="ph-t">Behavior & Performance Bonuses</span></div>
+        <div id="bonusList" style="padding:.75rem 1.1rem;display:grid;grid-template-columns:1fr 1fr;gap:.65rem"></div>
+      </div>
+    </div>
+
+    <!-- GOALS -->
+    <div class="view" id="view-goals">
+      <h1 class="pt">Goals & <em>Rewards</em></h1>
+      <p style="font-size:.76rem;color:var(--ts);margin-bottom:1.25rem;line-height:1.7">Students see these goals in their student dashboard. Completing a goal triggers the listed reward automatically or prompts an admin action.</p>
+      <div id="goalsList"></div>
+    </div>
+
+    <!-- CREDIT STORE -->
+    <div class="view" id="view-store">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.65rem">
+        <h1 class="pt">Credit <em>Store</em></h1>
+        <div style="font-size:.68rem;color:var(--ts)">What students can spend credits on</div>
+      </div>
+      <div style="display:flex;gap:0;border:1px solid var(--b);overflow-x:auto;margin-bottom:1rem">
+        <button onclick="filterStore('all',this)" style="font-size:.56rem;letter-spacing:.13em;text-transform:uppercase;padding:.48rem .88rem;background:var(--bg5);border:none;border-right:1px solid var(--b);color:var(--cream);cursor:pointer;white-space:nowrap">All</button>
+        <button onclick="filterStore('Gel Products',this)" style="font-size:.56rem;letter-spacing:.13em;text-transform:uppercase;padding:.48rem .88rem;background:none;border:none;border-right:1px solid var(--b);color:var(--ts);cursor:pointer;white-space:nowrap">Gel Products</button>
+        <button onclick="filterStore('Tools',this)" style="font-size:.56rem;letter-spacing:.13em;text-transform:uppercase;padding:.48rem .88rem;background:none;border:none;border-right:1px solid var(--b);color:var(--ts);cursor:pointer;white-space:nowrap">Tools</button>
+        <button onclick="filterStore('Supplies',this)" style="font-size:.56rem;letter-spacing:.13em;text-transform:uppercase;padding:.48rem .88rem;background:none;border:none;border-right:1px solid var(--b);color:var(--ts);cursor:pointer;white-space:nowrap">Supplies</button>
+        <button onclick="filterStore('Kits',this)" style="font-size:.56rem;letter-spacing:.13em;text-transform:uppercase;padding:.48rem .88rem;background:none;border:none;border-right:1px solid var(--b);color:var(--ts);cursor:pointer;white-space:nowrap">Kits</button>
+        <button onclick="filterStore('Classes',this)" style="font-size:.56rem;letter-spacing:.13em;text-transform:uppercase;padding:.48rem .88rem;background:none;border:none;border-right:1px solid var(--b);color:var(--ts);cursor:pointer;white-space:nowrap">Classes</button>
+        <button onclick="filterStore('Pro Supplies',this)" style="font-size:.56rem;letter-spacing:.13em;text-transform:uppercase;padding:.48rem .88rem;background:none;border:none;color:var(--ts);cursor:pointer;white-space:nowrap">Pro Supplies</button>
+      </div>
+      <div class="store-grid" id="storeGrid"></div>
+    </div>
+
+    <!-- ISSUE / ADJUST -->
+    <div class="view" id="view-issue">
+      <h1 class="pt">Issue / <em>Adjust Credits</em></h1>
+      <div class="panel" style="margin-bottom:1rem">
+        <div class="ph"><span class="ph-t">Issue Clinic Credits</span></div>
+        <div style="padding:1.1rem">
+          <div class="issue-form">
+            <div class="form-f"><label class="fl">Student</label><select class="fi" id="iss-student"><option value="">— Select —</option></select></div>
+            <div class="form-f"><label class="fl">Reason / Service</label><select class="fi" id="iss-reason"><option value="service">Service Completed</option><option value="bonus_5star">5-Star Review Mention</option><option value="bonus_rebook">Client Rebook</option><option value="bonus_ontime">On-Time Attendance</option><option value="bonus_retail">Retail Sale (10%)</option><option value="bonus_topmonth">Top Seller of Month</option><option value="bonus_perfect">Perfect Week</option><option value="adjust_correction">Admin Correction</option></select></div>
+            <div class="form-f"><label class="fl">Amount ($)</label><input class="fi" type="number" step="0.01" id="iss-amount" placeholder="0.00"></div>
+            <button class="btn ok" style="padding:.55rem 1.25rem;align-self:end" onclick="issueCredits()">Issue →</button>
+          </div>
+          <div style="font-size:.68rem;color:var(--ts);margin-top:.35rem;line-height:1.7">Credits will be issued with today's date and expire in 12 months. All issuances are logged permanently and visible to the student.</div>
+        </div>
+      </div>
+      <div class="panel" style="margin-bottom:1rem">
+        <div class="ph"><span class="ph-t">Redeem / Spend Credits (student purchase)</span></div>
+        <div style="padding:1.1rem">
+          <div class="issue-form">
+            <div class="form-f"><label class="fl">Student</label><select class="fi" id="spend-student"><option value="">— Select —</option></select></div>
+            <div class="form-f"><label class="fl">Item Purchased</label><select class="fi" id="spend-item"><option value="">— Select item —</option></select></div>
+            <div class="form-f"><label class="fl">Credit Amount ($)</label><input class="fi" type="number" step="0.01" id="spend-amount" placeholder="0.00"></div>
+            <button class="btn danger" style="padding:.55rem 1.25rem;align-self:end;border:1px solid rgba(196,122,122,.4);color:var(--err)" onclick="spendCredits()">Deduct →</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="ph-t">Expire Credits (manual)</span></div>
+        <div style="padding:1.1rem;font-size:.74rem;color:var(--ts);line-height:1.75">
+          Credits older than 12 months are automatically flagged. Run the expiration check to remove expired credits from all balances. This is logged and visible to students.
+          <div style="margin-top:.85rem;display:flex;gap:.65rem;flex-wrap:wrap">
+            <button class="btn" onclick="runExpiryCheck()">Run Expiry Check →</button>
+            <button class="btn" onclick="showToast('Expiry report exported.','success')">Export Expiry Report</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POLICY -->
+    <div class="view" id="view-policy">
+      <h1 class="pt">Policy & <em>Legal Framework</em></h1>
+      <div style="max-width:720px">
+        <div class="panel" style="margin-bottom:1rem">
+          <div class="ph"><span class="ph-t">Official Policy Language</span></div>
+          <div style="padding:1.35rem;font-size:.8rem;color:var(--ts);line-height:1.95;background:var(--bg2)">
+            <p style="margin-bottom:1rem">Students may earn institutional credits ("Clinic Credits") through participation in student clinic services and related performance activities. <strong style="color:var(--tp);font-weight:400">Clinic Credits are non-cash, non-transferable, and may only be used toward school-approved products and services.</strong></p>
+            <p style="margin-bottom:1rem">Clinic Credits hold no monetary value outside of Atelier Onyx Academy and <strong style="color:var(--tp);font-weight:400">may not be redeemed for cash, applied toward tuition, transferred to another student, or considered wages or compensation of any kind.</strong></p>
+            <p style="margin-bottom:1rem">Students participating in student clinic services are <strong style="color:var(--tp);font-weight:400">not employees of Atelier Onyx Academy</strong> and do not receive wages, salary, or any form of monetary compensation for clinic services rendered. Clinic participation is a component of the educational program.</p>
+            <p style="margin-bottom:1rem">Clinic Credits expire <strong style="color:var(--tp);font-weight:400">12 months from the date of issuance.</strong> Expired credits are forfeited and cannot be reinstated. Maximum credit balance at any time: <strong style="color:var(--tp);font-weight:400">$500.</strong></p>
+            <p>Atelier Onyx Academy reserves the right to modify the Clinic Credit program structure, earning rates, and eligible redemption items at any time with reasonable notice to students.</p>
+          </div>
+        </div>
+        <div class="panel" style="margin-bottom:1rem">
+          <div class="ph"><span class="ph-t">Key Compliance Points</span></div>
+          <div style="padding:1.1rem;display:grid;grid-template-columns:1fr 1fr;gap:.85rem">
+            ${[
+              ['Non-Cash','Credits cannot be redeemed for cash at any time'],
+              ['Non-Transferable','Cannot be given or sold to another student'],
+              ['No Wage Classification','Students are not employees; credits are not wages'],
+              ['Not Tuition','Credits cannot be applied toward program tuition'],
+              ['Expiration','All credits expire 12 months from date of issuance'],
+              ['Maximum Balance','$500 cap prevents liability accumulation'],
+              ['Academy Discretion','Program terms may change with reasonable notice'],
+              ['Visible Ledger','All transactions logged and accessible to student'],
+            ].map(([t,d])=>`<div style="background:var(--bg4);border:1px solid var(--b);padding:.85rem"><div style="font-size:.72rem;color:var(--cream);margin-bottom:.15rem">◈ ${t}</div><div style="font-size:.64rem;color:var(--ts);line-height:1.55">${d}</div></div>`).join('')}
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><span class="ph-t">Program Settings</span></div>
+          <div style="padding:1.1rem;display:flex;flex-direction:column;gap:.75rem">
+            ${[
+              ['Maximum Credit Balance','$500','Cap prevents over-accumulation'],
+              ['Credit Expiration','12 months','From date of each individual issuance'],
+              ['Minimum Redemption','$5.00','Minimum credit balance required to spend'],
+              ['Target CCR (Cost Ratio)','15–30%','Credits issued ÷ service revenue'],
+              ['Retail Commission Rate','10%','Credit earned on private label retail sales'],
+            ].map(([l,v,d])=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid var(--b);flex-wrap:wrap;gap:.4rem"><div><div style="font-size:.74rem;color:var(--tp)">${l}</div><div style="font-size:.62rem;color:var(--tm);margin-top:.06rem">${d}</div></div><div style="font-family:var(--fm);font-size:.76rem;color:var(--gold)">${v}</div></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <!-- TIPS VIEW -->
+    <div class="view" id="view-tips">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.65rem">
+        <h1 class="pt">Tip <em>Assignment</em></h1>
+        <div style="font-size:.68rem;color:var(--ts)">Tips are cash — never credited to student accounts · assigned by instructor only</div>
+      </div>
+      <div class="tip-strip" id="tipStats"></div>
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:1.25rem">
+        <div>
+          <div class="panel" style="margin-bottom:1rem">
+            <div class="ph"><span class="ph-t">Pending Tip Assignment</span><span style="font-family:var(--fm);font-size:.62rem;color:var(--gold)" id="pendingTipCount">3 unassigned</span></div>
+            <div id="pendingTips"></div>
+          </div>
+          <div class="panel">
+            <div class="ph"><span class="ph-t">Assigned Today</span></div>
+            <div id="assignedTips"></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div class="panel">
+            <div class="ph"><span class="ph-t">Tip Policy</span></div>
+            <div style="padding:1rem 1.1rem;font-size:.74rem;color:var(--ts);line-height:1.8">
+              <div style="background:var(--err2);border:1px solid rgba(196,122,122,.3);padding:.65rem .85rem;margin-bottom:.85rem;font-size:.7rem;color:var(--tp);line-height:1.65"><strong>Important:</strong> Tips are cash gratuities from guests. They are <em>not</em> clinic credits and must be distributed as cash only. Tips cannot be converted to clinic credits or added to student wallets.</div>
+              Tips are distributed at end-of-day by the instructor. Student must have completed the associated service. Any unclaimed tips (departed guest) are held for 7 days then donated to the clinic fund.
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ph"><span class="ph-t">Tip Log</span></div>
+            <div id="tipLog"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCOUNTING VIEW -->
+    <div class="view" id="view-accounting">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.65rem">
+        <h1 class="pt">Auto <em>Accounting</em></h1>
+        <div style="display:flex;gap:.6rem"><button class="btn" onclick="showToast('Journal exported to CSV.','success')">↓ Export Journal</button><button class="btn pri" onclick="showToast('P&L report generated.','success')">Export P&L →</button></div>
+      </div>
+      <!-- P&L summary strip -->
+      <div class="ss" style="margin-bottom:1.25rem" id="acctStats"></div>
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:1.25rem">
+        <!-- General ledger journal -->
+        <div>
+          <div class="panel" style="margin-bottom:1rem">
+            <div class="ph"><span class="ph-t">General Ledger — Today</span><span style="font-family:var(--fm);font-size:.62rem;color:var(--tm)" id="journalCount">0 entries</span></div>
+            <div style="overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse">
+                <thead><tr>
+                  <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .9rem;text-align:left;border-bottom:1px solid var(--b);background:var(--bg2)">Time</th>
+                  <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .9rem;text-align:left;border-bottom:1px solid var(--b);background:var(--bg2)">Description</th>
+                  <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .9rem;text-align:right;border-bottom:1px solid var(--b);background:var(--bg2)">Account</th>
+                  <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .9rem;text-align:right;border-bottom:1px solid var(--b);background:var(--bg2)">Debit</th>
+                  <th style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm);padding:.55rem .9rem;text-align:right;border-bottom:1px solid var(--b);background:var(--bg2)">Credit</th>
+                </tr></thead>
+                <tbody id="journalBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ph"><span class="ph-t">Credit Cost Ratio Analysis</span></div>
+            <div style="padding:1rem 1.1rem" id="ccrAnalysis"></div>
+          </div>
+        </div>
+        <!-- P&L statement -->
+        <div class="panel">
+          <div class="ph"><span class="ph-t">Clinic P&L — Today</span></div>
+          <div id="plStatement"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- Student Detail Modal -->
+<div class="modal-ov" id="studentModal" onclick="if(event.target===this)closeModal('studentModal')">
+  <div class="modal">
+    <div class="modal-h"><div class="m-title" id="sm-title">Student Credits</div><button class="m-cls" onclick="closeModal('studentModal')">✕</button></div>
+    <div class="modal-b" id="sm-body"></div>
+    <div class="modal-foot"><button class="mbtn" onclick="closeModal('studentModal')">Close</button><button class="mbtn ok" onclick="issueFromModal()">Issue Credits →</button></div>
+  </div>
+</div>
+
+<div class="toast-c" id="toastC"></div>
+
+<script>
+/* ══════════════════════════════════════════════
+   DATA
+══════════════════════════════════════════════ */
+const TIERS=[
+  {id:'bronze',name:'Bronze', min:0,   mult:1.00,color:'#C4A87A',perks:['Base earning rates on all services','Access to standard credit store','Bronze badge on student profile']},
+  {id:'silver',name:'Silver', min:25,  mult:1.15,color:'#9E9E9E',perks:['15% earn rate boost on all services','Early access to new class redemptions','Silver badge + priority queue consideration']},
+  {id:'gold',  name:'Gold',   min:60,  mult:1.30,color:'#C9A96E',perks:['30% earn rate boost on all services','Access to Pro Supplies catalog','Gold badge + performance leaderboard placement']},
+  {id:'elite', name:'Elite',  min:100, mult:1.50,color:'#E2C98A',perks:['50% earn rate boost — maximum tier','Unlock graduation bonus ($50)','Elite badge + considered for assistant instructor track']},
+];
+const SVC_RATES=[
+  {id:'s1',name:'Classic Manicure',   price:35,  base:7.00},
+  {id:'s2',name:'Gel Manicure',       price:55,  base:11.00},
+  {id:'s3',name:'Gel-X Extensions',   price:85,  base:17.00},
+  {id:'s4',name:'Classic Pedicure',   price:45,  base:9.00},
+  {id:'s5',name:'Spa Pedicure',       price:65,  base:13.00},
+  {id:'s6',name:'Nail Art — Simple',  price:25,  base:5.00},
+  {id:'s7',name:'Nail Art — Complex', price:55,  base:11.00},
+  {id:'s8',name:'Paraffin Wax',       price:15,  base:3.00},
+  {id:'s9',name:'Nail Repair',        price:8,   base:1.50},
+  {id:'s10',name:'Chrome Powder',     price:20,  base:4.00},
+];
+const BONUS_RATES=[
+  {id:'rebook',     label:'Client Rebook',             amount:2.00,  icon:'↺'},
+  {id:'ontime_week',label:'On-Time Attendance (week)',  amount:10.00, icon:'◈'},
+  {id:'5star',      label:'5-Star Review Mention',      amount:3.00,  icon:'★'},
+  {id:'retail_sale',label:'Retail Sale (10% of price)', amount:0,     icon:'◇', dynamic:true},
+  {id:'top_seller', label:'Top Seller of Month',        amount:25.00, icon:'◉'},
+  {id:'perfect_week',label:'Perfect Week Bonus',        amount:15.00, icon:'✦'},
+  {id:'graduation', label:'Program Graduation',         amount:50.00, icon:'◈◈'},
+];
+const GOALS=[
+  {id:'g01',label:'Earn First $50',        targetAmt:50,  targetSvcs:null, reward:'Bronze milestone · unlock Pro Supplies',          type:'credit'},
+  {id:'g02',label:'Earn $100 in Credits',  targetAmt:100, targetSvcs:null, reward:'Unlock Advanced Acrylic Masterclass redemption',   type:'credit'},
+  {id:'g03',label:'Earn $200 in Credits',  targetAmt:200, targetSvcs:null, reward:'Gel Specialist Kit unlocked at credit price',      type:'credit'},
+  {id:'g04',label:'25 Services — Silver',  targetAmt:null,targetSvcs:25,   reward:'Silver tier · 15% earn boost activates',           type:'services'},
+  {id:'g05',label:'60 Services — Gold',    targetAmt:null,targetSvcs:60,   reward:'Gold tier · 30% earn boost + Pro Supplies catalog', type:'services'},
+  {id:'g06',label:'100 Services — Elite',  targetAmt:null,targetSvcs:100,  reward:'Elite tier · 50% boost + graduation bonus',        type:'services'},
+  {id:'g07',label:'5 Five-Star Services',  targetAmt:null,targetSvcs:5,    reward:'+$3 auto bonus on every 5-star going forward',     type:'5stars'},
+];
+const CREDIT_STORE=[
+  {id:'cs01',cat:'Gel Products', name:'Gel Polish — Single Color',   credit:12.00, worth:14.99},
+  {id:'cs02',cat:'Gel Products', name:'Gel Top Coat',                credit:18.00, worth:22.00},
+  {id:'cs03',cat:'Gel Products', name:'Gel Base Coat',               credit:16.00, worth:20.00},
+  {id:'cs04',cat:'Gel Products', name:'Chrome Powder Single',        credit:8.00,  worth:9.99},
+  {id:'cs05',cat:'Tools',        name:'Nail Drill Bit Set (5pc)',     credit:22.00, worth:28.00},
+  {id:'cs06',cat:'Tools',        name:'Nail Art Brush Collection',   credit:14.00, worth:16.99},
+  {id:'cs07',cat:'Tools',        name:'Cuticle Pusher + Cutter Kit', credit:21.00, worth:26.99},
+  {id:'cs08',cat:'Supplies',     name:'IPA Wipes (50pk)',            credit:7.00,  worth:8.99},
+  {id:'cs09',cat:'Supplies',     name:'Gel-X Tips — Size M',         credit:15.00, worth:18.99},
+  {id:'cs10',cat:'Kits',         name:'AO Starter Kit',              credit:120.00,worth:149.99, minTier:'bronze'},
+  {id:'cs11',cat:'Kits',         name:'Gel Specialist Kit',          credit:160.00,worth:199.99, minTier:'gold'},
+  {id:'cs12',cat:'Classes',      name:'Advanced Acrylic Masterclass',credit:80.00, worth:120.00, minTier:'silver'},
+  {id:'cs13',cat:'Classes',      name:'Nail Art Pro Workshop',       credit:60.00, worth:95.00,  minTier:'bronze'},
+  {id:'cs14',cat:'Pro Supplies', name:'Monomer 4oz',                 credit:18.00, worth:24.00,  minTier:'silver'},
+  {id:'cs15',cat:'Pro Supplies', name:'Acrylic Powder 1oz',          credit:14.00, worth:18.00,  minTier:'silver'},
+  {id:'cs16',cat:'Apparel',      name:'AO Apron — Black',            credit:28.00, worth:35.00},
+];
+const STUDENTS=[
+  {id:'STU-001',name:'Maya Okonkwo',   first:'Maya',   photo:'M',cohort:'Sep 2026',services:47,balance:342.50,lifetime:628.40,fiveStars:38},
+  {id:'STU-002',name:'Jordyn Rivera',  first:'Jordyn', photo:'J',cohort:'Sep 2026',services:38,balance:215.00,lifetime:498.20,fiveStars:22},
+  {id:'STU-003',name:'Tara Mensah',    first:'Tara',   photo:'T',cohort:'Sep 2026',services:52,balance:389.75,lifetime:714.80,fiveStars:48},
+  {id:'STU-004',name:'Camille Dubois', first:'Camille',photo:'C',cohort:'Jan 2027',services:22,balance:128.25,lifetime:287.50,fiveStars:16},
+  {id:'STU-005',name:'Aaliyah Torres', first:'Aaliyah',photo:'A',cohort:'Sep 2026',services:31,balance:176.50,lifetime:392.00,fiveStars:24},
+];
+// Transaction ledger
+let LEDGER=[
+  {id:'tx1',stuId:'STU-001',date:'2026-03-24',desc:'Gel Manicure — Camille B.',        type:'earn',  amount:11.00,bal:342.50},
+  {id:'tx2',stuId:'STU-001',date:'2026-03-24',desc:'5-Star Review Bonus',             type:'bonus', amount:3.00, bal:331.50},
+  {id:'tx3',stuId:'STU-003',date:'2026-03-24',desc:'Spa Pedicure — Jasmine T.',        type:'earn',  amount:13.00,bal:389.75},
+  {id:'tx4',stuId:'STU-002',date:'2026-03-23',desc:'Classic Manicure × 3',            type:'earn',  amount:21.00,bal:215.00},
+  {id:'tx5',stuId:'STU-001',date:'2026-03-23',desc:'Gel Polish purchased',             type:'spend', amount:-12.00,bal:328.50},
+  {id:'tx6',stuId:'STU-004',date:'2026-03-22',desc:'On-Time Attendance (week)',        type:'bonus', amount:10.00,bal:128.25},
+  {id:'tx7',stuId:'STU-005',date:'2026-03-22',desc:'Gel-X Extensions — Rachel K.',     type:'earn',  amount:17.00,bal:176.50},
+  {id:'tx8',stuId:'STU-003',date:'2026-03-21',desc:'Nail Drill Bit Set purchased',     type:'spend', amount:-22.00,bal:376.75},
+  {id:'tx9',stuId:'STU-001',date:'2026-03-20',desc:'Client Rebook Bonus',             type:'bonus', amount:2.00, bal:340.50},
+  {id:'tx10',stuId:'STU-002',date:'2026-03-20',desc:'Nail Art Complex',               type:'earn',  amount:11.00,bal:194.00},
+];
+let ledgerFilter='all', ledgerTypeFilter='all', storeCatFilter='all';
+
+
+/* ════════════════════════════════════════════════════════
+   TIP SYSTEM
+════════════════════════════════════════════════════════ */
+let TIP_LOG=[
+  {id:'t1',ticketId:'AO-2026-0038',guest:'Serena Adeyemi',  stuId:'STU-001',amount:10.00,status:'pending',time:'11:24 AM',svc:'Gel Manicure'},
+  {id:'t2',ticketId:'AO-2026-0039',guest:'Priya Nair',      stuId:'STU-003',amount:15.00,status:'pending',time:'12:05 PM',svc:'Spa Pedicure'},
+  {id:'t3',ticketId:'AO-2026-0040',guest:'Rachel Kim',      stuId:'STU-002',amount:8.00, status:'pending',time:'1:18 PM', svc:'Gel-X Extensions'},
+  {id:'t4',ticketId:'AO-2026-0036',guest:'Monica L.',       stuId:'STU-003',amount:12.00,status:'assigned',time:'9:45 AM', svc:'Classic Manicure',assignedAt:'10:05 AM'},
+  {id:'t5',ticketId:'AO-2026-0035',guest:'Destiny H.',      stuId:'STU-005',amount:6.00, status:'assigned',time:'9:20 AM', svc:'Classic Pedicure',assignedAt:'9:50 AM'},
+];
+
+function renderTips(){
+  const pending=TIP_LOG.filter(t=>t.status==='pending');
+  const assigned=TIP_LOG.filter(t=>t.status==='assigned');
+  const totalToday=TIP_LOG.reduce((a,t)=>a+t.amount,0);
+  const totalPending=pending.reduce((a,t)=>a+t.amount,0);
+  const totalAssigned=assigned.reduce((a,t)=>a+t.amount,0);
+  const badge=document.getElementById('tipsBadge');
+  if(badge)badge.textContent=pending.length;
+  document.getElementById('pendingTipCount').textContent=pending.length+' unassigned';
+  document.getElementById('tipStats').innerHTML=[
+    ['Total Tips Today','$'+totalToday.toFixed(2),'gold'],
+    ['Pending Payout','$'+totalPending.toFixed(2),'err'],
+    ['Assigned (Cash)','$'+totalAssigned.toFixed(2),'ok'],
+    ['Tips Count',TIP_LOG.length,''],
+  ].map(([l,v,c])=>`<div class="sc"><div class="sc-l">${l}</div><div class="sc-v ${c}">${v}</div></div>`).join('');
+  document.getElementById('pendingTips').innerHTML=pending.length?pending.map(t=>{
+    const stu=STUDENTS.find(s=>s.id===t.stuId);
+    return`<div class="tip-row">
+      <div class="tip-avatar">${stu?stu.photo:'?'}</div>
+      <div class="tip-info"><div class="tip-name">${stu?stu.name:'Unknown'}</div><div class="tip-svc">${t.svc} · ${t.guest} · ${t.time}</div></div>
+      <div class="tip-amount">$${t.amount.toFixed(2)}</div>
+      <button class="tip-pending" onclick="assignTip('${t.id}')">Assign Cash →</button>
+    </div>`;
+  }).join(''):'<div style="padding:2rem;text-align:center;font-size:.74rem;color:var(--tm)">No pending tips.</div>';
+  document.getElementById('assignedTips').innerHTML=assigned.length?assigned.map(t=>{
+    const stu=STUDENTS.find(s=>s.id===t.stuId);
+    return`<div class="tip-row">
+      <div class="tip-avatar">${stu?stu.photo:'?'}</div>
+      <div class="tip-info"><div class="tip-name">${stu?stu.name:'Unknown'}</div><div class="tip-svc">${t.svc} · ${t.guest} · ${t.time}</div></div>
+      <div class="tip-amount">$${t.amount.toFixed(2)}</div>
+      <span class="tip-assigned">✓ Cash given ${t.assignedAt}</span>
+    </div>`;
+  }).join(''):'<div style="padding:1.5rem;text-align:center;font-size:.72rem;color:var(--tm)">No assigned tips today.</div>';
+  document.getElementById('tipLog').innerHTML=TIP_LOG.slice(0,6).map(t=>`
+    <div style="display:flex;justify-content:space-between;padding:.55rem 1.1rem;border-bottom:1px solid var(--b);font-size:.72rem">
+      <span style="color:var(--ts)">${t.guest.split(' ')[0]}</span>
+      <span style="font-family:var(--fm);font-size:.68rem;color:${t.status==='assigned'?'var(--ok)':'var(--gold)'}">$${t.amount.toFixed(2)} ${t.status}</span>
+    </div>`).join('');
+}
+function assignTip(id){
+  const tip=TIP_LOG.find(t=>t.id===id);if(!tip)return;
+  const stu=STUDENTS.find(s=>s.id===tip.stuId);
+  if(!confirm(`Confirm cash tip assignment:
+$${tip.amount.toFixed(2)} → ${stu?stu.name:'student'}
+
+This records the tip as distributed. Have you given the cash to the student?`))return;
+  tip.status='assigned';tip.assignedAt=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  renderTips();
+  showToast(`$${tip.amount.toFixed(2)} tip assigned to ${stu?stu.first:'student'}. Mark as cash distributed.`,'success');
+}
+
+/* ════════════════════════════════════════════════════════
+   AUTOMATED ACCOUNTING
+════════════════════════════════════════════════════════ */
+// Chart of accounts
+const ACCOUNTS={
+  'Revenue:Services':      {type:'revenue', normal:'cr'},
+  'Revenue:Retail':        {type:'revenue', normal:'cr'},
+  'Revenue:Tips':          {type:'revenue', normal:'cr'},
+  'COGS:Ingredients':      {type:'expense', normal:'dr'},
+  'COGS:StudentCredits':   {type:'expense', normal:'dr'},
+  'COGS:Retail':           {type:'expense', normal:'dr'},
+  'Cash/AR':               {type:'asset',   normal:'dr'},
+  'CreditLiability':       {type:'liability',normal:'cr'},
+  'WasteExpense':          {type:'expense', normal:'dr'},
+  'TipsPayable':           {type:'liability',normal:'cr'},
+};
+// Auto-generated journal from today's transactions
+const JOURNAL=[
+  // Ticket AO-2026-0038 — Gel Manicure $55, COGS $2.94, credit earned $11
+  {time:'11:24 AM',ref:'AO-2026-0038',desc:'Gel Manicure — Serena A.',account:'Cash/AR',        dr:55.00, cr:0},
+  {time:'11:24 AM',ref:'AO-2026-0038',desc:'Gel Manicure — Serena A.',account:'Revenue:Services',dr:0,    cr:55.00},
+  {time:'11:24 AM',ref:'AO-2026-0038',desc:'Ingredient COGS — Gel Manicure',account:'COGS:Ingredients',dr:2.94,cr:0},
+  {time:'11:24 AM',ref:'AO-2026-0038',desc:'Student credit issued — Maya',account:'COGS:StudentCredits',dr:11.00,cr:0},
+  {time:'11:24 AM',ref:'AO-2026-0038',desc:'Credit liability — Maya',account:'CreditLiability', dr:0,    cr:11.00},
+  {time:'11:24 AM',ref:'AO-2026-0038',desc:'Guest tip — $10',account:'Cash/AR',               dr:10.00, cr:0},
+  {time:'11:24 AM',ref:'AO-2026-0038',desc:'Guest tip payable — Maya',account:'TipsPayable',    dr:0,    cr:10.00},
+  // Ticket AO-2026-0039 — Spa Pedicure $65, credit $13
+  {time:'12:05 PM',ref:'AO-2026-0039',desc:'Spa Pedicure — Priya N.',account:'Cash/AR',         dr:65.00,cr:0},
+  {time:'12:05 PM',ref:'AO-2026-0039',desc:'Spa Pedicure — Priya N.',account:'Revenue:Services',dr:0,    cr:65.00},
+  {time:'12:05 PM',ref:'AO-2026-0039',desc:'Ingredient COGS — Spa Pedicure',account:'COGS:Ingredients',dr:3.72,cr:0},
+  {time:'12:05 PM',ref:'AO-2026-0039',desc:'Student credit issued — Tara',account:'COGS:StudentCredits',dr:13.00,cr:0},
+  {time:'12:05 PM',ref:'AO-2026-0039',desc:'Credit liability — Tara',account:'CreditLiability', dr:0,    cr:13.00},
+  {time:'12:05 PM',ref:'AO-2026-0039',desc:'Guest tip — $15',account:'Cash/AR',               dr:15.00, cr:0},
+  {time:'12:05 PM',ref:'AO-2026-0039',desc:'Tip payable — Tara',account:'TipsPayable',         dr:0,    cr:15.00},
+  // Retail sale at checkout
+  {time:'1:18 PM', ref:'AO-2026-0040',desc:'Retail: Gel Polish × 2',account:'Cash/AR',          dr:29.98,cr:0},
+  {time:'1:18 PM', ref:'AO-2026-0040',desc:'Retail revenue',account:'Revenue:Retail',           dr:0,    cr:29.98},
+  {time:'1:18 PM', ref:'AO-2026-0040',desc:'Retail COGS',account:'COGS:Retail',                 dr:8.40, cr:0},
+  // Credit redemption
+  {time:'2:45 PM', ref:'CREDIT-REDEEM',desc:'Maya — Gel Polish redemption',account:'CreditLiability',dr:12.00,cr:0},
+  // Waste writeoff
+  {time:'3:15 PM', ref:'WASTE-LOG',desc:'Waste: Gel Color (contaminated)',account:'WasteExpense', dr:6.00, cr:0},
+  {time:'3:15 PM', ref:'WASTE-LOG',desc:'Waste: Gel Color (contaminated)',account:'COGS:Ingredients',dr:0,cr:6.00},
+];
+
+function renderAccounting(){
+  // Stats
+  const svcRev=JOURNAL.filter(j=>j.account==='Revenue:Services').reduce((a,j)=>a+j.cr,0);
+  const retailRev=JOURNAL.filter(j=>j.account==='Revenue:Retail').reduce((a,j)=>a+j.cr,0);
+  const totalRev=svcRev+retailRev;
+  const totalCOGS=JOURNAL.filter(j=>j.account.startsWith('COGS')).reduce((a,j)=>a+j.dr-j.cr,0);
+  const creditsIssued=JOURNAL.filter(j=>j.account==='COGS:StudentCredits').reduce((a,j)=>a+j.dr,0);
+  const tipsPayable=JOURNAL.filter(j=>j.account==='TipsPayable').reduce((a,j)=>a+j.cr,0);
+  const netMargin=totalRev-totalCOGS;
+  const marginPct=(netMargin/totalRev*100).toFixed(1);
+  const ccr=(creditsIssued/totalRev*100).toFixed(1);
+  document.getElementById('acctStats').innerHTML=[
+    ['Service Revenue','$'+svcRev.toFixed(2),'gold'],
+    ['Retail Revenue','$'+retailRev.toFixed(2),''],
+    ['Total COGS','$'+totalCOGS.toFixed(2),'err'],
+    ['Net Margin','$'+netMargin.toFixed(2)+' ('+marginPct+'%)','ok'],
+    ['Credits Issued','$'+creditsIssued.toFixed(2),'gold'],
+    ['Tips Payable','$'+tipsPayable.toFixed(2),''],
+  ].map(([l,v,c])=>`<div class="sc"><div class="sc-l">${l}</div><div class="sc-v ${c}">${v}</div></div>`).join('');
+  // Journal
+  document.getElementById('journalCount').textContent=JOURNAL.length+' entries';
+  const acctColors={'Revenue:Services':'var(--ok)','Revenue:Retail':'var(--ok)','Revenue:Tips':'var(--ok)','COGS:Ingredients':'var(--err)','COGS:StudentCredits':'var(--gold)','COGS:Retail':'var(--err)','Cash/AR':'var(--blue)','CreditLiability':'var(--amber)','WasteExpense':'var(--err)','TipsPayable':'var(--ts)'};
+  document.getElementById('journalBody').innerHTML=JOURNAL.map(j=>`<tr>
+    <td style="font-family:var(--fm);font-size:.64rem;color:var(--tm);padding:.52rem .9rem;border-bottom:1px solid var(--b);white-space:nowrap">${j.time}</td>
+    <td style="font-size:.74rem;color:var(--ts);padding:.52rem .9rem;border-bottom:1px solid var(--b)">${j.desc}<div style="font-size:.58rem;color:var(--tm)">${j.ref}</div></td>
+    <td style="font-size:.62rem;text-align:right;padding:.52rem .9rem;border-bottom:1px solid var(--b);white-space:nowrap;color:${acctColors[j.account]||'var(--ts)'}">${j.account}</td>
+    <td style="font-family:var(--fd);font-size:.88rem;color:${j.dr?'var(--err)':'var(--tm)'};text-align:right;padding:.52rem .9rem;border-bottom:1px solid var(--b)">${j.dr?'$'+j.dr.toFixed(2):'—'}</td>
+    <td style="font-family:var(--fd);font-size:.88rem;color:${j.cr?'var(--ok)':'var(--tm)'};text-align:right;padding:.52rem .9rem;border-bottom:1px solid var(--b)">${j.cr?'$'+j.cr.toFixed(2):'—'}</td>
+  </tr>`).join('');
+  // P&L Statement
+  const retailCOGS=JOURNAL.filter(j=>j.account==='COGS:Retail').reduce((a,j)=>a+j.dr,0);
+  const ingCOGS=JOURNAL.filter(j=>j.account==='COGS:Ingredients').reduce((a,j)=>a+j.dr-j.cr,0);
+  const waste=JOURNAL.filter(j=>j.account==='WasteExpense').reduce((a,j)=>a+j.dr,0);
+  const grossProfit=totalRev-ingCOGS-retailCOGS;
+  const operatingProfit=grossProfit-creditsIssued-waste;
+  document.getElementById('plStatement').innerHTML=`
+    <div class="pl-row header"><span class="pl-label">Account</span><span class="pl-val">Amount</span></div>
+    <div class="pl-row" style="font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ts);padding:.4rem 1.1rem;background:var(--bg4)">Revenue</div>
+    <div class="pl-row"><span class="pl-label">Service Revenue</span><span class="pl-val" style="color:var(--ok)">$${svcRev.toFixed(2)}</span></div>
+    <div class="pl-row"><span class="pl-label">Retail Revenue</span><span class="pl-val" style="color:var(--ok)">$${retailRev.toFixed(2)}</span></div>
+    <div class="pl-row subtotal"><span class="pl-label" style="font-weight:400">Total Revenue</span><span class="pl-val" style="color:var(--ok);font-family:var(--fd);font-size:.95rem">$${totalRev.toFixed(2)}</span></div>
+    <div class="pl-row" style="font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ts);padding:.4rem 1.1rem;background:var(--bg4)">Cost of Goods Sold</div>
+    <div class="pl-row"><span class="pl-label">Ingredient COGS</span><span class="pl-val" style="color:var(--err)">($${ingCOGS.toFixed(2)})</span></div>
+    <div class="pl-row"><span class="pl-label">Retail COGS</span><span class="pl-val" style="color:var(--err)">($${retailCOGS.toFixed(2)})</span></div>
+    <div class="pl-row subtotal"><span class="pl-label" style="font-weight:400">Gross Profit</span><span class="pl-val" style="color:var(--gold);font-family:var(--fd);font-size:.95rem">$${grossProfit.toFixed(2)}</span></div>
+    <div class="pl-row" style="font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ts);padding:.4rem 1.1rem;background:var(--bg4)">Operating Expenses</div>
+    <div class="pl-row"><span class="pl-label">Student Credits Issued</span><span class="pl-val" style="color:var(--err)">($${creditsIssued.toFixed(2)})</span></div>
+    <div class="pl-row"><span class="pl-label">Waste / Shrinkage</span><span class="pl-val" style="color:var(--err)">($${waste.toFixed(2)})</span></div>
+    <div class="pl-row total"><span class="pl-label">Clinic Operating Margin</span><span class="pl-val">$${operatingProfit.toFixed(2)}</span></div>
+    <div style="padding:.65rem 1.1rem;font-size:.62rem;color:var(--tm);border-top:1px solid var(--b)">Tips are cash pass-throughs. Not included in P&L. Tips payable today: <strong style="color:var(--gold)">$${tipsPayable.toFixed(2)}</strong></div>`;
+  // CCR Analysis
+  const ccrVal=parseFloat(ccr);
+  const ccrColor=ccrVal<15?'var(--amber)':ccrVal<=30?'var(--ok)':'var(--err)';
+  document.getElementById('ccrAnalysis').innerHTML=`
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:.85rem;flex-wrap:wrap">
+      <div style="font-family:var(--fd);font-size:2.5rem;color:${ccrColor};line-height:1">${ccr}%</div>
+      <div><div style="font-size:.76rem;color:var(--tp)">Credit Cost Ratio</div><div style="font-size:.64rem;color:var(--tm)">Target: 15–30% · Credits ÷ Service Revenue</div></div>
+    </div>
+    <div style="height:10px;background:var(--b);border-radius:5px;overflow:hidden;margin-bottom:.85rem;position:relative">
+      <div style="position:absolute;top:0;bottom:0;left:15%;width:15%;background:rgba(110,173,122,.15);pointer-events:none"></div>
+      <div style="height:100%;width:${Math.min(100,ccrVal)}%;background:${ccrColor};border-radius:5px;transition:width .5s"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:.58rem;color:var(--tm);margin-bottom:.85rem"><span>0%</span><span>15%</span><span>30%</span><span>50%</span></div>
+    <div style="font-size:.74rem;color:var(--ts);line-height:1.8">${ccrVal<15?'Below target — consider increasing earning rates to better motivate students.':ccrVal<=30?'Within the ideal range. Students are earning meaningfully without compressing clinic margins.':'Above ideal range — monitor net margins and consider adjusting earning rates downward.'}</div>`;
+}
+
+/* ── PATCH showView ── */
+(function(){
+  const orig=showView;
+  window.showView=function(name,el){
+    orig(name,el);
+    if(name==='tips')renderTips();
+    if(name==='accounting')renderAccounting();
+  };
+})();
+
+/* TIER HELPER */
+function getTier(services){
+  const tiers=[...TIERS].reverse();
+  return tiers.find(t=>services>=t.min)||TIERS[0];
+}
+function nextTier(services){
+  return TIERS.find(t=>t.min>services)||null;
+}
+
+/* NAV */
+function showView(name,el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+  const lbl={dashboard:'Dashboard',ledger:'Credit Ledger',students:'All Students',tiers:'Tiers & Rates',goals:'Goals & Rewards',store:'Credit Store',issue:'Issue / Adjust',policy:'Policy & Legal'};
+  document.getElementById('bcCur').textContent=lbl[name]||name;
+  if(name==='dashboard')renderDashboard();
+  if(name==='ledger')renderLedger();
+  if(name==='students')renderStudentGrid();
+  if(name==='tiers')renderTiers();
+  if(name==='goals')renderGoals();
+  if(name==='store')renderStore();
+}
+
+/* DASHBOARD */
+function renderDashboard(){
+  const totalIssued=LEDGER.filter(t=>t.type==='earn'||t.type==='bonus').reduce((a,t)=>a+t.amount,0);
+  const totalSpent=Math.abs(LEDGER.filter(t=>t.type==='spend').reduce((a,t)=>a+t.amount,0));
+  const totalBal=STUDENTS.reduce((a,s)=>a+s.balance,0);
+  const ccr=18.5; // demo
+  document.getElementById('dashStats').innerHTML=
+    [['Total Issued','$'+totalIssued.toFixed(0),'gold'],['Total Spent','$'+totalSpent.toFixed(0),''],['Active Balance','$'+totalBal.toFixed(0),'ok'],['Students','5',''],['CCR',ccr+'%','gold']].map(([l,v,c])=>`<div class="sc"><div class="sc-l">${l}</div><div class="sc-v ${c}">${v}</div></div>`).join('');
+  document.getElementById('ccrNum').textContent=ccr+'%';
+  const ccrBar=document.getElementById('ccrBar');
+  ccrBar.style.width=ccr+'%';
+  ccrBar.style.background=ccr<15?'var(--amber)':ccr<=30?'var(--ok)':'var(--err)';
+  document.getElementById('dashStudentList').innerHTML=STUDENTS.map(s=>{
+    const tier=getTier(s.services);const pct=Math.min(100,(s.balance/500)*100);
+    return`<div style="display:flex;align-items:center;gap:.85rem;padding:.75rem 1.1rem;border-bottom:1px solid var(--b);cursor:pointer;transition:background .14s" onmouseover="this.style.background='var(--bg4)'" onmouseout="this.style.background=''" onclick="openStudentModal('${s.id}')">
+      <div style="width:28px;height:28px;border-radius:50%;background:var(--bg5);border:1px solid var(--bg-);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:.9rem;color:var(--gold);flex-shrink:0">${s.photo}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:.78rem;color:var(--tp)">${s.name}</div>
+        <div style="font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--tm);margin-top:.06rem">${tier.name} · ${s.services} services</div>
+        <div style="height:3px;background:var(--b);border-radius:2px;overflow:hidden;margin-top:.4rem;max-width:140px"><div style="height:100%;width:${pct}%;background:${tier.color};border-radius:2px"></div></div>
+      </div>
+      <div style="text-align:right;flex-shrink:0"><div style="font-family:var(--fd);font-size:1.15rem;color:var(--ok)">$${s.balance.toFixed(2)}</div><div style="font-size:.56rem;color:var(--tm)">balance</div></div>
+    </div>`;
+  }).join('');
+  document.getElementById('dashRecentTxns').innerHTML=LEDGER.slice(0,8).map(t=>{
+    const stu=STUDENTS.find(s=>s.id===t.stuId);
+    const color=t.type==='earn'?'var(--ok)':t.type==='bonus'?'var(--gold)':t.type==='spend'?'var(--err)':'var(--amber)';
+    return`<div class="txn-row">
+      <div class="txn-dot" style="background:${color}"></div>
+      <div class="txn-info"><div class="txn-label">${t.desc}</div><div class="txn-meta">${stu?stu.first:''} · ${t.date}</div></div>
+      <div class="txn-amount ${t.type}">${t.amount>0?'+':''}$${Math.abs(t.amount).toFixed(2)}</div>
+    </div>`;
+  }).join('');
+}
+
+/* LEDGER */
+function filterLedger(v){ledgerFilter=v;renderLedger();}
+function filterLedgerType(v){ledgerTypeFilter=v;renderLedger();}
+function renderLedger(){
+  let rows=LEDGER;
+  if(ledgerFilter!=='all')rows=rows.filter(t=>t.stuId===ledgerFilter);
+  if(ledgerTypeFilter!=='all')rows=rows.filter(t=>t.type===ledgerTypeFilter);
+  const typeLabels={earn:'Earned',bonus:'Bonus',spend:'Spent',expire:'Expired',adjust:'Adjusted'};
+  const typeColors={earn:'var(--ok)',bonus:'var(--gold)',spend:'var(--err)',expire:'var(--amber)',adjust:'var(--blue)'};
+  document.getElementById('ledgerBody').innerHTML=rows.map(t=>{
+    const stu=STUDENTS.find(s=>s.id===t.stuId);
+    return`<tr>
+      <td style="font-family:var(--fm);font-size:.66rem;color:var(--tm)">${t.date}</td>
+      <td style="font-size:.76rem;color:var(--tp)">${stu?stu.name:'—'}</td>
+      <td style="font-size:.76rem;color:var(--ts)">${t.desc}</td>
+      <td><span style="font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;padding:.16rem .45rem;border:1px solid;color:${typeColors[t.type]||'var(--ts)'};border-color:${typeColors[t.type]||'var(--b)'}20;background:${typeColors[t.type]||'var(--b)'}12">${typeLabels[t.type]||t.type}</span></td>
+      <td style="text-align:right;font-family:var(--fd);font-size:.95rem;color:${t.amount>0?'var(--ok)':'var(--err)'}">${t.amount>0?'+':''}$${Math.abs(t.amount).toFixed(2)}</td>
+      <td style="text-align:right;font-family:var(--fm);font-size:.68rem;color:var(--tm)">$${t.bal.toFixed(2)}</td>
+    </tr>`;
+  }).join('')||`<tr><td colspan="6" style="padding:2rem;text-align:center;font-size:.76rem;color:var(--tm)">No transactions found.</td></tr>`;
+}
+
+/* STUDENT GRID */
+function renderStudentGrid(){
+  document.getElementById('studentGrid').innerHTML=STUDENTS.map(s=>{
+    const tier=getTier(s.services);const next=nextTier(s.services);
+    const balPct=Math.min(100,(s.balance/500)*100);
+    const svcToNext=next?next.min-s.services:0;
+    return`<div class="credit-card ${tier.id}" onclick="openStudentModal('${s.id}')">
+      <div class="cc-header">
+        <div class="cc-left">
+          <div class="cc-name">${s.name}</div>
+          <div class="cc-cohort">${s.cohort} · ${s.services} services</div>
+        </div>
+        <div class="cc-tier-badge ${tier.id}">${tier.name} ◈</div>
+      </div>
+      <div class="cc-balance">
+        <div class="cc-bal-num">$${s.balance.toFixed(2)}</div>
+        <div class="cc-bal-lbl">Clinic Credit Balance</div>
+      </div>
+      <div class="cc-bar-wrap">
+        <div class="cc-bar-row"><span>Balance</span><span>$500 cap</span></div>
+        <div class="cc-bar"><div class="cc-bar-fill" style="width:${balPct}%;background:${tier.color}"></div></div>
+      </div>
+      <div class="cc-footer">
+        <div class="cc-services">${next?`${svcToNext} svcs to ${next.name}`:'◈ Maximum tier reached'}</div>
+        <div class="cc-exp-warn">${s.balance>400?'⚠ Near cap':'◈ '+(tier.mult*100-100).toFixed(0)+'% earn boost'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* TIERS */
+function renderTiers(){
+  document.getElementById('tierCards').innerHTML=TIERS.map(t=>`
+    <div class="tier-card ${t.id}">
+      <div class="tier-name">${t.name} Tier</div>
+      <div class="tier-req">${t.min===0?'Starting tier':'Requires '+t.min+' services completed'}</div>
+      <div class="tier-mult">${t.mult}× earn multiplier</div>
+      <div class="tier-perks">${t.perks.map(p=>`<div class="tier-perk">${p}</div>`).join('')}</div>
+    </div>`).join('');
+  document.getElementById('earningRatesTbody').innerHTML=SVC_RATES.map(s=>{
+    const pct=((s.base/s.price)*100).toFixed(1);
+    const mults=TIERS.map(t=>`<td style="font-family:var(--fm);font-size:.68rem;color:${t.id==='bronze'?'var(--bronze)':t.id==='silver'?'var(--silver)':t.id==='gold'?'var(--gold)':'var(--elite)'}">$${(s.base*t.mult).toFixed(2)}</td>`).join('');
+    return`<tr><td style="font-size:.76rem;color:var(--tp)">${s.name}</td><td style="font-family:var(--fm);font-size:.7rem;color:var(--ts)">$${s.price}</td><td class="earn-rate">$${s.base.toFixed(2)}<div class="earn-pct">${pct}% of price</div></td>${mults}<td style="font-size:.62rem;color:var(--ts)">${pct}%</td></tr>`;
+  }).join('');
+  document.getElementById('bonusList').innerHTML=BONUS_RATES.map(b=>`
+    <div style="background:var(--bg4);border:1px solid var(--b);padding:.85rem;display:flex;align-items:flex-start;gap:.65rem">
+      <span style="font-size:1rem;color:var(--gold);flex-shrink:0">${b.icon}</span>
+      <div><div style="font-size:.76rem;color:var(--tp);margin-bottom:.1rem">${b.label}</div><div style="font-family:var(--fd);font-size:1rem;color:var(--ok)">${b.dynamic?'10% of sale price':'$'+b.amount.toFixed(2)+' credit'}</div></div>
+    </div>`).join('');
+}
+
+/* GOALS */
+function renderGoals(){
+  document.getElementById('goalsList').innerHTML=GOALS.map(g=>{
+    // Use Maya (STU-001) as demo student for progress
+    const maya=STUDENTS[0];
+    const current = g.type==='credit'?maya.lifetime:g.type==='services'?maya.services:maya.fiveStars||38;
+    const target = g.targetAmt||g.targetSvcs||5;
+    const pct = Math.min(100,(current/target)*100);
+    const achieved = pct>=100;
+    return`<div class="goal-card ${achieved?'achieved':''}">
+      <div class="goal-icon ${achieved?'achieved':'pending'}">${achieved?'◈':'○'}</div>
+      <div class="goal-body">
+        <div class="goal-title">${g.label}</div>
+        <div class="goal-reward">${g.reward}</div>
+        <div class="goal-prog">
+          <div class="goal-pct">${Math.min(100,pct.toFixed(0))}% — ${Math.min(current,target)} / ${target} ${g.type==='services'?'services':g.type==='credit'?'credits earned':'5-star services'}</div>
+          <div class="goal-bar"><div class="goal-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>
+      ${achieved?'<div style="font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ok);border:1px solid rgba(110,173,122,.3);padding:.22rem .6rem;flex-shrink:0">Achieved ✓</div>':''}
+    </div>`;
+  }).join('');
+}
+
+/* STORE */
+function filterStore(cat,btn){
+  storeCatFilter=cat;
+  document.querySelectorAll('[onclick^="filterStore"]').forEach(b=>{b.style.background='none';b.style.color='var(--ts)'});
+  btn.style.background='var(--bg5)';btn.style.color='var(--cream)';
+  renderStore();
+}
+function renderStore(){
+  const items=storeCatFilter==='all'?CREDIT_STORE:CREDIT_STORE.filter(i=>i.cat===storeCatFilter);
+  const tierOrder=['bronze','silver','gold','elite'];
+  document.getElementById('storeGrid').innerHTML=items.map(p=>{
+    const savings=((p.worth-p.credit)/p.worth*100).toFixed(0);
+    const locked=p.minTier&&tierOrder.indexOf(p.minTier)>0;
+    return`<div class="store-card ${locked?'locked':''}" ${!locked?`onclick="showToast('${p.name} — ${p.credit.toFixed(2)} credits.','success')"`:'onclick="showToast(\'Requires \'+\'${p.minTier||\'\'}\'+\' tier or higher.\',\'warn\')"'}>
+      <div class="sc-cat">${p.cat}${p.minTier&&p.minTier!=='bronze'?` · ${p.minTier}+ tier`:''}</div>
+      <div class="sc-name">${p.name}</div>
+      <div class="sc-price-row">
+        <div class="sc-credit">$${p.credit.toFixed(2)} <span style="font-size:.58rem;color:var(--tm)">credits</span></div>
+        <div class="sc-worth">$${p.worth.toFixed(2)}</div>
+      </div>
+      <span class="sc-savings">Save ${savings}%</span>
+      ${locked?`<div style="font-size:.56rem;color:var(--tm);margin-top:.4rem">🔒 Requires ${p.minTier} tier</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+/* ISSUE */
+function populateIssueSelects(){
+  const opts=STUDENTS.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  document.getElementById('iss-student').innerHTML='<option value="">— Select —</option>'+opts;
+  document.getElementById('spend-student').innerHTML='<option value="">— Select —</option>'+opts;
+  document.getElementById('spend-item').innerHTML='<option value="">— Select item —</option>'+CREDIT_STORE.map(i=>`<option value="${i.id}">${i.name} ($${i.credit.toFixed(2)})</option>`).join('');
+}
+function issueCredits(){
+  const stuId=document.getElementById('iss-student').value;
+  const amount=parseFloat(document.getElementById('iss-amount').value)||0;
+  const reason=document.getElementById('iss-reason').value;
+  if(!stuId||!amount){showToast('Select a student and enter an amount.','warn');return;}
+  const stu=STUDENTS.find(s=>s.id===stuId);if(!stu)return;
+  if(stu.balance+amount>500){showToast('Credit cap reached. Max balance: $500.','error');return;}
+  stu.balance+=amount;stu.lifetime+=amount;
+  const reasonLabels={service:'Service Completed',bonus_5star:'5-Star Review Bonus',bonus_rebook:'Client Rebook',bonus_ontime:'On-Time Attendance',bonus_retail:'Retail Sale Credit',bonus_topmonth:'Top Seller Bonus',bonus_perfect:'Perfect Week Bonus',adjust_correction:'Admin Correction'};
+  const type=reason.startsWith('bonus')?'bonus':reason.startsWith('adjust')?'adjust':'earn';
+  LEDGER.unshift({id:'tx'+Date.now(),stuId,date:new Date().toISOString().slice(0,10),desc:reasonLabels[reason]||reason,type,amount,bal:stu.balance});
+  showToast(`$${amount.toFixed(2)} issued to ${stu.first}.`,'success');
+  document.getElementById('iss-amount').value='';
+}
+function spendCredits(){
+  const stuId=document.getElementById('spend-student').value;
+  const itemId=document.getElementById('spend-item').value;
+  const amount=parseFloat(document.getElementById('spend-amount').value)||0;
+  if(!stuId||!amount){showToast('Select a student and amount.','warn');return;}
+  const stu=STUDENTS.find(s=>s.id===stuId);if(!stu)return;
+  if(stu.balance<amount){showToast('Insufficient credits. Balance: $'+stu.balance.toFixed(2),'error');return;}
+  const item=CREDIT_STORE.find(i=>i.id===itemId);
+  stu.balance-=amount;
+  LEDGER.unshift({id:'tx'+Date.now(),stuId,date:new Date().toISOString().slice(0,10),desc:(item?item.name:'Purchase')+' (credit redemption)',type:'spend',amount:-amount,bal:stu.balance});
+  showToast(`$${amount.toFixed(2)} deducted from ${stu.first}. New balance: $${stu.balance.toFixed(2)}`,'success');
+  document.getElementById('spend-amount').value='';
+}
+function runExpiryCheck(){
+  // Demo: remove small amount from oldest transactions
+  showToast('Expiry check complete — 0 credits expired today.','success');
+}
+function issueFromModal(){closeModal('studentModal');showView('issue',document.querySelectorAll('.ni')[7]);}
+
+/* STUDENT MODAL */
+function openStudentModal(id){
+  const s=STUDENTS.find(x=>x.id===id);if(!s)return;
+  const tier=getTier(s.services);const next=nextTier(s.services);
+  const myTxns=LEDGER.filter(t=>t.stuId===id).slice(0,6);
+  document.getElementById('sm-title').textContent=s.name+' — Clinic Credits';
+  document.getElementById('sm-body').innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <div><div style="font-family:var(--fd);font-size:2rem;color:var(--ok);">$${s.balance.toFixed(2)}</div><div style="font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm)">Current Balance</div></div>
+      <div class="cc-tier-badge ${tier.id}" style="display:flex">${tier.name} ◈</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--b);margin-bottom:1rem">
+      ${[['Services',s.services,''],['Lifetime Earned','$'+s.lifetime.toFixed(0),'ok'],['5-Stars',s.fiveStars||'—','gold']].map(([l,v,c])=>`<div style="background:var(--bg3);padding:.7rem;text-align:center"><div style="font-family:var(--fd);font-size:1.1rem;color:var(--${c||'cream'});line-height:1">${v}</div><div style="font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tm);margin-top:.1rem">${l}</div></div>`).join('')}
+    </div>
+    ${next?`<div style="background:var(--bg4);border:1px solid var(--b);padding:.75rem;margin-bottom:1rem;font-size:.72rem;color:var(--ts)">Next tier: <strong style="color:var(--tp)">${next.name}</strong> — ${next.min-s.services} more services needed · ${next.mult}× earn rate</div>`:''}
+    <div style="font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ts);margin-bottom:.65rem">Recent Transactions</div>
+    ${myTxns.map(t=>{const color=t.type==='earn'?'var(--ok)':t.type==='bonus'?'var(--gold)':t.type==='spend'?'var(--err)':'var(--amber)';return`<div style="display:flex;align-items:center;gap:.65rem;padding:.55rem 0;border-bottom:1px solid var(--b);font-size:.74rem"><div style="width:6px;height:6px;border-radius:50%;background:${color};flex-shrink:0"></div><div style="flex:1;color:var(--ts)">${t.desc}</div><div style="font-family:var(--fd);font-size:.88rem;color:${t.amount>0?'var(--ok)':'var(--err)'}">${t.amount>0?'+':''}$${Math.abs(t.amount).toFixed(2)}</div></div>`;}).join('')}`;
+  openModal('studentModal');
+}
+
+/* MODAL */
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function showToast(msg,type='success'){const tc=document.getElementById('toastC');const t=document.createElement('div');t.className=`toast ${type}`;t.innerHTML=`<span style="flex-shrink:0">${{success:'✓',warn:'◈',error:'✕'}[type]||'·'}</span>${msg}`;tc.appendChild(t);setTimeout(()=>{t.classList.add('removing');setTimeout(()=>t.remove(),250);},3200);}
+
+/* INIT */
+document.addEventListener('DOMContentLoaded',()=>{
+  populateIssueSelects();
+  renderDashboard();
+});
+</script>
+</body>
+</html>

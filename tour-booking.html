@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book a Tour — Atelier Onyx</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:#F7F3EE; --warm:#FDFAF7; --sand:#E8DDD2; --taupe:#C4B5A5;
+  --mocha:#8B7163; --espresso:#3D2B1F; --onyx:#1A1410;
+  --gold:#C9A96E; --gold-bg:rgba(201,169,110,0.1);
+  --text:#4A3728; --muted:#8B7163;
+  --success:#5A9E6F; --error:#B85450;
+  --slot-open:rgba(201,169,110,0.12); --slot-open-border:rgba(201,169,110,0.4);
+  --slot-full:rgba(74,55,40,0.05); --slot-full-border:rgba(196,181,165,0.3);
+  --slot-sel:#1A1410; --slot-sel-text:#F7F3EE;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:var(--cream);color:var(--espresso);font-family:'Jost',sans-serif;font-weight:300;min-height:100vh}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--taupe)}
+
+/* ── NAV ── */
+.nav{padding:1.25rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--sand);background:var(--warm)}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.1rem;letter-spacing:.2em;text-transform:uppercase;color:var(--onyx);text-decoration:none}
+.nav-back{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mocha);text-decoration:none;display:flex;align-items:center;gap:.5rem;transition:color .2s}
+.nav-back:hover{color:var(--onyx)}
+
+/* ── HERO ── */
+.hero{background:var(--onyx);padding:3.5rem 2rem 3rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(201,169,110,.08),transparent 60%)}
+.hero-eyebrow{font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;justify-content:center;gap:.75rem;margin-bottom:1.25rem;position:relative}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';width:32px;height:1px;background:rgba(201,169,110,.4)}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,5vw,3.5rem);color:var(--cream);line-height:1.05;margin-bottom:.9rem;position:relative}
+.hero h1 em{color:var(--gold);font-style:italic}
+.hero p{font-size:.9rem;color:rgba(247,243,238,.55);max-width:480px;margin:0 auto;line-height:1.8;position:relative}
+
+/* ── PROGRESS ── */
+.progress-bar{display:flex;align-items:center;justify-content:center;gap:0;padding:1.5rem 2rem;background:var(--warm);border-bottom:1px solid var(--sand)}
+.prog-step{display:flex;align-items:center;gap:.6rem}
+.prog-circle{width:28px;height:28px;border-radius:50%;border:1px solid var(--taupe);display:flex;align-items:center;justify-content:center;font-size:.58rem;color:var(--mocha);letter-spacing:.05em;transition:all .3s;flex-shrink:0}
+.prog-step.active .prog-circle{border-color:var(--onyx);background:var(--onyx);color:var(--cream)}
+.prog-step.done .prog-circle{border-color:var(--success);background:rgba(90,158,111,.1);color:var(--success)}
+.prog-label{font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--taupe);transition:color .3s}
+.prog-step.active .prog-label{color:var(--espresso)}
+.prog-step.done .prog-label{color:var(--success)}
+.prog-line{width:40px;height:1px;background:var(--sand);margin:0 .5rem}
+@media(max-width:480px){.prog-label{display:none}.prog-line{width:20px}}
+
+/* ── SHELL ── */
+.shell{max-width:980px;margin:0 auto;padding:2.5rem 1.5rem}
+
+/* ── STEPS ── */
+.step{display:none}.step.active{display:block;animation:sIn .35s ease}
+@keyframes sIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── STEP 1: SELECT DATE ── */
+.booking-grid{display:grid;grid-template-columns:1fr 340px;gap:2rem;align-items:start}
+.cal-card{background:var(--warm);border:1px solid var(--sand)}
+.cal-head{padding:1.25rem 1.5rem;border-bottom:1px solid var(--sand);display:flex;align-items:center;justify-content:space-between}
+.cal-month-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--onyx)}
+.cal-nav-btns{display:flex;gap:.4rem}
+.cal-btn{background:none;border:1px solid var(--sand);color:var(--mocha);width:32px;height:32px;cursor:pointer;font-size:.85rem;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.cal-btn:hover{border-color:var(--onyx);color:var(--onyx)}
+.cal-body{padding:1.25rem 1.5rem}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-dow{text-align:center;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--taupe);padding:.4rem 0;margin-bottom:.25rem}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:2px;font-size:.78rem;color:var(--mocha);cursor:default;transition:all .2s;position:relative;font-family:'DM Mono',monospace}
+.cal-day.other{opacity:.2}
+.cal-day.past{opacity:.25}
+.cal-day.today{color:var(--onyx);font-weight:500}
+.cal-day.has-slots{color:var(--espresso);cursor:pointer;background:var(--slot-open);border:1px solid var(--slot-open-border)}
+.cal-day.has-slots:hover{background:rgba(201,169,110,.2);border-color:var(--gold)}
+.cal-day.selected{background:var(--onyx)!important;color:var(--cream)!important;border-color:var(--onyx)!important}
+.cal-day.has-slots::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--gold)}
+.cal-day.selected::after{background:rgba(247,243,238,.5)}
+.cal-legend{display:flex;gap:1rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--sand)}
+.leg-item{display:flex;align-items:center;gap:.4rem;font-size:.62rem;color:var(--mocha)}
+.leg-dot{width:8px;height:8px;border-radius:50%}
+
+/* ── SLOTS PANEL ── */
+.slots-panel{background:var(--warm);border:1px solid var(--sand)}
+.slots-head{padding:1.1rem 1.4rem;border-bottom:1px solid var(--sand)}
+.slots-date{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--onyx)}
+.slots-sub{font-size:.68rem;color:var(--mocha);margin-top:.2rem}
+.slots-body{padding:.75rem}
+.slot-type-label{font-size:.55rem;letter-spacing:.25em;text-transform:uppercase;color:var(--taupe);padding:.6rem .65rem .3rem}
+.slot-btn{width:100%;padding:.8rem 1rem;margin-bottom:.35rem;border:1px solid var(--sand);background:none;cursor:pointer;text-align:left;transition:all .2s;display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.slot-btn:hover{border-color:var(--mocha);background:rgba(139,113,99,.04)}
+.slot-btn.full{opacity:.45;cursor:not-allowed;background:var(--slot-full);border-color:var(--slot-full-border)}
+.slot-btn.selected{background:var(--onyx);border-color:var(--onyx)}
+.slot-btn.selected .slot-time,.slot-btn.selected .slot-type-badge,.slot-btn.selected .slot-spots{color:var(--cream)}
+.slot-time{font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--espresso)}
+.slot-type-badge{font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;color:var(--mocha);padding:.18rem .55rem;border:1px solid var(--sand)}
+.slot-type-badge.virtual{border-color:rgba(90,158,111,.4);color:var(--success)}
+.slot-spots{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--taupe);white-space:nowrap}
+.slot-spots.low{color:var(--gold)}
+.no-slots{padding:2.5rem 1.5rem;text-align:center;font-size:.82rem;color:var(--taupe);line-height:1.8}
+
+/* ── STEP 2: DETAILS ── */
+.form-layout{display:grid;grid-template-columns:1fr 300px;gap:2rem;align-items:start}
+.form-card{background:var(--warm);border:1px solid var(--sand);padding:2rem}
+.form-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;margin-bottom:.4rem}
+.form-sub{font-size:.8rem;color:var(--mocha);margin-bottom:2rem;line-height:1.6}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem}
+.field{display:flex;flex-direction:column;gap:.4rem}
+.field.full{grid-column:1/-1}
+.field label{font-size:.57rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mocha)}
+.field label .req{color:var(--gold)}
+.field input,.field select,.field textarea{background:var(--cream);border:1px solid var(--sand);color:var(--espresso);font-family:'Jost',sans-serif;font-size:.88rem;font-weight:300;padding:.72rem .9rem;outline:none;transition:border-color .2s;border-radius:0;appearance:none;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--mocha)}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238B7163'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .9rem center;padding-right:2.5rem;cursor:pointer}
+.field textarea{resize:vertical;min-height:90px}
+.field-err{font-size:.68rem;color:var(--error);display:none}
+.field.err .field-err{display:block}
+.field.err input,.field.err select{border-color:var(--error)}
+
+/* ── BOOKING SUMMARY CARD ── */
+.summary-card{background:var(--onyx);color:var(--cream);padding:1.75rem;position:sticky;top:1.5rem}
+.summary-label{font-size:.55rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;display:block}
+.summary-date{font-family:'Cormorant Garamond',serif;font-size:1.6rem;line-height:1.1;margin-bottom:.35rem}
+.summary-time{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:rgba(247,243,238,.6)}
+.summary-divider{height:1px;background:rgba(255,255,255,.07);margin:1.25rem 0}
+.summary-row{display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;margin-bottom:.75rem;font-size:.78rem}
+.summary-row-label{color:rgba(247,243,238,.45)}
+.summary-row-val{color:var(--cream);text-align:right}
+.what-to-expect{margin-top:1.5rem;padding:1rem;border:1px solid rgba(201,169,110,.2);background:rgba(201,169,110,.05)}
+.wte-title{font-size:.55rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:.6rem;display:block}
+.wte-item{display:flex;gap:.6rem;align-items:flex-start;font-size:.74rem;color:rgba(247,243,238,.5);margin-bottom:.4rem;line-height:1.55}
+.wte-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:.45rem}
+
+/* ── STEP 3: CONFIRM ── */
+.confirm-shell{max-width:600px;margin:0 auto}
+.confirm-card{background:var(--warm);border:1px solid var(--sand);padding:2.5rem;text-align:center}
+.confirm-icon{font-size:2.2rem;margin-bottom:1.5rem;display:block}
+.confirm-card h2{font-family:'Cormorant Garamond',serif;font-size:2.2rem;margin-bottom:.75rem}
+.confirm-card h2 em{color:var(--gold);font-style:italic}
+.conf-code{font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.2em;color:var(--mocha);padding:.5rem 1rem;border:1px solid var(--sand);display:inline-block;margin:.75rem 0}
+.confirm-card p{font-size:.85rem;color:var(--mocha);line-height:1.8;max-width:400px;margin:0 auto 2rem}
+.conf-details{background:var(--cream);border:1px solid var(--sand);padding:1.5rem;margin:1.5rem 0;text-align:left}
+.conf-row{display:flex;justify-content:space-between;padding:.55rem 0;border-bottom:1px solid var(--sand);font-size:.82rem}
+.conf-row:last-child{border-bottom:none}
+.conf-row-lbl{color:var(--mocha)}
+.conf-row-val{color:var(--espresso);font-weight:400}
+.conf-actions{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;font-family:'Jost',sans-serif;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;font-weight:400;cursor:pointer;border:none;padding:.9rem 2rem;transition:all .3s;text-decoration:none}
+.btn-primary{background:var(--onyx);color:var(--cream)}
+.btn-primary:hover{background:var(--espresso);transform:translateY(-1px)}
+.btn-primary:disabled{background:var(--sand);color:var(--taupe);cursor:not-allowed;transform:none}
+.btn-outline{background:transparent;color:var(--onyx);border:1px solid var(--espresso)}
+.btn-outline:hover{background:var(--onyx);color:var(--cream)}
+.btn-gold{background:var(--gold);color:var(--onyx)}
+.btn-gold:hover{background:var(--espresso);color:var(--cream);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--mocha);border:1px solid var(--sand)}
+.btn-ghost:hover{border-color:var(--mocha);color:var(--espresso)}
+.btn-arrow::after{content:'→';font-size:.9rem;font-style:normal;transition:transform .25s}
+.btn-arrow:hover::after{transform:translateX(3px)}
+.step-nav{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--sand)}
+
+/* ── VIRTUAL BADGE ── */
+.virtual-notice{background:rgba(90,158,111,.08);border:1px solid rgba(90,158,111,.25);padding:.85rem 1.1rem;display:flex;gap:.75rem;align-items:flex-start;margin-bottom:1.5rem;font-size:.78rem;color:var(--espresso);line-height:1.65}
+.vn-icon{color:var(--success);flex-shrink:0;font-size:.85rem;margin-top:.05rem}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .booking-grid,.form-layout{grid-template-columns:1fr}
+  .field-row{grid-template-columns:1fr}
+  .summary-card{position:static}
+  .shell{padding:1.5rem 1rem}
+}
+</style>
+</head>
+<body>
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#1A1410;padding:0.6rem 1.5rem;display:flex;align-items:center;gap:1rem;font-family:sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;">
+  <a href="index.html" style="color:#C9A96E;text-decoration:none;">&#8592; Back to Hub</a>
+  <span style="color:#3D2B1F;">|</span>
+  <span style="color:#8B7163;">Atelier Onyx</span>
+</div>
+
+<nav class="nav">
+  <a href="atelier_nail_academy.html" class="nav-back">← Back to Academy</a>
+  <a href="atelier_nail_academy.html" class="nav-logo">Atelier Onyx</a>
+  <div style="width:140px"></div>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow"><span>Tours & Information Sessions</span></div>
+  <h1>Visit the <em>Atelier.</em></h1>
+  <p>See the space, meet a mentor, and ask everything. Tours are intimate—no more than 4 guests per session.</p>
+</div>
+
+<div class="progress-bar" id="progressBar">
+  <div class="prog-step active" id="ps1">
+    <div class="prog-circle">01</div>
+    <div class="prog-label">Choose Date & Time</div>
+  </div>
+  <div class="prog-line"></div>
+  <div class="prog-step" id="ps2">
+    <div class="prog-circle">02</div>
+    <div class="prog-label">Your Details</div>
+  </div>
+  <div class="prog-line"></div>
+  <div class="prog-step" id="ps3">
+    <div class="prog-circle">03</div>
+    <div class="prog-label">Confirmed</div>
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- ══ STEP 1: SELECT DATE & SLOT ══ -->
+  <div class="step active" id="step1">
+    <div class="booking-grid">
+
+      <!-- Calendar -->
+      <div class="cal-card">
+        <div class="cal-head">
+          <div class="cal-month-title" id="calTitle">April 2026</div>
+          <div class="cal-nav-btns">
+            <button class="cal-btn" onclick="changeMonth(-1)">‹</button>
+            <button class="cal-btn" onclick="changeMonth(1)">›</button>
+          </div>
+        </div>
+        <div class="cal-body">
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-legend">
+            <div class="leg-item"><div class="leg-dot" style="background:var(--gold)"></div>Available</div>
+            <div class="leg-item"><div class="leg-dot" style="background:var(--taupe);opacity:.4"></div>Unavailable</div>
+            <div class="leg-item"><div class="leg-dot" style="background:var(--success)"></div>Virtual</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slots Panel -->
+      <div class="slots-panel">
+        <div class="slots-head">
+          <div class="slots-date" id="slotsDateTitle">Select a date</div>
+          <div class="slots-sub" id="slotsDateSub">Choose a date on the calendar to see available times.</div>
+        </div>
+        <div class="slots-body" id="slotsBody">
+          <div class="no-slots">Click any highlighted date to view available tour times.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="step-nav">
+      <div style="font-size:.75rem;color:var(--mocha)" id="selectionHint">Please select a date and time to continue.</div>
+      <button class="btn btn-primary btn-arrow" id="step1Next" onclick="goStep(2)" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- ══ STEP 2: YOUR DETAILS ══ -->
+  <div class="step" id="step2">
+    <div class="form-layout">
+      <div>
+        <div class="form-card">
+          <h2 class="form-title">Your Information</h2>
+          <p class="form-sub">We keep this to send your confirmation and prepare for your visit. No spam, ever.</p>
+
+          <div id="virtualNotice" style="display:none" class="virtual-notice">
+            <span class="vn-icon">◉</span>
+            <div>This is a <strong>virtual tour</strong> via Google Meet. A link will be emailed to you upon confirmation. No need to travel — just a camera and 45 minutes of your time.</div>
+          </div>
+
+          <div class="field-row">
+            <div class="field" id="f-firstName">
+              <label>First Name <span class="req">*</span></label>
+              <input type="text" id="firstName" placeholder="Maya" autocomplete="given-name">
+              <span class="field-err">Required</span>
+            </div>
+            <div class="field" id="f-lastName">
+              <label>Last Name <span class="req">*</span></label>
+              <input type="text" id="lastName" placeholder="Okonkwo" autocomplete="family-name">
+              <span class="field-err">Required</span>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field" id="f-email">
+              <label>Email <span class="req">*</span></label>
+              <input type="email" id="email" placeholder="maya@email.com" autocomplete="email">
+              <span class="field-err">Valid email required</span>
+            </div>
+            <div class="field" id="f-phone">
+              <label>Phone <span class="req">*</span></label>
+              <input type="tel" id="phone" placeholder="(212) 555-0100" autocomplete="tel">
+              <span class="field-err">Required</span>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field" id="f-howHeard">
+              <label>How did you hear about us? <span class="req">*</span></label>
+              <select id="howHeard">
+                <option value="">Select one</option>
+                <option>Instagram</option>
+                <option>TikTok</option>
+                <option>Google Search</option>
+                <option>Friend or Family</option>
+                <option>Current Student</option>
+                <option>Other</option>
+              </select>
+              <span class="field-err">Required</span>
+            </div>
+            <div class="field" id="f-guests">
+              <label>Number of Guests (including you)</label>
+              <select id="guests">
+                <option value="1">Just me</option>
+                <option value="2">2 guests</option>
+                <option value="3">3 guests</option>
+                <option value="4">4 guests</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field full" id="f-question">
+              <label>What's drawing you to nail artistry? <span style="color:var(--taupe);font-size:.52rem">(Optional)</span></label>
+              <textarea id="question" placeholder="Tell us a bit about where you are and what you're hoping to find here…"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="summary-card" id="summaryCard">
+        <span class="summary-label">Your Booking</span>
+        <div class="summary-date" id="sumDate">—</div>
+        <div class="summary-time" id="sumTime">—</div>
+        <div class="summary-divider"></div>
+        <div class="summary-row"><span class="summary-row-label">Tour Type</span><span class="summary-row-val" id="sumType">—</span></div>
+        <div class="summary-row"><span class="summary-row-label">Duration</span><span class="summary-row-val">45–60 minutes</span></div>
+        <div class="summary-row"><span class="summary-row-label">Cost</span><span class="summary-row-val" style="color:var(--gold)">Complimentary</span></div>
+        <div class="summary-row"><span class="summary-row-label">Location</span><span class="summary-row-val" id="sumLocation">Atelier Onyx, New York</span></div>
+        <div class="what-to-expect">
+          <span class="wte-title">What to expect</span>
+          <div class="wte-item"><div class="wte-dot"></div>Guided tour of the clinic floor and studios</div>
+          <div class="wte-item"><div class="wte-dot"></div>Meet a lead instructor or mentor</div>
+          <div class="wte-item"><div class="wte-dot"></div>Review curriculum and program structure</div>
+          <div class="wte-item"><div class="wte-dot"></div>Q&A — ask anything</div>
+          <div class="wte-item"><div class="wte-dot"></div>Optional: receive application materials</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-nav">
+      <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+      <button class="btn btn-gold btn-arrow" onclick="submitBooking()">Confirm Booking</button>
+    </div>
+  </div>
+
+  <!-- ══ STEP 3: CONFIRMATION ══ -->
+  <div class="step" id="step3">
+    <div class="confirm-shell">
+      <div class="confirm-card">
+        <span class="confirm-icon">◈</span>
+        <h2>You're <em>confirmed.</em></h2>
+        <div class="conf-code" id="confCode">TOUR-XXXXXX</div>
+        <p>Your tour is booked. A confirmation email has been sent with calendar invite and directions. We look forward to meeting you.</p>
+        <div class="conf-details">
+          <div class="conf-row"><span class="conf-row-lbl">Name</span><span class="conf-row-val" id="confName">—</span></div>
+          <div class="conf-row"><span class="conf-row-lbl">Email</span><span class="conf-row-val" id="confEmail">—</span></div>
+          <div class="conf-row"><span class="conf-row-lbl">Date</span><span class="conf-row-val" id="confDate">—</span></div>
+          <div class="conf-row"><span class="conf-row-lbl">Time</span><span class="conf-row-val" id="confTime">—</span></div>
+          <div class="conf-row"><span class="conf-row-lbl">Tour Type</span><span class="conf-row-val" id="confType">—</span></div>
+          <div class="conf-row"><span class="conf-row-lbl">Location</span><span class="conf-row-val" id="confLoc">—</span></div>
+        </div>
+        <div class="conf-actions">
+          <button class="btn btn-ghost" onclick="downloadICS()">↓ Add to Calendar</button>
+          <a href="application-form.html" class="btn btn-primary btn-arrow">Apply Now</a>
+        </div>
+        <p style="margin-top:1.5rem;font-size:.72rem;color:var(--taupe)">Need to reschedule? Email <a href="mailto:tours@atelieronyx.com" style="color:var(--mocha)">tours@atelieronyx.com</a> with your confirmation code.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ── Firebase Config ── */
+const FIREBASE_ENABLED = false;
+const firebaseConfig = { apiKey:"YOUR_KEY", projectId:"YOUR_ID" };
+
+/* ── SLOT DATA
+   In production these come from Firestore /tour_slots
+   Format: { date:'YYYY-MM-DD', time:'HH:MM', type:'inperson'|'virtual', capacity:4, booked:0 }
+── */
+const SLOTS = [
+  {id:'s1', date:'2026-04-05', time:'10:00 AM', type:'inperson', capacity:4, booked:1},
+  {id:'s2', date:'2026-04-05', time:'2:00 PM',  type:'inperson', capacity:4, booked:4},
+  {id:'s3', date:'2026-04-05', time:'4:00 PM',  type:'virtual',  capacity:6, booked:2},
+  {id:'s4', date:'2026-04-08', time:'11:00 AM', type:'inperson', capacity:4, booked:0},
+  {id:'s5', date:'2026-04-08', time:'3:00 PM',  type:'virtual',  capacity:6, booked:3},
+  {id:'s6', date:'2026-04-12', time:'10:00 AM', type:'inperson', capacity:4, booked:2},
+  {id:'s7', date:'2026-04-12', time:'1:00 PM',  type:'inperson', capacity:4, booked:0},
+  {id:'s8', date:'2026-04-15', time:'10:00 AM', type:'virtual',  capacity:6, booked:1},
+  {id:'s9', date:'2026-04-15', time:'2:00 PM',  type:'inperson', capacity:4, booked:0},
+  {id:'s10',date:'2026-04-19', time:'11:00 AM', type:'inperson', capacity:4, booked:3},
+  {id:'s11',date:'2026-04-19', time:'3:00 PM',  type:'virtual',  capacity:6, booked:0},
+  {id:'s12',date:'2026-04-22', time:'10:00 AM', type:'inperson', capacity:4, booked:1},
+  {id:'s13',date:'2026-04-22', time:'1:00 PM',  type:'inperson', capacity:4, booked:2},
+  {id:'s14',date:'2026-04-26', time:'2:00 PM',  type:'virtual',  capacity:6, booked:4},
+  {id:'s15',date:'2026-04-29', time:'10:00 AM', type:'inperson', capacity:4, booked:0},
+  {id:'s16',date:'2026-04-29', time:'2:00 PM',  type:'inperson', capacity:4, booked:1},
+  {id:'s17',date:'2026-05-03', time:'11:00 AM', type:'inperson', capacity:4, booked:0},
+  {id:'s18',date:'2026-05-03', time:'3:00 PM',  type:'virtual',  capacity:6, booked:0},
+  {id:'s19',date:'2026-05-06', time:'10:00 AM', type:'inperson', capacity:4, booked:2},
+  {id:'s20',date:'2026-05-10', time:'2:00 PM',  type:'virtual',  capacity:6, booked:1},
+];
+
+/* ── STATE ── */
+let calDate = new Date(2026, 3, 1); // April 2026
+let selectedDate = null;
+let selectedSlot = null;
+let currentStep = 1;
+const TODAY = new Date(2026, 2, 22); // demo today
+
+/* ── CALENDAR ── */
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS = ['S','M','T','W','T','F','S'];
+
+function renderCalendar() {
+  const y = calDate.getFullYear(), m = calDate.getMonth();
+  document.getElementById('calTitle').textContent = `${MONTHS[m]} ${y}`;
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const prevDays = new Date(y, m, 0).getDate();
+  let html = DAYS.map(d=>`<div class="cal-dow">${d}</div>`).join('');
+
+  // Prev month filler
+  for (let i = firstDay-1; i >= 0; i--) {
+    html += `<div class="cal-day other">${prevDays-i}</div>`;
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayDate = new Date(y, m, d);
+    const isPast = dayDate < TODAY;
+    const isToday = dayDate.toDateString() === TODAY.toDateString();
+    const isSelected = dateStr === selectedDate;
+    const daySlots = SLOTS.filter(s => s.date === dateStr && s.booked < s.capacity);
+    const hasSlots = daySlots.length > 0 && !isPast;
+    let cls = 'cal-day';
+    if (d <= firstDay && m === calDate.getMonth()) {}
+    if (isPast) cls += ' past';
+    else if (isToday) cls += ' today';
+    if (hasSlots) cls += ' has-slots';
+    if (isSelected) cls += ' selected';
+    const click = hasSlots ? `onclick="selectDate('${dateStr}')"` : '';
+    html += `<div class="${cls}" ${click}>${d}</div>`;
+  }
+
+  // Next month filler
+  const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+  for (let d = 1; d <= totalCells - firstDay - daysInMonth; d++) {
+    html += `<div class="cal-day other">${d}</div>`;
+  }
+  document.getElementById('calGrid').innerHTML = html;
+}
+
+function changeMonth(dir) {
+  calDate.setMonth(calDate.getMonth() + dir);
+  renderCalendar();
+}
+
+function selectDate(dateStr) {
+  selectedDate = dateStr;
+  selectedSlot = null;
+  document.getElementById('step1Next').disabled = true;
+  document.getElementById('selectionHint').textContent = 'Now select a time slot.';
+  renderCalendar();
+  renderSlots(dateStr);
+}
+
+function renderSlots(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00');
+  const formatted = d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'});
+  document.getElementById('slotsDateTitle').textContent = formatted;
+  const daySlots = SLOTS.filter(s => s.date === dateStr);
+  if (!daySlots.length) {
+    document.getElementById('slotsDateSub').textContent = 'No tours scheduled.';
+    document.getElementById('slotsBody').innerHTML = '<div class="no-slots">No tours scheduled for this date.</div>';
+    return;
+  }
+  const open = daySlots.filter(s => s.booked < s.capacity);
+  document.getElementById('slotsDateSub').textContent = `${open.length} time${open.length!==1?'s':''} available`;
+
+  const inPerson = daySlots.filter(s => s.type === 'inperson');
+  const virtual  = daySlots.filter(s => s.type === 'virtual');
+
+  let html = '';
+  if (inPerson.length) {
+    html += `<div class="slot-type-label">In-Person</div>`;
+    html += inPerson.map(slot => renderSlotBtn(slot)).join('');
+  }
+  if (virtual.length) {
+    html += `<div class="slot-type-label">Virtual Tour</div>`;
+    html += virtual.map(slot => renderSlotBtn(slot)).join('');
+  }
+  document.getElementById('slotsBody').innerHTML = html;
+}
+
+function renderSlotBtn(slot) {
+  const isFull = slot.booked >= slot.capacity;
+  const spotsLeft = slot.capacity - slot.booked;
+  const isSelected = selectedSlot && selectedSlot.id === slot.id;
+  const cls = `slot-btn${isFull?' full':''}${isSelected?' selected':''}`;
+  const typeLabel = slot.type === 'virtual' ? 'Virtual' : 'In-Person';
+  const typeCls = slot.type === 'virtual' ? 'slot-type-badge virtual' : 'slot-type-badge';
+  const spotsClass = spotsLeft === 1 ? 'slot-spots low' : 'slot-spots';
+  const spotsText = isFull ? 'Full' : `${spotsLeft} spot${spotsLeft!==1?'s':''} left`;
+  const click = !isFull ? `onclick="selectSlot('${slot.id}')"` : '';
+  return `<button class="${cls}" ${click} ${isFull?'disabled':''}>
+    <div style="display:flex;align-items:center;gap:.75rem">
+      <span class="slot-time">${slot.time}</span>
+      <span class="${typeCls}">${typeLabel}</span>
+    </div>
+    <span class="${spotsClass}">${spotsText}</span>
+  </button>`;
+}
+
+function selectSlot(slotId) {
+  selectedSlot = SLOTS.find(s => s.id === slotId);
+  if (!selectedSlot) return;
+  renderSlots(selectedDate);
+  document.getElementById('step1Next').disabled = false;
+  document.getElementById('selectionHint').textContent = `${selectedSlot.time} selected — click Continue.`;
+  updateSummary();
+}
+
+function updateSummary() {
+  if (!selectedSlot || !selectedDate) return;
+  const d = new Date(selectedDate + 'T12:00:00');
+  const dateFormatted = d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'});
+  document.getElementById('sumDate').textContent = dateFormatted;
+  document.getElementById('sumTime').textContent = selectedSlot.time;
+  document.getElementById('sumType').textContent = selectedSlot.type === 'virtual' ? 'Virtual Tour (Google Meet)' : 'In-Person Tour';
+  document.getElementById('sumLocation').textContent = selectedSlot.type === 'virtual' ? 'Google Meet (link via email)' : 'Atelier Onyx, New York City';
+}
+
+/* ── STEP NAVIGATION ── */
+function goStep(n) {
+  if (n === 2) {
+    if (!selectedSlot) return;
+    updateSummary();
+    document.getElementById('virtualNotice').style.display = selectedSlot.type === 'virtual' ? 'flex' : 'none';
+  }
+  document.getElementById(`step${currentStep}`).classList.remove('active');
+  currentStep = n;
+  document.getElementById(`step${n}`).classList.add('active');
+  // Progress
+  [1,2,3].forEach(i => {
+    const ps = document.getElementById(`ps${i}`);
+    ps.classList.remove('active','done');
+    if (i === n) ps.classList.add('active');
+    else if (i < n) ps.classList.add('done');
+    const circle = ps.querySelector('.prog-circle');
+    circle.textContent = i < n ? '✓' : String(i).padStart(2,'0');
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ── FORM VALIDATION ── */
+function validateStep2() {
+  let valid = true;
+  const checks = [
+    ['firstName', v => v.trim().length > 0],
+    ['lastName',  v => v.trim().length > 0],
+    ['email',     v => v.includes('@') && v.includes('.')],
+    ['phone',     v => v.trim().length > 6],
+    ['howHeard',  v => v !== ''],
+  ];
+  checks.forEach(([id, fn]) => {
+    const field = document.getElementById('f-'+id);
+    const input = document.getElementById(id);
+    const val = input.value;
+    if (!fn(val)) { field.classList.add('err'); valid = false; }
+    else field.classList.remove('err');
+  });
+  return valid;
+}
+
+/* ── SUBMIT ── */
+function submitBooking() {
+  if (!validateStep2()) {
+    document.querySelector('.field.err')?.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  const firstName = document.getElementById('firstName').value.trim();
+  const lastName  = document.getElementById('lastName').value.trim();
+  const email     = document.getElementById('email').value.trim();
+  const code = 'TOUR-' + Math.random().toString(36).substr(2,6).toUpperCase();
+  const d = new Date(selectedDate + 'T12:00:00');
+  const dateFormatted = d.toLocaleDateString('en-US',{weekday:'long', month:'long', day:'numeric', year:'numeric'});
+
+  // Update confirmation screen
+  document.getElementById('confCode').textContent = code;
+  document.getElementById('confName').textContent = `${firstName} ${lastName}`;
+  document.getElementById('confEmail').textContent = email;
+  document.getElementById('confDate').textContent = dateFormatted;
+  document.getElementById('confTime').textContent = selectedSlot.time;
+  document.getElementById('confType').textContent = selectedSlot.type === 'virtual' ? 'Virtual Tour (Google Meet)' : 'In-Person Tour';
+  document.getElementById('confLoc').textContent  = selectedSlot.type === 'virtual' ? 'Google Meet — link via email' : 'Atelier Onyx, New York City';
+
+  // In production: write to Firestore /tour_bookings, increment slot.booked
+  if (FIREBASE_ENABLED) saveToFirestore(code, firstName, lastName, email);
+
+  goStep(3);
+}
+
+/* ── CALENDAR ICS DOWNLOAD ── */
+function downloadICS() {
+  const d = new Date(selectedDate + 'T12:00:00');
+  const [hour, minuteRaw] = selectedSlot.time.replace(' AM','').replace(' PM','').split(':');
+  const isPM = selectedSlot.time.includes('PM');
+  let h = parseInt(hour) + (isPM && parseInt(hour) !== 12 ? 12 : 0);
+  const startDt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, parseInt(minuteRaw||'00'));
+  const endDt   = new Date(startDt.getTime() + 60*60*1000);
+  const fmt = dt => dt.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const firstName = document.getElementById('firstName').value.trim();
+  const lastName  = document.getElementById('lastName').value.trim();
+  const loc = selectedSlot.type === 'virtual' ? 'Google Meet (link in confirmation email)' : 'Atelier Onyx\\, New York City';
+  const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Atelier Onyx//Tour//EN\r\nBEGIN:VEVENT\r\nUID:${document.getElementById('confCode').textContent}@atelieronyx.com\r\nDTSTART:${fmt(startDt)}\r\nDTEND:${fmt(endDt)}\r\nSUMMARY:Atelier Onyx Tour\r\nDESCRIPTION:Your tour at Atelier Onyx. Confirmation: ${document.getElementById('confCode').textContent}\r\nLOCATION:${loc}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+  const blob = new Blob([ics], {type:'text/calendar'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'atelier-onyx-tour.ics'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function saveToFirestore(code, fn, ln, em) {
+  try {
+    const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
+    const { getFirestore, collection, addDoc, doc, updateDoc, increment, serverTimestamp } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    await addDoc(collection(db,'tour_bookings'), {
+      confirmationCode: code, firstName: fn, lastName: ln, email: em,
+      slotId: selectedSlot.id, date: selectedDate, time: selectedSlot.time,
+      type: selectedSlot.type, guests: parseInt(document.getElementById('guests').value),
+      howHeard: document.getElementById('howHeard').value,
+      question: document.getElementById('question').value,
+      status: 'confirmed', bookedAt: serverTimestamp()
+    });
+    await updateDoc(doc(db,'tour_slots', selectedSlot.id), { booked: increment(1) });
+  } catch(e) { console.error(e); }
+}
+
+/* ── INIT ── */
+renderCalendar();
+</script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Atelier Onyx Clinic — Guest Check-In</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@200;300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0C0B09;--bg2:#131109;--bg3:#1A1710;--bg4:#222018;--bg5:#2B2920;--b:rgba(255,255,255,.06);--bg-:rgba(201,169,110,.3);--gold:#C9A96E;--gold2:#E2C98A;--gold3:rgba(201,169,110,.1);--cream:#F7F3EE;--tp:rgba(237,232,226,.92);--ts:rgba(237,232,226,.5);--tm:rgba(237,232,226,.25);--ok:#6EAD7A;--err:#C47A7A;--amber:#C4A87A;--fd:'Cormorant Garamond',Georgia,serif;--fb:'Jost',sans-serif;--fm:'DM Mono',monospace}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:var(--fb);font-weight:300;color:var(--tp);-webkit-font-smoothing:antialiased;user-select:none}
+button{font-family:var(--fb);cursor:pointer}
+input{font-family:var(--fb)}
+::-webkit-scrollbar{width:2px}::-webkit-scrollbar-thumb{background:var(--b)}
+#amb{position:fixed;inset:0;z-index:0;pointer-events:none}
+.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none}
+.screen.active{opacity:1;pointer-events:all;animation:sIn .5s cubic-bezier(.22,1,.36,1) both}
+.screen.out{animation:sOut .35s ease both;pointer-events:none}
+@keyframes sIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes sOut{from{opacity:1}to{opacity:0;transform:translateY(-10px)}}
+/* IDLE */
+#sc-idle{background:var(--bg);cursor:pointer}
+.idle-glow{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 44%,rgba(201,169,110,.09),transparent 65%)}
+.idle-lines{position:absolute;inset:0;overflow:hidden}
+.idle-line{position:absolute;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(201,169,110,.35) 45%,rgba(201,169,110,.45) 55%,transparent);animation:lb 4s ease-in-out infinite}
+.idle-line:nth-child(1){left:28%;animation-delay:0s}.idle-line:nth-child(2){left:50%;animation-delay:1.1s;opacity:.5}.idle-line:nth-child(3){left:72%;animation-delay:2.2s}
+@keyframes lb{0%,100%{opacity:.25}50%{opacity:1}}
+.idle-c{position:relative;z-index:1;text-align:center;max-width:700px;padding:2rem}
+.idle-logo{font-family:var(--fd);font-size:clamp(.8rem,1.8vw,1.2rem);letter-spacing:.38em;text-transform:uppercase;color:var(--cream);opacity:.5;display:block;margin-bottom:1.5rem}
+.idle-clock{font-family:var(--fm);font-size:clamp(1.8rem,5vw,3.5rem);color:var(--tp);opacity:.28;line-height:1;margin-bottom:.2rem}
+.idle-date{font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--tm);margin-bottom:1.75rem}
+.idle-gem{font-size:2.8rem;color:var(--gold);display:block;margin-bottom:1rem;animation:gp 3s ease-in-out infinite}
+@keyframes gp{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:1;transform:scale(1.07)}}
+.idle-h{font-family:var(--fd);font-size:clamp(2rem,5vw,4.5rem);color:var(--cream);line-height:.95;margin-bottom:.4rem}
+.idle-h em{color:var(--gold);font-style:italic}
+.idle-sub{font-family:var(--fd);font-size:clamp(.8rem,1.8vw,1.1rem);color:var(--ts);font-style:italic;margin-bottom:1.75rem}
+.idle-stats{display:flex;align-items:center;justify-content:center;gap:2rem;flex-wrap:wrap;margin-bottom:1.75rem}
+.istat{text-align:center}
+.istat-n{font-family:var(--fd);font-size:clamp(1.4rem,3.5vw,2.5rem);color:var(--gold);line-height:1}
+.istat-l{font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--tm);margin-top:.12rem}
+.idle-tap{font-size:.58rem;letter-spacing:.38em;text-transform:uppercase;color:var(--tm);animation:tp 2.5s ease-in-out infinite;display:flex;align-items:center;justify-content:center;gap:.75rem}
+.idle-tap::before,.idle-tap::after{content:'';width:32px;height:1px;background:rgba(201,169,110,.2)}
+@keyframes tp{0%,100%{opacity:.28}60%{opacity:.75}}
+/* PANEL */
+.panel-wrap{position:relative;z-index:1;width:100%;padding:1.75rem clamp(1.25rem,8vw,5rem) 7.5rem;overflow-y:auto;max-height:100vh}
+.panel-logo{font-family:var(--fd);font-size:.8rem;letter-spacing:.3em;text-transform:uppercase;color:var(--cream);opacity:.4;margin-bottom:1.75rem;display:block}
+.panel-ey{font-size:.54rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:.65rem;margin-bottom:.8rem}
+.panel-ey::before{content:'';width:20px;height:1px;background:rgba(201,169,110,.5)}
+.panel-title{font-family:var(--fd);font-size:clamp(1.6rem,3.5vw,2.8rem);color:var(--cream);line-height:1;margin-bottom:.3rem}
+.panel-title em{color:var(--gold);font-style:italic}
+.panel-sub{font-size:.76rem;color:var(--ts);margin-bottom:1.5rem;line-height:1.7}
+/* SERVICE GRID */
+.cat-bar{display:flex;gap:.45rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.cat-btn{font-size:.56rem;letter-spacing:.15em;text-transform:uppercase;padding:.38rem .9rem;border:1px solid var(--b);background:none;color:var(--ts);cursor:pointer;transition:all .18s}
+.cat-btn:hover{border-color:rgba(201,169,110,.3);color:var(--tp)}
+.cat-btn.on{border-color:var(--gold);color:var(--gold);background:var(--gold3)}
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.7rem;margin-bottom:1.25rem}
+.svc-card{background:var(--bg3);border:1px solid var(--b);padding:1.1rem 1rem;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.svc-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--gold);transform:scaleX(0);transition:transform .2s}
+.svc-card:hover{background:var(--bg4);border-color:rgba(201,169,110,.22)}.svc-card:hover::after{transform:scaleX(1)}
+.svc-card.sel{border-color:var(--gold);background:var(--gold3)}.svc-card.sel::after{transform:scaleX(1)}
+.svc-ck{position:absolute;top:.7rem;right:.7rem;width:16px;height:16px;border-radius:50%;border:1px solid var(--tm);display:flex;align-items:center;justify-content:center;font-size:.58rem;transition:all .18s}
+.svc-card.sel .svc-ck{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.svc-name{font-family:var(--fd);font-size:1rem;color:var(--cream);margin-bottom:.3rem}
+.svc-row{display:flex;align-items:baseline;justify-content:space-between}
+.svc-price{font-family:var(--fd);font-size:1.35rem;color:var(--gold)}
+.svc-dur{font-size:.58rem;letter-spacing:.13em;text-transform:uppercase;color:var(--tm)}
+/* ADDONS */
+.addon-label{font-size:.52rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem}
+.addon-label::before{content:'';width:16px;height:1px;background:rgba(201,169,110,.5)}
+.addon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.5rem}
+.addon-card{background:var(--bg3);border:1px solid var(--b);padding:.78rem .88rem;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:.6rem}
+.addon-card:hover{border-color:rgba(201,169,110,.22)}.addon-card.sel{border-color:var(--gold);background:var(--gold3)}
+.addon-ck{width:13px;height:13px;border-radius:2px;border:1px solid var(--tm);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.5rem;transition:all .18s}
+.addon-card.sel .addon-ck{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.addon-nm{font-size:.72rem;color:var(--tp);flex:1}
+.addon-pr{font-size:.64rem;color:var(--gold)}
+/* BOTTOM BAR */
+.btm-bar{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(12,11,9,.95);backdrop-filter:blur(16px);border-top:1px solid var(--b);padding:.9rem clamp(1.25rem,8vw,5rem);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.btm-bar-info{flex:1}
+.btm-bar-svc{font-family:var(--fd);font-size:1rem;color:var(--cream)}
+.btm-bar-adds{font-size:.63rem;color:var(--ts);margin-top:.08rem}
+.btm-bar-right{display:flex;align-items:center;gap:.85rem}
+.btm-price{font-family:var(--fd);font-size:1.75rem;color:var(--gold);line-height:1}
+.btn-n{background:var(--gold);color:var(--bg);border:none;padding:.82rem 2.25rem;font-size:.64rem;letter-spacing:.24em;text-transform:uppercase;cursor:pointer;transition:all .22s;display:flex;align-items:center;gap:.6rem}
+.btn-n::after{content:'→';font-size:.9rem}.btn-n:hover{background:var(--gold2)}.btn-n:disabled{background:var(--bg4);color:var(--tm);cursor:not-allowed}
+.btn-b{background:none;border:1px solid var(--b);color:var(--ts);padding:.82rem 1.5rem;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.btn-b:hover{border-color:var(--ts);color:var(--tp)}
+/* TECH PICKER */
+.tech-panel{background:var(--bg3);border:1px solid var(--bg-);padding:1.1rem 1.2rem;margin-bottom:1.25rem}
+.tech-lbl{font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ts);margin-bottom:.6rem}
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.5rem;margin-bottom:.6rem}
+.tech-card{background:var(--bg4);border:1px solid var(--b);padding:.75rem .85rem;cursor:pointer;transition:all .18s;text-align:center;position:relative}
+.tech-card:hover{border-color:rgba(201,169,110,.22);background:var(--bg5)}.tech-card.sel{border-color:var(--gold);background:var(--gold3)}.tech-card.unq{opacity:.38;cursor:not-allowed}
+.tech-av{width:34px;height:34px;border-radius:50%;background:var(--bg5);border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1rem;color:var(--gold);margin:0 auto .45rem;transition:all .2s}
+.tech-card.sel .tech-av{border-color:var(--gold)}
+.tech-nm{font-size:.68rem;color:var(--tp);margin-bottom:.12rem}
+.tech-st{font-size:.56rem;letter-spacing:.08em}
+.tech-note{font-size:.62rem;color:var(--tm);line-height:1.65;padding:.6rem .82rem;background:rgba(201,169,110,.05);border:1px solid rgba(201,169,110,.1)}
+.no-pref-btn{background:none;border:1px solid var(--b);color:var(--ts);padding:.5rem 1.1rem;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:all .18s;margin-bottom:.7rem}
+.no-pref-btn.on{color:var(--tm);border-color:var(--b)}.no-pref-btn:hover{border-color:var(--ts);color:var(--tp)}
+/* GUEST FORM */
+.guest-form{max-width:460px;display:flex;flex-direction:column;gap:1rem}
+.gf{display:flex;flex-direction:column;gap:.42rem}
+.gf label{font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ts)}
+.gf input{background:var(--bg3);border:1px solid var(--b);color:var(--tp);font-size:1.15rem;font-family:var(--fd);padding:.82rem 1rem;outline:none;transition:border-color .2s}
+.gf input:focus{border-color:var(--bg-)}.gf input::placeholder{color:var(--tm);font-size:.9rem}
+/* CONFIRMATION */
+#sc-confirm{background:var(--bg)}
+.conf-glow{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(110,173,122,.1),transparent 60%);pointer-events:none}
+.conf-card{background:var(--bg4);border:1px solid var(--bg-);padding:1.75rem;max-width:520px;width:100%;text-align:center;position:relative;overflow:hidden}
+.conf-card::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(to right,transparent,var(--gold),transparent)}
+.conf-mark{font-size:3rem;color:var(--ok);display:block;margin-bottom:1rem;animation:pop .8s cubic-bezier(.175,.885,.32,1.275) .1s both}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.conf-name{font-family:var(--fd);font-size:2.4rem;color:var(--cream);margin-bottom:.28rem}
+.conf-svc{font-size:.76rem;color:var(--ts);margin-bottom:1.4rem}
+.conf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--b);margin-bottom:1.65rem}
+.cs{background:var(--bg3);padding:.82rem 1rem}
+.cs-n{font-family:var(--fd);font-size:1.5rem;color:var(--gold);line-height:1}
+.cs-l{font-size:.5rem;letter-spacing:.15em;text-transform:uppercase;color:var(--tm);margin-top:.1rem}
+.conf-msg{font-size:.76rem;color:var(--ts);line-height:1.8;max-width:360px;margin:0 auto .7rem}
+.conf-sms{font-size:.66rem;color:var(--ok);margin-bottom:1.4rem}
+.conf-rst{background:none;border:1px solid var(--b);color:var(--tm);padding:.62rem 1.45rem;font-size:.57rem;letter-spacing:.17em;text-transform:uppercase;cursor:pointer;transition:all .22s}
+.conf-rst:hover{border-color:var(--bg-);color:var(--ts)}
+</style>
+</head>
+<body>
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#1A1410;padding:0.6rem 1.5rem;display:flex;align-items:center;gap:1rem;font-family:sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;">
+  <a href="index.html" style="color:#C9A96E;text-decoration:none;">&#8592; Back to Hub</a>
+  <span style="color:#3D2B1F;">|</span>
+  <span style="color:#8B7163;">Atelier Onyx</span>
+</div>
+<canvas id="amb"></canvas>
+
+<!-- IDLE -->
+<div class="screen active" id="sc-idle" onclick="startFlow()">
+  <div class="idle-glow"></div>
+  <div class="idle-lines"><div class="idle-line"></div><div class="idle-line"></div><div class="idle-line"></div></div>
+  <div class="idle-c">
+    <span class="idle-logo">Atelier Onyx Academy — Nail Clinic</span>
+    <div class="idle-clock" id="idleClock">12:00 PM</div>
+    <div class="idle-date" id="idleDate">Monday, March 23, 2026</div>
+    <span class="idle-gem">◈</span>
+    <h1 class="idle-h">Welcome to the<br><em>Nail Clinic.</em></h1>
+    <div class="idle-sub">Award-winning nail artistry · Student-performed · Expert-supervised</div>
+    <div class="idle-stats">
+      <div class="istat"><div class="istat-n" id="iWaiting">4</div><div class="istat-l">In Queue</div></div>
+      <div class="istat"><div class="istat-n" id="iActive">1</div><div class="istat-l">In Service</div></div>
+      <div class="istat"><div class="istat-n" id="iWait">~25m</div><div class="istat-l">Est. Wait</div></div>
+      <div class="istat"><div class="istat-n" id="iStudents">4</div><div class="istat-l">Students On</div></div>
+    </div>
+    <div class="idle-tap">Tap to begin check-in</div>
+  </div>
+</div>
+
+<!-- SERVICE SELECTION -->
+<div class="screen" id="sc-service" style="justify-content:flex-start">
+  <div class="panel-wrap">
+    <span class="panel-logo">Atelier Onyx — Nail Clinic</span>
+    <div class="panel-ey">Step 1 of 3 — Service</div>
+    <h2 class="panel-title">Choose your <em>service.</em></h2>
+    <p class="panel-sub">Select a primary service. Add-ons can be included below.</p>
+    <div class="cat-bar" id="catBar"></div>
+    <div class="svc-grid" id="svcGrid"></div>
+    <div id="addonWrap" style="display:none;margin-top:.5rem">
+      <div class="addon-label">Add-Ons</div>
+      <div class="addon-grid" id="addonGrid"></div>
+    </div>
+  </div>
+  <div class="btm-bar">
+    <div class="btm-bar-info"><div class="btm-bar-svc" id="bbSvc">Select a service to continue</div><div class="btm-bar-adds" id="bbAdds"></div></div>
+    <div class="btm-bar-right"><div class="btm-price" id="bbPrice">$—</div><button class="btn-n" id="btnSvcNext" disabled onclick="goTo('sc-tech')">Continue</button></div>
+  </div>
+</div>
+
+<!-- TECHNICIAN -->
+<div class="screen" id="sc-tech" style="justify-content:flex-start">
+  <div class="panel-wrap">
+    <span class="panel-logo">Atelier Onyx — Nail Clinic</span>
+    <div class="panel-ey">Step 2 of 3 — Technician</div>
+    <h2 class="panel-title">Technician <em>preference.</em></h2>
+    <p class="panel-sub">You may request a preferred student technician. This is a soft request — fairness is maintained for all guests and students.</p>
+    <button class="no-pref-btn on" id="noPrefBtn" onclick="clearTech()">◈ No preference — next available</button>
+    <div class="tech-panel">
+      <div class="tech-lbl">Available Today</div>
+      <div class="tech-grid" id="techGrid"></div>
+      <div class="tech-note">Requesting a specific technician is a <strong style="color:var(--tp)">soft request</strong>. If your preferred student is available they will be assigned. Otherwise you'll receive the next best qualified technician without additional wait.</div>
+    </div>
+  </div>
+  <div class="btm-bar">
+    <button class="btn-b" onclick="goTo('sc-service')">Back</button>
+    <div class="btm-bar-right"><div style="font-size:.7rem;color:var(--ts)" id="techSelLbl">No preference</div><button class="btn-n" onclick="goTo('sc-info')">Continue</button></div>
+  </div>
+</div>
+
+<!-- GUEST INFO -->
+<div class="screen" id="sc-info" style="justify-content:flex-start">
+  <div class="panel-wrap">
+    <span class="panel-logo">Atelier Onyx — Nail Clinic</span>
+    <div class="panel-ey">Step 3 of 3 — Your Details</div>
+    <h2 class="panel-title">Almost <em>there.</em></h2>
+    <p class="panel-sub">We'll text you when your technician is ready. No account needed.</p>
+    <div class="guest-form">
+      <div class="gf"><label>First Name</label><input id="gFirst" type="text" placeholder="Maya" autocomplete="given-name" oninput="checkInfo()"></div>
+      <div class="gf"><label>Mobile Number</label><input id="gPhone" type="tel" placeholder="(212) 555-0100" autocomplete="tel" oninput="checkInfo()"></div>
+      <div style="font-size:.62rem;color:var(--tm);line-height:1.65">Your number is used only to notify you when your technician is ready. It is not stored or shared.</div>
+    </div>
+  </div>
+  <div class="btm-bar">
+    <button class="btn-b" onclick="goTo('sc-tech')">Back</button>
+    <div class="btm-bar-right"><div class="btm-price" id="infoPrice">$—</div><button class="btn-n" id="btnJoin" disabled onclick="joinQueue()">Join Queue →</button></div>
+  </div>
+</div>
+
+<!-- CONFIRMATION -->
+<div class="screen" id="sc-confirm">
+  <div class="conf-glow"></div>
+  <div class="conf-card">
+    <span class="conf-mark">✓</span>
+    <div class="conf-name" id="confName">Maya</div>
+    <div class="conf-svc" id="confSvc">Gel Manicure · $55</div>
+    <div class="conf-stats">
+      <div class="cs"><div class="cs-n" id="confPos">5</div><div class="cs-l">Queue Position</div></div>
+      <div class="cs"><div class="cs-n" id="confWait">~25m</div><div class="cs-l">Est. Wait</div></div>
+      <div class="cs"><div class="cs-n" id="confRef">—</div><div class="cs-l">Ref #</div></div>
+    </div>
+    <p class="conf-msg">You're in the queue. Please wait in our lounge. We'll text you when your technician is ready to begin.</p>
+    <div class="conf-sms" id="confSms">✓ Text notification will be sent</div>
+    <button class="conf-rst" onclick="fullReset()">← Check in another guest</button>
+  </div>
+</div>
+
+<script>
+// Inline shared data for standalone operation
+const SERVICES=[{id:'s1',name:'Classic Manicure',category:'manicure',price:35,duration:30,qualLevel:1},{id:'s2',name:'Gel Manicure',category:'manicure',price:55,duration:45,qualLevel:2},{id:'s3',name:'Gel-X Extensions',category:'manicure',price:85,duration:75,qualLevel:3},{id:'s4',name:'Acrylic Full Set',category:'enhancement',price:75,duration:90,qualLevel:4},{id:'s5',name:'Acrylic Fill',category:'enhancement',price:50,duration:60,qualLevel:3},{id:'s6',name:'Classic Pedicure',category:'pedicure',price:45,duration:45,qualLevel:1},{id:'s7',name:'Gel Pedicure',category:'pedicure',price:65,duration:60,qualLevel:2},{id:'s8',name:'Nail Art — Simple',category:'art',price:15,duration:20,qualLevel:2},{id:'s9',name:'Nail Art — Advanced',category:'art',price:35,duration:40,qualLevel:3},{id:'s10',name:'Soak Off',category:'removal',price:20,duration:20,qualLevel:1},{id:'s11',name:'Paraffin Treatment',category:'addon',price:20,duration:15,qualLevel:1},{id:'s12',name:'Cuticle Conditioning',category:'addon',price:15,duration:10,qualLevel:1}];
+const STUDENTS=[{id:'stu1',first:'Maya',avatar:'M',qualLevel:3,clockedIn:true,currentClientId:null,rating:4.8},{id:'stu2',first:'Jordyn',avatar:'J',qualLevel:2,clockedIn:true,currentClientId:'q2',rating:4.6},{id:'stu3',first:'Tara',avatar:'T',qualLevel:2,clockedIn:true,currentClientId:null,rating:4.4},{id:'stu4',first:'Camille',avatar:'C',qualLevel:1,clockedIn:true,currentClientId:null,rating:4.5},{id:'stu5',first:'Aaliyah',avatar:'A',qualLevel:3,clockedIn:false,currentClientId:null,rating:4.9}];
+const QUEUE=[{id:'q1',status:'waiting'},{id:'q2',status:'in-service'},{id:'q3',status:'waiting'},{id:'q4',status:'waiting'},{id:'q5',status:'waiting'}];
+
+let selSvc=null,selAddons=[],selStu=null;
+const CATS=['all','manicure','pedicure','enhancement','art','removal'];
+const CAT_LABELS={all:'All Services',manicure:'Manicure',pedicure:'Pedicure',enhancement:'Enhancements',art:'Nail Art',removal:'Removal'};
+let activeCat='all';
+
+// Ambient
+(()=>{const cv=document.getElementById('amb'),cx=cv.getContext('2d');const rz=()=>{cv.width=innerWidth;cv.height=innerHeight};rz();addEventListener('resize',rz);const pts=Array.from({length:48},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.12,vy:(Math.random()-.5)*.12,r:Math.random()*.9+.15,a:Math.random()*.22+.03,g:Math.random()>.62}));(function draw(){cx.clearRect(0,0,cv.width,cv.height);pts.forEach(p=>{cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle=p.g?`rgba(201,169,110,${p.a})`:`rgba(237,232,226,${p.a*.4})`;cx.fill();p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=cv.width;if(p.x>cv.width)p.x=0;if(p.y<0)p.y=cv.height;if(p.y>cv.height)p.y=0;});requestAnimationFrame(draw);})();})();
+
+// Clock
+function tick(){const n=new Date();document.getElementById('idleClock').textContent=n.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});document.getElementById('idleDate').textContent=n.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'});}tick();setInterval(tick,1000);
+
+// Ripple
+document.addEventListener('click',e=>{const el=document.createElement('div');el.style.cssText=`position:fixed;border-radius:50%;background:rgba(201,169,110,.1);pointer-events:none;z-index:200;animation:rpl .5s ease-out forwards;width:60px;height:60px;left:${e.clientX-30}px;top:${e.clientY-30}px`;document.body.appendChild(el);setTimeout(()=>el.remove(),520);});
+const rs=document.createElement('style');rs.textContent='@keyframes rpl{from{transform:scale(0);opacity:1}to{transform:scale(4);opacity:0}}';document.head.appendChild(rs);
+
+// Nav
+function goTo(id){const cur=document.querySelector('.screen.active');if(cur){cur.classList.remove('active');cur.classList.add('out');setTimeout(()=>cur.classList.remove('out'),380);}setTimeout(()=>document.getElementById(id).classList.add('active'),200);}
+function startFlow(){renderSvcs();renderTechs();goTo('sc-service');}
+
+// Services
+function fmt(n){return'$'+parseFloat(n).toFixed(0)}
+function renderSvcs(){
+  document.getElementById('catBar').innerHTML=CATS.map(c=>`<button class="cat-btn ${activeCat===c?'on':''}" onclick="setCat('${c}')">${CAT_LABELS[c]}</button>`).join('');
+  const list=SERVICES.filter(s=>s.category!=='addon'&&(activeCat==='all'||s.category===activeCat));
+  document.getElementById('svcGrid').innerHTML=list.map(s=>`<div class="svc-card ${selSvc?.id===s.id?'sel':''}" onclick="pickSvc('${s.id}')"><div class="svc-ck">✓</div><div class="svc-name">${s.name}</div><div class="svc-row"><div class="svc-price">${fmt(s.price)}</div><div class="svc-dur">${s.duration} min</div></div></div>`).join('');
+  const addons=SERVICES.filter(s=>s.category==='addon');
+  document.getElementById('addonWrap').style.display=selSvc?'block':'none';
+  document.getElementById('addonGrid').innerHTML=addons.map(a=>`<div class="addon-card ${selAddons.find(x=>x.id===a.id)?'sel':''}" onclick="toggleAddon('${a.id}')"><div class="addon-ck">✓</div><div class="addon-nm">${a.name}</div><div class="addon-pr">+${fmt(a.price)}</div></div>`).join('');
+  updateBar();
+}
+function setCat(c){activeCat=c;renderSvcs();}
+function pickSvc(id){selSvc=SERVICES.find(s=>s.id===id);renderSvcs();}
+function toggleAddon(id){const a=SERVICES.find(s=>s.id===id);const i=selAddons.findIndex(x=>x.id===id);if(i>-1)selAddons.splice(i,1);else selAddons.push(a);renderSvcs();}
+function updateBar(){const total=(selSvc?.price||0)+selAddons.reduce((s,a)=>s+a.price,0);document.getElementById('bbSvc').textContent=selSvc?.name||'Select a service';document.getElementById('bbAdds').textContent=selAddons.length?'+ '+selAddons.map(a=>a.name).join(', '):'';document.getElementById('bbPrice').textContent=selSvc?fmt(total):'$—';document.getElementById('btnSvcNext').disabled=!selSvc;document.getElementById('infoPrice').textContent=selSvc?fmt(total):'$—';}
+
+// Techs
+function renderTechs(){
+  const ql=selSvc?.qualLevel||1;
+  document.getElementById('techGrid').innerHTML=STUDENTS.filter(s=>s.clockedIn).map(s=>{
+    const ok=s.qualLevel>=ql;const busy=!!s.currentClientId;
+    const st=!ok?'Not qualified':busy?'With client':'Available';
+    const stc=!ok?'color:var(--err)':busy?'color:var(--amber)':'color:var(--ok)';
+    return`<div class="tech-card ${selStu?.id===s.id?'sel':''} ${!ok?'unq':''}" onclick="${ok?`pickTech('${s.id}')`:``}"><div class="tech-av">${s.avatar}</div><div class="tech-nm">${s.first}</div><div class="tech-st" style="${stc}">${st}</div></div>`;
+  }).join('');
+}
+function pickTech(id){selStu=selStu?.id===id?null:STUDENTS.find(s=>s.id===id);document.getElementById('techSelLbl').textContent=selStu?`Requesting ${selStu.first} (soft request)`:'No preference';document.getElementById('noPrefBtn').classList.toggle('on',!selStu);renderTechs();}
+function clearTech(){selStu=null;document.getElementById('techSelLbl').textContent='No preference';document.getElementById('noPrefBtn').classList.add('on');renderTechs();}
+
+// Info
+function checkInfo(){const f=document.getElementById('gFirst').value.trim();const p=document.getElementById('gPhone').value.trim();document.getElementById('btnJoin').disabled=!(f.length>=2&&p.length>=7);}
+
+// Queue
+function joinQueue(){
+  const f=document.getElementById('gFirst').value.trim();
+  const p=document.getElementById('gPhone').value.trim();
+  const pos=QUEUE.filter(q=>q.status==='waiting').length+1;
+  const wait=Math.max(8,pos*12);
+  const ref='CL-'+Date.now().toString(36).toUpperCase().slice(-5);
+  const total=(selSvc?.price||0)+selAddons.reduce((s,a)=>s+a.price,0);
+  document.getElementById('confName').textContent=f+'.';
+  document.getElementById('confSvc').textContent=selSvc.name+(selAddons.length?' + '+selAddons.map(a=>a.name).join(', '):'')+` · ${fmt(total)}`;
+  document.getElementById('confPos').textContent='#'+pos;
+  document.getElementById('confWait').textContent='~'+wait+'m';
+  document.getElementById('confRef').textContent=ref;
+  document.getElementById('confSms').textContent=`✓ Text sent to ${p}`;
+  document.getElementById('iWaiting').textContent=pos;
+  goTo('sc-confirm');
+  setTimeout(fullReset,65000);
+}
+function fullReset(){selSvc=null;selAddons=[];selStu=null;document.getElementById('gFirst').value='';document.getElementById('gPhone').value='';document.getElementById('btnJoin').disabled=true;activeCat='all';goTo('sc-idle');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fullReset();});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+</script>
+</body>
+</html>
